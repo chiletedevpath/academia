@@ -12,6 +12,7 @@ Esta sección ordena entregas por ciclo y curso. El objetivo es conservar eviden
 | 04 | Base de Datos I | Gestión Comercial DB | SQL Server, T-SQL, modelo relacional e inventario | Terminado | [Ver proyecto](ciclo-04/base-de-datos-i/gestion-comercial-db) |
 | 05 | Algoritmos y Estructuras de Datos | Gestión Clínica con Estructuras de Datos | Java, POO, estructuras de datos y CSV | Terminado | [Ver proyecto](ciclo-05/algoritmos-y-estructuras-de-datos/gestion-clinica-estructuras-datos) |
 | 05 | Diseño de Patrones | Gestión de Ventas con Patrones de Diseño | Java, GRASP, patrones GOF y consola | Terminado | [Ver proyecto](ciclo-05/patrones-de-diseno/gestion-ventas-patrones-diseno) |
+| 05 | Desarrollo Web | ComidaPerucha Frontend | HTML, CSS, JavaScript, carta digital y pedidos demo | Limpio y académico | [Ver proyecto](ciclo-05/desarrollo-web/comidaperucha-frontend) |
 
 ## Criterio de publicación
 

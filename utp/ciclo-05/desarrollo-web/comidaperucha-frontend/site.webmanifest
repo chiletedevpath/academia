@@ -1,0 +1,14 @@
+{
+  "name": "ComidaPerucha",
+  "short_name": "ComidaPerucha",
+  "description": "Sitio académico de ComidaPerucha con carta, promociones, locales simulados y contacto demo.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f4ecdf",
+  "theme_color": "#6f1f17",
+  "categories": ["food", "lifestyle"],
+  "lang": "es-PE",
+  "icons": []
+}

@@ -12,6 +12,7 @@ Este repositorio conserva evidencia técnica con contexto: qué se construyó, e
 | Gestión Comercial DB | Base de Datos I | SQL Server, modelo relacional, inventario y ventas | Terminado | [Ver proyecto](utp/ciclo-04/base-de-datos-i/gestion-comercial-db) |
 | Gestión Clínica con Estructuras de Datos | Algoritmos y Estructuras de Datos | Java, POO, estructuras de datos y CSV | Terminado | [Ver proyecto](utp/ciclo-05/algoritmos-y-estructuras-de-datos/gestion-clinica-estructuras-datos) |
 | Gestión de Ventas con Patrones de Diseño | Diseño de Patrones | Java, GRASP y patrones GOF | Terminado | [Ver proyecto](utp/ciclo-05/patrones-de-diseno/gestion-ventas-patrones-diseno) |
+| ComidaPerucha Frontend | Desarrollo Web | HTML, CSS, JavaScript, carta digital y pedidos demo | Limpio y académico | [Ver proyecto](utp/ciclo-05/desarrollo-web/comidaperucha-frontend) |
 
 ## Proyectos Tecsup
 

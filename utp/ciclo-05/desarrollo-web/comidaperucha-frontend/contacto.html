@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#6f1f17" />
+    <meta
+      name="description"
+      content="Contacto académico de ComidaPerucha para consultas demostrativas del proyecto."
+    />
+    <link rel="manifest" href="site.webmanifest" />
+    <title>Contacto | ComidaPerucha</title>
+
+    <!-- CSS del proyecto -->
+    <link rel="stylesheet" href="css/variables.css" />
+    <link rel="stylesheet" href="css/layout.css" />
+    <link rel="stylesheet" href="css/navbar.css" />
+    <link rel="stylesheet" href="css/footer.css" />
+    <link rel="stylesheet" href="css/contacto.css" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <a class="skip-link" href="#contenido-principal">Saltar al contenido</a>
+
+    <!-- NAVBAR -->
+    <div id="navbar-container"></div>
+
+    <main id="contenido-principal">
+      <section class="contacto-hero">
+        <div class="contacto-hero__overlay"></div>
+        <div class="contacto-hero__content">
+          <p class="contacto-hero__subtitulo">Canal académico</p>
+          <h1 class="contacto-hero__titulo">Contáctanos</h1>
+          <p class="contacto-hero__descripcion">
+            Usa este formulario para revisar la validación visual del proyecto. No envía solicitudes comerciales reales.
+          </p>
+        </div>
+      </section>
+
+      <section class="contacto-main">
+        <div class="container">
+          <div class="contacto-main__grid">
+            <div class="contacto-form-wrapper" id="contacto-form-root"></div>
+
+            <div class="contacto-info">
+              <span class="contacto-label">Información del proyecto</span>
+              <h2 class="contacto-info-titulo">Canales demostrativos</h2>
+
+              <div class="info-card">
+                <span class="material-symbols-rounded info-card__icono" aria-hidden="true">
+                  school
+                </span>
+                <div>
+                  <span class="info-card__label">Contexto</span>
+                  <span class="info-card__valor">Proyecto académico UTP</span>
+                </div>
+              </div>
+
+              <div class="info-card">
+                <span class="material-symbols-rounded info-card__icono" aria-hidden="true">
+                  storefront
+                </span>
+                <div>
+                  <span class="info-card__label">Atención</span>
+                  <span class="info-card__valor">Puntos ficticios de demostración</span>
+                </div>
+              </div>
+
+              <div class="info-card">
+                <span class="material-symbols-rounded info-card__icono" aria-hidden="true">
+                  mail
+                </span>
+                <div>
+                  <span class="info-card__label">Correo demo</span>
+                  <span class="info-card__valor">contacto@comidaperucha.test</span>
+                </div>
+              </div>
+
+              <div class="info-card">
+                <span class="material-symbols-rounded info-card__icono" aria-hidden="true">
+                  schedule
+                </span>
+                <div>
+                  <span class="info-card__label">Horario referencial</span>
+                  <span class="info-card__valor">Lunes a domingo: 8:00 am - 10:00 pm</span>
+                </div>
+              </div>
+
+              <div class="contacto-redes">
+                <p class="contacto-redes__titulo">Redes oficiales</p>
+                <p class="contacto-redes__nota">
+                  No habilitadas. Esta web no representa canales comerciales reales.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="contacto-faq">
+        <div class="container">
+          <div class="contacto-faq__header">
+            <h2 class="contacto-faq__titulo">Preguntas Frecuentes</h2>
+            <p class="contacto-faq__subtitulo">Resolvemos dudas sobre el alcance demostrativo del proyecto</p>
+          </div>
+
+          <div id="contacto-faq-root"></div>
+        </div>
+      </section>
+
+      <section class="contacto-mapa">
+        <div class="container">
+          <h2 class="contacto-mapa__titulo">Ubicación no comercial</h2>
+          <p class="contacto-mapa__subtitulo">
+            Los locales de ComidaPerucha son ficticios y no tienen dirección pública real.
+          </p>
+
+          <div class="mapa-wrapper mapa-wrapper--demo">
+            <div class="mapa-embed mapa-embed--demo" role="img" aria-label="Mapa no disponible para demo académica">
+              <span class="material-symbols-rounded" aria-hidden="true">map</span>
+              <strong>Mapa no disponible</strong>
+              <span>Proyecto académico sin sede comercial.</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- FOOTER -->
+    <div id="footer-container"></div>
+
+    <script src="js/menu.js"></script>
+    <script src="js/api-config.js?v=20260716-netlify-proxy"></script>
+    <script src="js/api-client.js?v=20260716-cache-ttl"></script>
+    <script src="js/main.js?v=20260716-netlify-proxy"></script>
+    <script
+      crossorigin
+      src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"
+    ></script>
+    <script
+      crossorigin
+      src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"
+    ></script>
+    <script src="js/contacto.js?v=20260716-demo-form"></script>
+  </body>
+</html>
