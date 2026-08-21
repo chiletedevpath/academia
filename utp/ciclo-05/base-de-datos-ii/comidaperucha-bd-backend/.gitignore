@@ -1,0 +1,38 @@
+target/
+!.mvn/wrapper/maven-wrapper.jar
+
+# IDE / editor
+.idea/
+*.iml
+.classpath
+.project
+.settings/
+
+# Environment and local overrides
+.env
+.env.*
+!.env.example
+*.local.sql
+
+# Database backups and local dumps
+backups/
+*.backup
+*.dump
+*.sql.gz
+
+# Generated exports for MongoDB or evidence runs
+exports/
+*.jsonl
+
+# Generated Big Data datasets and Spark outputs
+bigdata-spark/data/*
+!bigdata-spark/data/README.md
+bigdata-spark/output/*
+!bigdata-spark/output/README.md
+
+# Local working notes
+AUDITORIA_PROYECTO_BDII_comidaperucha.md
+
+# Operating system files
+.DS_Store
+Thumbs.db

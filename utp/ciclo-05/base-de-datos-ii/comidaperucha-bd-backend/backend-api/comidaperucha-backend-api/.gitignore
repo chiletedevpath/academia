@@ -1,0 +1,33 @@
+# Archivos locales con credenciales
+*.local.sql
+.env
+.env.*
+!.env.example
+*.local.properties
+
+# Backups y dumps locales
+backups/
+*.backup
+*.dump
+*.sql.gz
+
+# Exportaciones locales
+exports/
+*.json
+*.jsonl
+
+# Maven / Spring Boot
+backend-api/**/target/
+target/
+
+# IntelliJ IDEA
+.idea/
+*.iml
+
+# Archivos temporales
+*.log
+*.tmp
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
