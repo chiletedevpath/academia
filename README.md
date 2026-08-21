@@ -18,8 +18,7 @@ Este repositorio conserva evidencia técnica con contexto: qué se construyó, e
 | Proyecto | Curso o programa | Enfoque | Estado | Acceso |
 |---|---|---|---|---|
 | SUNAT Consulta | Fullstack con Java | Backend, API externa y H2 | Terminado | [Ver proyecto](tecsup/cursos/fullstack-con-java/proyectos/sunat-consulta) |
-| Backend Final Exam | Fullstack con Java | Spring Boot, microservicios y PostgreSQL | Terminado con deuda de configuración local | [Ver proyecto](tecsup/cursos/fullstack-con-java/proyectos/backend-final-exam) |
-| CRUD React Productos | Fullstack con Java | React, Vite y consumo de API | Terminado | [Ver proyecto](tecsup/cursos/fullstack-con-java/proyectos/crud-react-productos) |
+| Plataforma de Catálogo e Inventario | Fullstack con Java | React, Spring Boot, APIs REST, PostgreSQL y H2 | Flujo CRUD integrado y validado | [Ver proyecto](tecsup/cursos/fullstack-con-java/proyectos/plataforma-catalogo-inventario) |
 
 ## Cómo leer este repositorio
 

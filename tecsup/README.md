@@ -9,8 +9,7 @@ Esta sección conserva prácticas backend y frontend orientadas a integración, 
 | Enfoque | Proyecto | Tecnologías | Estado | Acceso |
 |---|---|---|---|---|
 | Backend | SUNAT Consulta | Java, Spring Boot, OpenFeign, H2 | Validado con tests | [Ver proyecto](cursos/fullstack-con-java/proyectos/sunat-consulta) |
-| Backend | Backend Final Exam | Java, Spring Boot, PostgreSQL, microservicios | Implementado con deuda de configuración local | [Ver proyecto](cursos/fullstack-con-java/proyectos/backend-final-exam) |
-| Frontend | CRUD React Productos | React, Vite, JavaScript, Fetch API | Implementado | [Ver proyecto](cursos/fullstack-con-java/proyectos/crud-react-productos) |
+| Fullstack | Plataforma de Catálogo e Inventario | React, Java, Spring Boot, PostgreSQL y H2 | CRUD integrado y validado | [Ver proyecto](cursos/fullstack-con-java/proyectos/plataforma-catalogo-inventario) |
 
 ## Qué muestra esta sección
 

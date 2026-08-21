@@ -9,8 +9,7 @@ El conjunto muestra práctica en backend, frontend, persistencia y consumo de se
 | Proyecto | Enfoque | Tecnologías | Estado | Acceso |
 |---|---|---|---|---|
 | SUNAT Consulta | Backend e integración externa | Java, Spring Boot, OpenFeign, H2 | Tests ejecutados correctamente | [Ver proyecto](sunat-consulta/) |
-| Backend Final Exam | Backend y microservicios | Java, Spring Boot, PostgreSQL, Dockerfile | Requiere configurar datasource para pruebas locales | [Ver proyecto](backend-final-exam/) |
-| CRUD React Productos | Frontend web | React, Vite, JavaScript, Fetch API | Requiere instalar dependencias para build local | [Ver proyecto](crud-react-productos/) |
+| Plataforma de Catálogo e Inventario | Aplicación fullstack | React, Spring Boot, APIs REST, PostgreSQL, H2 y Docker | CRUD integrado y validado | [Ver proyecto](plataforma-catalogo-inventario/) |
 
 ## Enfoque de aprendizaje
 
