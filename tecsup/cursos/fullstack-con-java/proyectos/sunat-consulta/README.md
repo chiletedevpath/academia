@@ -28,6 +28,10 @@ Practicar integración con APIs externas, validación de parámetros, persistenc
 - Manejo de errores del proveedor externo.
 - Base de datos H2 en memoria para práctica local.
 
+## Arquitectura
+
+El proyecto separa responsabilidades en controlador REST, servicio de consulta, cliente OpenFeign, repositorios JPA, entidades y manejo de excepciones. La API externa actúa como proveedor de información y H2 conserva el historial durante la ejecución local.
+
 ## Endpoints principales
 
 | Método | Ruta | Uso |
@@ -50,9 +54,30 @@ DECOLECTA_TOKEN=token_local
 
 Validación actual: los tests se ejecutan correctamente usando H2 en memoria.
 
+## Estado actual
+
+| Punto | Estado |
+|---|---|
+| Consulta y validación de RUC | Implementadas |
+| Integración mediante OpenFeign | Implementada |
+| Historial en H2 | Implementado para ejecución local |
+| Tests automatizados | Ejecutados correctamente con H2 |
+| Disponibilidad del proveedor externo | Dependencia externa no garantizada |
+
+## Fuera de alcance
+
+- Uso productivo o representación oficial de SUNAT.
+- Persistencia duradera en una base de datos de producción.
+- Garantizar disponibilidad, exactitud o límites del proveedor externo.
+- Exponer credenciales dentro del repositorio.
+
 ## Mejoras futuras
 
 - Agregar ejemplos de respuesta JSON.
 - Documentar casos de error del proveedor.
 - Agregar pruebas de controlador y servicio con mocks.
 - Evaluar caché o control de reintentos para llamadas externas.
+
+## Relación con Chilete DevPath
+
+Este proyecto forma parte de `academia` como evidencia del curso Fullstack con Java. Demuestra integración backend y no se presenta como servicio oficial ni como producto comercial.

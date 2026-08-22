@@ -1,26 +1,22 @@
-# UTP ComidaPerucha BD Backend
+# ComidaPerucha BD Backend
 
-Backend academico para el sistema ComidaPerucha, desarrollado como parte del curso Base de Datos II en la UTP.
+Backend académico para el sistema demostrativo ComidaPerucha, desarrollado como parte del curso **Base de Datos II** de la UTP. Reúne una API Spring Boot y evidencia de integración con PostgreSQL distribuido, MongoDB y Apache Spark.
 
-## Autor
+## Contexto académico
 
-- Chilete DevPath
-- Estudiante de Ingenieria de Sistemas e Informatica
-
-## Contexto academico
-
-- Institucion: UTP
+- Institución: UTP
 - Ciclo: 05
 - Curso: Base de Datos II
-- Tipo: Proyecto academico
+- Tipo: Proyecto académico
+- Área: bases de datos, backend e integración de datos
 
-## Por que se hizo
+## Objetivo
 
-Este proyecto se desarrollo para aplicar conceptos de base de datos, backend y consultas orientadas a reportes dentro de un caso academico inspirado en la gestion de locales, productos, categorias y ventas.
+Este proyecto se desarrolló para aplicar conceptos de bases de datos, backend y consultas orientadas a reportes dentro de un caso académico inspirado en la gestión de locales, productos, categorías y ventas.
 
-El objetivo principal es demostrar la integracion entre una API backend y una base de datos PostgreSQL preparada con scripts, vistas, funciones y consultas de validacion.
+El objetivo principal es demostrar la integración entre una API backend y una base de datos PostgreSQL preparada con scripts, vistas, funciones y consultas de validación.
 
-## Tecnologias usadas
+## Tecnologías y conceptos aplicados
 
 - Java 17
 - Spring Boot
@@ -35,10 +31,10 @@ El objetivo principal es demostrar la integracion entre una API backend y una ba
 - MongoDB en Docker como capa documental NoSQL
 - Apache Spark en Docker para procesamiento Big Data batch
 
-## Que contiene el repositorio
+## Arquitectura y estructura
 
 ```txt
-utp-comidaperucha-bd-backend/
+comidaperucha-bd-backend/
 |-- backend-api/
 |   `-- comidaperucha-backend-api/
 |       |-- src/
@@ -123,7 +119,7 @@ APP_CORS_ALLOWED_ORIGINS=https://<frontend-desplegado>
 JPA_SHOW_SQL=false
 ```
 
-## Ejecucion local
+## Ejecución local
 
 Desde la raiz del repositorio:
 
@@ -170,7 +166,11 @@ Documentos principales:
 | `comidaperucha_central_db/docs/21_run_order_final.md` | Orden final de ejecucion de scripts |
 | `comidaperucha_central_db/docs/22_project_validation_checklist.md` | Checklist final de validacion tecnica |
 
-## Scripts para sustentacion
+## Validación académica
+
+El repositorio incluye scripts de sustentación, un orden final de ejecución y un checklist técnico. La validación integral en un entorno completamente limpio continúa documentada como pendiente.
+
+## Scripts para sustentación
 
 Estos scripts estan preparados para ejecutar consultas durante la exposicion del proyecto.
 
@@ -198,7 +198,7 @@ Si PowerShell no reconoce `mongosh`, instalar MongoDB Shell o ejecutar el conten
 
 Los archivos `.local.sql`, `.env*`, backups, dumps y exportaciones `.jsonl` no se versionan porque pueden contener configuracion local, datos sensibles o evidencias generadas del entorno.
 
-## Estado del proyecto
+## Estado actual
 
 | Punto | Estado |
 |---|---|
@@ -230,17 +230,22 @@ Los archivos `.local.sql`, `.env*`, backups, dumps y exportaciones `.jsonl` no s
 - Separacion de usuarios administrativos, FDW y aplicacion.
 - Manejo de configuracion mediante variables de entorno.
 
-## Pendientes
+## Fuera de alcance
+
+- Operación comercial real.
+- Procesamiento de pagos o pedidos productivos.
+- Disponibilidad garantizada de los servicios externos de demostración.
+- Presentar la demo central de Render y Neon como equivalente al escenario distribuido completo de BD II.
+
+## Mejoras futuras
 
 - Agregar ejemplos de respuesta por endpoint.
-- Agregar capturas o evidencias si el curso lo solicita.
-- Ejecutar la validacion completa en un entorno limpio.
-- Documentar capturas finales de la ejecucion Spark si el informe las requiere.
-- Confirmar integrantes y rol de cada participante, si aplica.
+- Incorporar evidencias finales de MongoDB y Spark cuando el curso las requiera.
+- Repetir el checklist en un entorno limpio y registrar sus resultados.
 
-## Relacion con Chilete DevPath
+## Relación con Chilete DevPath
 
-Este proyecto forma parte del registro academico de Chilete DevPath:
+Este proyecto forma parte del registro académico de Chilete DevPath:
 
 - [academia](https://github.com/chiletedevpath/academia)
 - [aprendizaje](https://github.com/chiletedevpath/aprendizaje)

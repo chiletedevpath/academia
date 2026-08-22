@@ -1,6 +1,6 @@
 # Plataforma de Catálogo e Inventario
 
-Backend académico de la aplicación **Catálogo de productos**, desarrollado con microservicios Spring Boot durante el curso Fullstack con Java de Tecsup.
+Backend académico de la **Plataforma de Catálogo e Inventario**, desarrollado con dos microservicios Spring Boot durante el curso Fullstack con Java de Tecsup. Un servicio administra productos y existencias; el otro controla pedidos y consulta el catálogo para aplicar sus reglas.
 
 ## Servicios
 

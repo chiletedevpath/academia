@@ -10,17 +10,17 @@ Este repositorio conserva evidencia técnica con contexto: qué se construyó, e
 |---|---|---|---|---|
 | Gestión de Inventario Java | Taller de Programación | Java, consola, arreglos, POO y excepciones | Revisado y funcional | [Ver proyecto](utp/ciclo-03/taller-de-programacion/gestion-inventario-java) |
 | Gestión Comercial DB | Base de Datos I | SQL Server, modelo relacional, inventario y ventas | Terminado | [Ver proyecto](utp/ciclo-04/base-de-datos-i/gestion-comercial-db) |
-| ComidaPerucha BD Backend | Base de Datos II | PostgreSQL distribuido, MongoDB, Spark y API Spring Boot | Limpio y académico | [Ver proyecto](utp/ciclo-05/base-de-datos-ii/comidaperucha-bd-backend) |
+| ComidaPerucha BD Backend | Base de Datos II | PostgreSQL distribuido, MongoDB, Spark y API Spring Boot | Documentado con validación integral pendiente | [Ver proyecto](utp/ciclo-05/base-de-datos-ii/comidaperucha-bd-backend) |
 | Gestión Clínica con Estructuras de Datos | Algoritmos y Estructuras de Datos | Java, POO, estructuras de datos y CSV | Terminado | [Ver proyecto](utp/ciclo-05/algoritmos-y-estructuras-de-datos/gestion-clinica-estructuras-datos) |
 | Gestión de Ventas con Patrones de Diseño | Diseño de Patrones | Java, GRASP y patrones GOF | Terminado | [Ver proyecto](utp/ciclo-05/patrones-de-diseno/gestion-ventas-patrones-diseno) |
-| ComidaPerucha Frontend | Desarrollo Web | HTML, CSS, JavaScript, carta digital y pedidos demo | Limpio y académico | [Ver proyecto](utp/ciclo-05/desarrollo-web/comidaperucha-frontend) |
+| ComidaPerucha Frontend | Desarrollo Web | HTML, CSS, JavaScript, API REST y PWA | Demo académica funcional | [Ver proyecto](utp/ciclo-05/desarrollo-web/comidaperucha-frontend) |
 
 ## Proyectos Tecsup
 
 | Proyecto | Curso o programa | Enfoque | Estado | Acceso |
 |---|---|---|---|---|
-| SUNAT Consulta | Fullstack con Java | Backend, API externa y H2 | Terminado | [Ver proyecto](tecsup/cursos/fullstack-con-java/proyectos/sunat-consulta) |
-| Plataforma de Catálogo e Inventario | Fullstack con Java | React, Spring Boot, APIs REST, PostgreSQL y H2 | Flujo CRUD integrado y validado | [Ver proyecto](tecsup/cursos/fullstack-con-java/proyectos/plataforma-catalogo-inventario) |
+| SUNAT Consulta | Fullstack con Java | Backend, API externa y H2 | Validado con tests | [Ver proyecto](tecsup/cursos/fullstack-con-java/proyectos/sunat-consulta) |
+| Plataforma de Catálogo e Inventario | Fullstack con Java | React, Spring Boot, microservicios, PostgreSQL y H2 | Productos y pedidos integrados y validados | [Ver proyecto](tecsup/cursos/fullstack-con-java/proyectos/plataforma-catalogo-inventario) |
 
 ## Cómo leer este repositorio
 

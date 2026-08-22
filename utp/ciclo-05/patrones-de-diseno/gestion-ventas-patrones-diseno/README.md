@@ -16,6 +16,10 @@ El valor del proyecto está en la separación de responsabilidades: creación de
 | Lenguaje | Java |
 | Interfaz | Consola |
 
+## Objetivo
+
+Demostrar cómo GRASP y distintos patrones GOF ayudan a distribuir responsabilidades y a mantener desacoplado un flujo académico de ventas, inventario, comprobantes y servicios externos simulados.
+
 ## Alcance funcional
 
 El proyecto permite crear clientes, usuarios y productos, registrar una venta, validar stock disponible, calcular subtotal, IGV y total, confirmar o anular una venta, construir un comprobante y simular exportación a facturación externa.

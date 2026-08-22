@@ -2,6 +2,19 @@
 
 Proyecto académico fullstack desarrollado en el curso **Fullstack con Java** de Tecsup. Integra una interfaz React con una API Spring Boot para administrar productos, precios y existencias mediante operaciones CRUD.
 
+## Contexto académico
+
+| Dato | Detalle |
+|---|---|
+| Institución | Tecsup |
+| Curso | Fullstack con Java |
+| Tipo | Proyecto académico integrado |
+| Enfoque | React, APIs REST, microservicios y persistencia |
+
+## Objetivo
+
+Integrar un frontend React con dos microservicios Spring Boot y aplicar reglas de negocio entre catálogo, pedidos y existencias en un entorno reproducible de aprendizaje.
+
 ## Clasificación
 
 Este repositorio se considera un **proyecto académico integrado**, no dos proyectos independientes:
@@ -21,6 +34,13 @@ plataforma-catalogo-inventario/
     ├── ms-productos/        API consumida por la interfaz
     └── ms-pedidos/          API de pedidos y seguimiento
 ```
+
+## Arquitectura
+
+- React consume rutas relativas bajo `/api`.
+- Vite dirige productos a `ms-productos` y pedidos a `ms-pedidos` durante el desarrollo.
+- `ms-pedidos` consulta a `ms-productos` para obtener nombre, precio, estado y stock oficiales.
+- H2 permite la ejecución local y PostgreSQL queda disponible como configuración opcional.
 
 ## Funcionalidades terminadas
 
@@ -71,7 +91,29 @@ cd ..\ms-pedidos
 .\mvnw.cmd test
 ```
 
+Estado verificado durante la integración:
+
+- `npm run lint` y `npm run build`: correctos.
+- `ms-productos`: 4 pruebas aprobadas.
+- `ms-pedidos`: 8 pruebas aprobadas.
+- Flujo crear, confirmar y cancelar pedido: validado con reserva y reposición de stock.
+
+## Estado actual
+
+El proyecto se considera funcional dentro de su alcance académico: productos y pedidos están conectados desde la interfaz y ambos microservicios conservan reglas y pruebas propias.
+
+## Fuera de alcance
+
+- Autenticación, autorización y administración de usuarios.
+- Procesamiento de pagos o uso comercial real.
+- Despliegue productivo con observabilidad y tolerancia distribuida a fallos.
+- Garantías transaccionales entre servicios equivalentes a una plataforma empresarial.
+
 ## Mejoras futuras
 
 - Incorporar pruebas automatizadas de componentes y del flujo completo en navegador.
 - Añadir autenticación y autorización si el proyecto evoluciona fuera del alcance académico.
+
+## Relación con Chilete DevPath
+
+Este proyecto se conserva en `academia` como evidencia integrada del curso Fullstack con Java. No representa una plataforma comercial ni un sistema empresarial en producción.

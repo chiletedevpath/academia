@@ -1,8 +1,22 @@
 # ComidaPerucha - Frontend académico
 
-Proyecto frontend desarrollado para el curso **Taller de Programación Web**. La aplicación simula una experiencia web para consultar carta, promociones, locales, contacto y solicitudes de pedido.
+Proyecto frontend desarrollado para el curso **Desarrollo Web**. La aplicación simula una experiencia web para consultar carta, promociones, locales, contacto y solicitudes de pedido.
 
 > Aviso: este sitio tiene fines académicos. No es un canal oficial de ComidaPerucha, no procesa pagos y no registra compras reales.
+
+## Contexto académico
+
+| Dato | Detalle |
+|---|---|
+| Institución | UTP |
+| Ciclo | 05 |
+| Curso | Desarrollo Web |
+| Tipo | Proyecto académico frontend |
+| Integración | API académica ComidaPerucha |
+
+## Objetivo
+
+Aplicar HTML, CSS y JavaScript en una experiencia web multipágina, consumir una API REST y preparar una publicación demostrativa segura y adaptable.
 
 ## Tecnologías
 
@@ -154,9 +168,34 @@ https://comidaperucha.chiletedevpath.com
 
 Cada cambio en la rama `main` se publica automáticamente.
 
+## Validación académica
+
+El proyecto incluye un proceso de build con `npm run build`, configuración de despliegue para Netlify, consumo de API mediante proxy y estados de respaldo para las secciones dinámicas. La disponibilidad del despliegue y de la API externa debe comprobarse por separado cuando se presente la demostración.
+
+## Estado actual
+
+| Punto | Estado |
+|---|---|
+| Navegación multipágina | Implementada |
+| Carta, promociones y locales | Integrados con API académica |
+| Pedido y contacto | Simulados en frontend |
+| Build de producción | Configurado |
+| PWA y caché básica | Implementadas |
+| Pagos y persistencia de pedidos | Fuera de alcance |
+
 ## Limitaciones académicas
 
 - No hay procesamiento real de pagos.
 - No hay registro real de pedidos o mensajes.
 - La validación de formularios es frontend.
 - La marca, locales, contactos y operación son ficticios; no representan una empresa real.
+
+## Mejoras futuras
+
+- Incorporar pruebas automatizadas del build y de los flujos principales.
+- Documentar evidencias visuales de escritorio y móvil.
+- Añadir una verificación reproducible de disponibilidad para la demo pública.
+
+## Relación con Chilete DevPath
+
+Este proyecto se conserva en `academia` como evidencia de Desarrollo Web. Su despliegue es demostrativo y no representa un producto comercial de Chilete DevPath.

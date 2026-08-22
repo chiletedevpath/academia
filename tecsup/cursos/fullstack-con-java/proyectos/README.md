@@ -9,7 +9,7 @@ El conjunto muestra práctica en backend, frontend, persistencia y consumo de se
 | Proyecto | Enfoque | Tecnologías | Estado | Acceso |
 |---|---|---|---|---|
 | SUNAT Consulta | Backend e integración externa | Java, Spring Boot, OpenFeign, H2 | Tests ejecutados correctamente | [Ver proyecto](sunat-consulta/) |
-| Plataforma de Catálogo e Inventario | Aplicación fullstack | React, Spring Boot, APIs REST, PostgreSQL, H2 y Docker | CRUD integrado y validado | [Ver proyecto](plataforma-catalogo-inventario/) |
+| Plataforma de Catálogo e Inventario | Aplicación fullstack | React, Spring Boot, APIs REST, PostgreSQL, H2 y Docker | Productos y pedidos integrados y validados | [Ver proyecto](plataforma-catalogo-inventario/) |
 
 ## Enfoque de aprendizaje
 
@@ -17,5 +17,6 @@ El conjunto muestra práctica en backend, frontend, persistencia y consumo de se
 - Separar controladores, servicios, repositorios, DTO y entidades.
 - Consumir APIs externas desde backend.
 - Conectar un frontend React con una API.
+- Coordinar reglas de negocio y stock entre microservicios.
 - Usar variables de entorno para configuración local.
 - Reconocer deuda técnica cuando una entrega académica necesita ajustes para validación reproducible.

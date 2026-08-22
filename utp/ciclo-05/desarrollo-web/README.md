@@ -4,4 +4,6 @@ Proyectos académicos orientados a construcción de interfaces, experiencia resp
 
 | Proyecto | Enfoque | Estado | Acceso |
 |---|---|---|---|
-| ComidaPerucha Frontend | HTML, CSS, JavaScript, consumo API opcional y formularios demo | Limpio y migrado a marca ficticia académica | [Ver proyecto](comidaperucha-frontend) |
+| ComidaPerucha Frontend | HTML, CSS, JavaScript, API REST, formularios demo y PWA | Demo académica funcional | [Ver proyecto](comidaperucha-frontend) |
+
+La experiencia publicada es demostrativa: consulta información académica desde una API, pero no procesa pagos, pedidos ni mensajes reales.
