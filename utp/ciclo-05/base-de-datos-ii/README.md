@@ -4,6 +4,6 @@ Proyectos académicos orientados a modelado distribuido, seguridad de acceso, co
 
 | Proyecto | Enfoque | Estado | Acceso |
 |---|---|---|---|
-| ComidaPerucha BD Backend | PostgreSQL distribuido, MongoDB, Spark y API Spring Boot | Documentado con validación integral pendiente | [Ver proyecto](comidaperucha-bd-backend) |
+| ComidaPerucha BD Backend | PostgreSQL distribuido, MongoDB, Spark y API Spring Boot | API terminada; validación distribuida pendiente | [Ver proyecto](comidaperucha-bd-backend) |
 
 El proyecto conserva por separado la demo central disponible para el frontend y el escenario distribuido completo que debe ejecutarse localmente para la sustentación de Base de Datos II.

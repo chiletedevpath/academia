@@ -71,6 +71,7 @@ comidaperucha-bd-backend/
 | Modulo | Metodo | Ruta |
 |---|---|---|
 | Health | GET | `/api/health` |
+| Readiness | GET | `/api/health/readiness` |
 | Categorias | GET | `/api/categorias` |
 | Locales | GET | `/api/locales` |
 | Productos | GET | `/api/productos` |
@@ -82,6 +83,49 @@ comidaperucha-bd-backend/
 | Reportes | GET | `/api/reportes/resumen-pagos` |
 | Reportes | GET | `/api/reportes/ticket-promedio` |
 | Reportes | GET | `/api/reportes/resumen-ejecutivo` |
+
+`/api/health` confirma que el proceso está activo. `/api/health/readiness` comprueba además la conexión con la base de datos y responde `503 Service Unavailable` cuando la fuente no está disponible.
+
+## Ejemplos de respuesta
+
+Producto consultado correctamente:
+
+```json
+{
+  "productoId": 1,
+  "categoriaId": 2,
+  "nombre": "Lomo saltado",
+  "descripcion": "Plato demostrativo",
+  "precio": 32.90,
+  "imagenUrl": "/assets/productos/lomo-saltado.webp",
+  "destacado": true,
+  "estado": true
+}
+```
+
+Recurso inexistente:
+
+```json
+{
+  "timestamp": "2026-08-21T19:53:00",
+  "status": 404,
+  "error": "Not Found",
+  "message": "No se encontró el producto con ID: 99",
+  "path": "/api/productos/99"
+}
+```
+
+Base de datos no disponible:
+
+```json
+{
+  "timestamp": "2026-08-21T19:53:00",
+  "status": 503,
+  "error": "Service Unavailable",
+  "message": "La fuente de datos no está disponible temporalmente.",
+  "path": "/api/productos"
+}
+```
 
 ## Variables de entorno
 
@@ -213,7 +257,10 @@ Los archivos `.local.sql`, `.env*`, backups, dumps y exportaciones `.jsonl` no s
 | Datos de volumen | Implementados como scripts opcionales para ampliar clientes, productos y operacion por nodo |
 | Endpoints principales | Implementados |
 | Despliegue Render + Neon | Implementado para demo central de frontend |
-| Ejemplos de request/response | Pendiente |
+| Liveness y readiness | Implementados |
+| Manejo explícito de indisponibilidad | Implementado con respuesta 503 |
+| Pruebas reproducibles con H2 | 10 pruebas aprobadas |
+| Ejemplos de respuesta | Documentados |
 | Validacion completa en entorno limpio | Pendiente |
 
 ## Aprendizajes aplicados
@@ -239,7 +286,6 @@ Los archivos `.local.sql`, `.env*`, backups, dumps y exportaciones `.jsonl` no s
 
 ## Mejoras futuras
 
-- Agregar ejemplos de respuesta por endpoint.
 - Incorporar evidencias finales de MongoDB y Spark cuando el curso las requiera.
 - Repetir el checklist en un entorno limpio y registrar sus resultados.
 
