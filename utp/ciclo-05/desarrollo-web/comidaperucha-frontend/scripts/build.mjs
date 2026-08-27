@@ -21,6 +21,11 @@ const rootFiles = [
 ];
 
 async function copyDirectory(from, to) {
+  const sourceDirectory = await stat(from).catch(() => null);
+  if (!sourceDirectory?.isDirectory()) {
+    return;
+  }
+
   await mkdir(to, { recursive: true });
   const entries = await readdir(from, { withFileTypes: true });
 
