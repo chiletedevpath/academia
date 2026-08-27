@@ -2,16 +2,16 @@
 
 Proyecto frontend desarrollado para el curso **Desarrollo Web**. La aplicación simula una experiencia web para consultar carta, promociones, locales, contacto y solicitudes de pedido.
 
-> Aviso: este sitio tiene fines académicos. No es un canal oficial de ComidaPerucha, no procesa pagos y no registra compras reales.
+> Aviso: este sitio tiene fines académicos. No es un canal oficial de Comida Perucha, no procesa pagos y no registra compras reales.
 
 ## Contexto académico
 
-| Dato | Detalle |
-|---|---|
-| Institución | UTP |
-| Ciclo | 05 |
-| Curso | Desarrollo Web |
-| Tipo | Proyecto académico frontend |
+| Dato        | Detalle                     |
+| ----------- | --------------------------- |
+| Institución | UTP                         |
+| Ciclo       | 05                          |
+| Curso       | Desarrollo Web              |
+| Tipo        | Proyecto académico frontend |
 | Integración | API académica ComidaPerucha |
 
 ## Objetivo
@@ -77,7 +77,7 @@ Netlify ejecuta ese comando automáticamente y publica `dist/`.
 El frontend consume la API mediante una ruta relativa:
 
 ```js
-baseUrl: "/api"
+baseUrl: "/api";
 ```
 
 En producción, Netlify redirige esa ruta hacia Render:
@@ -174,14 +174,14 @@ El proyecto incluye un proceso de build con `npm run build`, configuración de d
 
 ## Estado actual
 
-| Punto | Estado |
-|---|---|
-| Navegación multipágina | Implementada |
-| Carta, promociones y locales | Integrados con API académica |
-| Pedido y contacto | Simulados en frontend |
-| Build de producción | Configurado |
-| PWA y caché básica | Implementadas |
-| Pagos y persistencia de pedidos | Fuera de alcance |
+| Punto                           | Estado                       |
+| ------------------------------- | ---------------------------- |
+| Navegación multipágina          | Implementada                 |
+| Carta, promociones y locales    | Integrados con API académica |
+| Pedido y contacto               | Simulados en frontend        |
+| Build de producción             | Configurado                  |
+| PWA y caché básica              | Implementadas                |
+| Pagos y persistencia de pedidos | Fuera de alcance             |
 
 ## Limitaciones académicas
 
