@@ -20,12 +20,12 @@ const CATEGORIAS = [
 ];
 
 const IMAGENES_FALLBACK = {
-  sanguches: "https://images.unsplash.com/photo-1677354469642-3e4fc5dbbb4a?auto=format&fit=crop&w=900&q=78",
-  bebidas: "https://images.unsplash.com/photo-1575999918061-10774a495539?auto=format&fit=crop&w=900&q=78",
-  acompanamientos: "https://images.unsplash.com/photo-1552958837-114170ad6370?auto=format&fit=crop&w=900&q=78",
-  combos: "https://images.unsplash.com/photo-1543352634-99a5d50ae78e?auto=format&fit=crop&w=900&q=78",
-  postres: "https://images.unsplash.com/photo-1517400847543-fd27a32c8d12?auto=format&fit=crop&w=900&q=78",
-  promociones: "https://images.unsplash.com/photo-1543352634-99a5d50ae78e?auto=format&fit=crop&w=900&q=78"
+  sanguches: "assets/images/sanguche.webp",
+  bebidas: "assets/images/bebida.webp",
+  acompanamientos: "assets/images/acompanamiento.webp",
+  combos: "assets/images/combo.webp",
+  postres: "assets/images/postre.webp",
+  promociones: "assets/images/combo.webp"
 };
 
 const CATEGORIAS_RESPALDO = [

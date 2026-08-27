@@ -18,7 +18,7 @@
       color-mix(in srgb, var(--color-brand-dark) 66%, transparent) 48%,
       color-mix(in srgb, var(--color-ink) 18%, transparent) 100%
     ),
-    url("https://images.unsplash.com/photo-1677354469642-3e4fc5dbbb4a?auto=format&fit=crop&w=1800&q=82") center 58% / cover no-repeat;
+    url("../assets/images/sanguche.webp") center 58% / cover no-repeat;
 }
 
 .hero::after {
@@ -133,7 +133,7 @@
         color-mix(in srgb, var(--color-ink) 76%, transparent),
         color-mix(in srgb, var(--color-brand-dark) 68%, transparent)
       ),
-      url("https://images.unsplash.com/photo-1677354469642-3e4fc5dbbb4a?auto=format&fit=crop&w=1000&q=80") center / cover no-repeat;
+      url("../assets/images/sanguche.webp") center / cover no-repeat;
   }
 
   .hero__content {

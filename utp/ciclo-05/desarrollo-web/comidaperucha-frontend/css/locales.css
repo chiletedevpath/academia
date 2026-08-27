@@ -22,7 +22,9 @@ main {
   padding: 60px 0;
   text-align: center;
   color: #ffffff;
-  background: #6f1f17 none no-repeat center center;
+  background:
+    linear-gradient(rgba(72, 18, 13, 0.72), rgba(72, 18, 13, 0.82)),
+    url("../assets/images/local-central.webp") center 55% / cover no-repeat;
   background-size: cover;
   background-blend-mode: multiply;
 }

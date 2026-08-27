@@ -8,28 +8,32 @@ const LOCALES_DEMO = [
     nombre: "Aula Demo Central",
     distrito: "Entorno académico",
     direccion: "Punto de atención simulado 01",
-    telefono: "Canal demo 101"
+    telefono: "Canal demo 101",
+    imagen: "assets/images/local-central.webp"
   },
   {
     clave: "nodo-cocina-norte",
     nombre: "Nodo Cocina Norte",
     distrito: "Zona demostrativa norte",
     direccion: "Punto de atención simulado 02",
-    telefono: "Canal demo 102"
+    telefono: "Canal demo 102",
+    imagen: "assets/images/local-norte.webp"
   },
   {
     clave: "nodo-cocina-sur",
     nombre: "Nodo Cocina Sur",
     distrito: "Zona demostrativa sur",
     direccion: "Punto de atención simulado 03",
-    telefono: "Canal demo 103"
+    telefono: "Canal demo 103",
+    imagen: "assets/images/local-sur.webp"
   },
   {
     clave: "nodo-cocina-este",
     nombre: "Nodo Cocina Este",
     distrito: "Zona demostrativa este",
     direccion: "Punto de atención simulado 04",
-    telefono: "Canal demo 104"
+    telefono: "Canal demo 104",
+    imagen: "assets/images/local-este.webp"
   }
 ];
 
@@ -57,13 +61,15 @@ function crearCardLocal(local) {
   card.className = "card";
 
   const media = document.createElement("div");
-  media.className = "card__media card__media--icon";
+  media.className = "card__media";
 
-  const icono = document.createElement("span");
-  icono.className = "material-symbols-rounded card__image card__image--icon";
-  icono.setAttribute("aria-hidden", "true");
-  icono.textContent = "storefront";
-  media.appendChild(icono);
+  const imagen = document.createElement("img");
+  imagen.className = "card__image";
+  imagen.src = local.imagen;
+  imagen.alt = `Vista referencial de ${local.nombre}`;
+  imagen.loading = "lazy";
+  imagen.decoding = "async";
+  media.appendChild(imagen);
 
   const body = document.createElement("div");
   body.className = "card__body";

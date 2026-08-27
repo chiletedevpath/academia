@@ -7,12 +7,12 @@ const API_BASE_URL = window.COMIDAPERUCHA_API_CONFIG?.baseUrl;
 const apiClient = window.ComidaPeruchaApi;
 
 const IMAGENES_PROMOCIONES = {
-  1: "https://images.unsplash.com/photo-1543352634-99a5d50ae78e?auto=format&fit=crop&w=1000&q=78",
-  2: "https://images.unsplash.com/photo-1677354469642-3e4fc5dbbb4a?auto=format&fit=crop&w=1000&q=78",
-  3: "https://images.unsplash.com/photo-1526230427044-d092040d48dc?auto=format&fit=crop&w=1000&q=78",
-  4: "https://images.unsplash.com/photo-1543352634-99a5d50ae78e?auto=format&fit=crop&w=1000&q=78",
-  5: "https://images.unsplash.com/photo-1677354469642-3e4fc5dbbb4a?auto=format&fit=crop&w=1000&q=78",
-  6: "https://images.unsplash.com/photo-1543352634-99a5d50ae78e?auto=format&fit=crop&w=1000&q=78"
+  1: "assets/images/combo.webp",
+  2: "assets/images/sanguche.webp",
+  3: "assets/images/hamburguesa.webp",
+  4: "assets/images/combo.webp",
+  5: "assets/images/sanguche.webp",
+  6: "assets/images/combo.webp"
 };
 
 const PROMOCIONES_RESPALDO = [
