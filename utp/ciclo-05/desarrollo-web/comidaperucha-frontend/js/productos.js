@@ -19,7 +19,14 @@ const CATEGORIAS = [
   { id: "promociones", label: "Promociones", icono: "sell" }
 ];
 
-const IMAGENES_FALLBACK = {};
+const IMAGENES_FALLBACK = {
+  sanguches: "https://images.unsplash.com/photo-1677354469642-3e4fc5dbbb4a?auto=format&fit=crop&w=900&q=78",
+  bebidas: "https://images.unsplash.com/photo-1575999918061-10774a495539?auto=format&fit=crop&w=900&q=78",
+  acompanamientos: "https://images.unsplash.com/photo-1552958837-114170ad6370?auto=format&fit=crop&w=900&q=78",
+  combos: "https://images.unsplash.com/photo-1543352634-99a5d50ae78e?auto=format&fit=crop&w=900&q=78",
+  postres: "https://images.unsplash.com/photo-1517400847543-fd27a32c8d12?auto=format&fit=crop&w=900&q=78",
+  promociones: "https://images.unsplash.com/photo-1543352634-99a5d50ae78e?auto=format&fit=crop&w=900&q=78"
+};
 
 const CATEGORIAS_RESPALDO = [
   { categoriaId: 1, nombre: "Sanguches" },
@@ -94,7 +101,7 @@ function obtenerCategoriaPorId(categoriaId, categoriasPorId) {
 }
 
 function resolverImagenProducto(producto, categoria) {
-  return "";
+  return IMAGENES_FALLBACK[categoria] || IMAGENES_FALLBACK.sanguches;
 }
 
 function adaptarProductoApi(producto, categoriasPorId) {
@@ -442,7 +449,13 @@ function CardProducto(props) {
     e(
       "div",
       { className: "card__media" },
-      e("span", { className: "material-symbols-rounded card__image", "aria-hidden": "true" }, "restaurant_menu"),
+      e("img", {
+        className: "card__image",
+        src: producto.imagen,
+        alt: `Presentacion referencial de ${producto.nombre}`,
+        loading: "lazy",
+        decoding: "async"
+      }),
       e("span", { className: "card__badge" }, producto.categoria)
     ),
     e(

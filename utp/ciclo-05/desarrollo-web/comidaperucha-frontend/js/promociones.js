@@ -6,7 +6,14 @@ const e = React.createElement;
 const API_BASE_URL = window.COMIDAPERUCHA_API_CONFIG?.baseUrl;
 const apiClient = window.ComidaPeruchaApi;
 
-const IMAGENES_PROMOCIONES = {};
+const IMAGENES_PROMOCIONES = {
+  1: "https://images.unsplash.com/photo-1543352634-99a5d50ae78e?auto=format&fit=crop&w=1000&q=78",
+  2: "https://images.unsplash.com/photo-1677354469642-3e4fc5dbbb4a?auto=format&fit=crop&w=1000&q=78",
+  3: "https://images.unsplash.com/photo-1526230427044-d092040d48dc?auto=format&fit=crop&w=1000&q=78",
+  4: "https://images.unsplash.com/photo-1543352634-99a5d50ae78e?auto=format&fit=crop&w=1000&q=78",
+  5: "https://images.unsplash.com/photo-1677354469642-3e4fc5dbbb4a?auto=format&fit=crop&w=1000&q=78",
+  6: "https://images.unsplash.com/photo-1543352634-99a5d50ae78e?auto=format&fit=crop&w=1000&q=78"
+};
 
 const PROMOCIONES_RESPALDO = [
   { promocionId: 1, nombre: "Combo Criollo", descripcion: "Sanguche criollo, bebida y acompanamiento.", precioPromocional: 27.9, estado: true },
@@ -48,7 +55,7 @@ function formatearFecha(fecha) {
 }
 
 function resolverImagenPromocion(promocion) {
-  return "";
+  return IMAGENES_PROMOCIONES[promocion.promocionId] || IMAGENES_PROMOCIONES[1];
 }
 
 function adaptarPromocionApi(promocion) {
@@ -189,7 +196,12 @@ function PromocionCard(props) {
     e(
       "div",
       { className: "promocion-imagen" },
-      e("span", { className: "material-symbols-rounded", "aria-hidden": "true" }, "local_offer")
+      e("img", {
+        src: promocion.imagen,
+        alt: `Presentacion referencial de ${promocion.nombre}`,
+        loading: "lazy",
+        decoding: "async"
+      })
     ),
     e(
       "div",
