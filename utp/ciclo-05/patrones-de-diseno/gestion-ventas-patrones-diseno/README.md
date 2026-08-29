@@ -97,3 +97,5 @@ Este proyecto no incluye base de datos, interfaz gráfica, autenticación ni fac
 ## Relación con Chilete DevPath
 
 Este proyecto forma parte de `academia` porque conserva evidencia de aprendizaje aplicada a arquitectura Java, GRASP y patrones de diseño. Dentro de Chilete DevPath se presenta como evidencia formativa revisada, no como producto comercial ni como proyecto de portafolio profesional final.
+
+La progresión didáctica relacionada se encuentra en [Patrones](https://github.com/chiletedevpath/aprendizaje/tree/main/08-patrones).

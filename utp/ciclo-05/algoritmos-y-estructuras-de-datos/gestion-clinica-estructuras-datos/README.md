@@ -146,3 +146,5 @@ No debe usarse para registrar, procesar o almacenar información real de pacient
 ## Relación con Chilete DevPath
 
 Este proyecto forma parte de `academia` porque conserva evidencia de aprendizaje aplicada a Java, POO, algoritmos y estructuras de datos.
+
+La progresión didáctica relacionada se encuentra en [Estructuras de datos](https://github.com/chiletedevpath/aprendizaje/tree/main/04-estructuras-datos) y [Algoritmos](https://github.com/chiletedevpath/aprendizaje/tree/main/05-algoritmos).

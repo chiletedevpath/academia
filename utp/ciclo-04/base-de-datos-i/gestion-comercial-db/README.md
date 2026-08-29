@@ -101,3 +101,4 @@ El proyecto no incluye aplicación cliente, autenticación empresarial, desplieg
 
 Este proyecto forma parte de `academia` porque conserva evidencia de aprendizaje en modelado relacional, T-SQL, inventario, ventas y auditoría. Se presenta como evidencia formativa terminada, no como producto comercial ni como proyecto profesional final.
 
+La progresión didáctica relacionada se encuentra en [Bases de datos](https://github.com/chiletedevpath/aprendizaje/tree/main/06-bases-de-datos).

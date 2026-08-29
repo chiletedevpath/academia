@@ -212,7 +212,9 @@ Documentos principales:
 
 ## Validación académica
 
-El repositorio incluye scripts de sustentación, un orden final de ejecución y un checklist técnico. La validación integral en un entorno completamente limpio continúa documentada como pendiente.
+El repositorio incluye scripts de sustentación, un orden final de ejecución y un checklist técnico. El flujo completo fue validado el 29 de agosto de 2026 en contenedores aislados con PostgreSQL 18, MongoDB 7 y Apache Spark 3.5.1.
+
+La ejecución comprobó la creación de la base central y cuatro nodos, las funciones de pedidos, pagos e inventario, la consolidación con `postgres_fdw`, la exportación documental, la importación e indexación en MongoDB y el procesamiento batch con Spark. Con los datos ampliados se obtuvieron 120 productos, 120 clientes, 480 registros de inventario, 208 pedidos válidos, S/ 8,168.00 en ventas y un ticket promedio global de S/ 39.27.
 
 ## Scripts para sustentación
 
@@ -261,7 +263,7 @@ Los archivos `.local.sql`, `.env*`, backups, dumps y exportaciones `.jsonl` no s
 | Manejo explícito de indisponibilidad | Implementado con respuesta 503 |
 | Pruebas reproducibles con H2 | 10 pruebas aprobadas |
 | Ejemplos de respuesta | Documentados |
-| Validacion completa en entorno limpio | Pendiente |
+| Validacion completa en entorno limpio | Verificada con PostgreSQL 18, MongoDB 7 y Spark 3.5.1 en Docker |
 
 ## Aprendizajes aplicados
 
@@ -286,13 +288,15 @@ Los archivos `.local.sql`, `.env*`, backups, dumps y exportaciones `.jsonl` no s
 
 ## Mejoras futuras
 
-- Incorporar evidencias finales de MongoDB y Spark cuando el curso las requiera.
-- Repetir el checklist en un entorno limpio y registrar sus resultados.
+- Automatizar el checklist integral para reducir la intervención manual en futuras validaciones.
+- Incorporar evidencias visuales de la sustentación cuando el curso o la presentación pública las requieran.
 
 ## Relación con Chilete DevPath
 
 Este proyecto forma parte del registro académico de Chilete DevPath:
 
 - [academia](https://github.com/chiletedevpath/academia)
-- [aprendizaje](https://github.com/chiletedevpath/aprendizaje)
-- [chiletedevpath](https://github.com/chiletedevpath/chiletedevpath)
+- [Ruta de Bases de datos en aprendizaje](https://github.com/chiletedevpath/aprendizaje/tree/main/06-bases-de-datos)
+- [Web de Chilete DevPath](https://chiletedevpath.com/)
+
+Se conserva como evidencia de Base de Datos II: la demo pública complementa la sustentación, pero no reemplaza el escenario distribuido local ni convierte el trabajo en un producto comercial.

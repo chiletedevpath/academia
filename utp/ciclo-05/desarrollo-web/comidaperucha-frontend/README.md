@@ -199,3 +199,5 @@ El proyecto incluye un proceso de build con `npm run build`, configuración de d
 ## Relación con Chilete DevPath
 
 Este proyecto se conserva en `academia` como evidencia de Desarrollo Web. Su despliegue es demostrativo y no representa un producto comercial de Chilete DevPath.
+
+La progresión didáctica relacionada se encuentra en [Desarrollo web](https://github.com/chiletedevpath/aprendizaje/tree/main/07-desarrollo-web).

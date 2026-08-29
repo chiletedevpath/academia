@@ -109,6 +109,8 @@ El proyecto se considera funcional dentro de su alcance académico: productos y 
 - Despliegue productivo con observabilidad y tolerancia distribuida a fallos.
 - Garantías transaccionales entre servicios equivalentes a una plataforma empresarial.
 
+Por no incluir autenticación ni autorización, los endpoints que crean, modifican o eliminan productos y pedidos deben usarse únicamente en el entorno académico local; no corresponde publicar estos microservicios como una API abierta.
+
 ## Mejoras futuras
 
 - Incorporar pruebas automatizadas de componentes y del flujo completo en navegador.
@@ -117,3 +119,5 @@ El proyecto se considera funcional dentro de su alcance académico: productos y 
 ## Relación con Chilete DevPath
 
 Este proyecto se conserva en `academia` como evidencia integrada del curso Fullstack con Java. No representa una plataforma comercial ni un sistema empresarial en producción.
+
+La progresión didáctica relacionada se encuentra en [Backend](https://github.com/chiletedevpath/aprendizaje/tree/main/09-backend), con énfasis en API REST, persistencia, pruebas e integración entre servicios.

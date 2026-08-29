@@ -122,3 +122,5 @@ El inventario tiene una capacidad fija de 20 productos y trabaja únicamente en 
 ## Relación con Chilete DevPath
 
 Este proyecto forma parte de `academia` porque conserva evidencia de aprendizaje en fundamentos de Java, arreglos, validaciones y Programación Orientada a Objetos. Se presenta como una entrega formativa revisada, no como producto comercial ni como proyecto profesional final.
+
+La progresión didáctica relacionada se encuentra en [Programación básica](https://github.com/chiletedevpath/aprendizaje/tree/main/02-programacion-basica) y [POO](https://github.com/chiletedevpath/aprendizaje/tree/main/03-poo).

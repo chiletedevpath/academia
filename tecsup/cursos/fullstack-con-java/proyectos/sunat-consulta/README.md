@@ -43,7 +43,11 @@ El proyecto separa responsabilidades en controlador REST, servicio de consulta, 
 
 ```env
 DECOLECTA_TOKEN=token_local
+JPA_SHOW_SQL=false
+H2_CONSOLE_ENABLED=true
 ```
+
+La consola H2 se habilita únicamente para aprendizaje local. Debe establecerse `H2_CONSOLE_ENABLED=false` antes de ejecutar el backend en un entorno accesible desde Internet.
 
 ## Ejecución y validación
 
@@ -81,3 +85,5 @@ Validación actual: los tests se ejecutan correctamente usando H2 en memoria.
 ## Relación con Chilete DevPath
 
 Este proyecto forma parte de `academia` como evidencia del curso Fullstack con Java. Demuestra integración backend y no se presenta como servicio oficial ni como producto comercial.
+
+La progresión didáctica relacionada se encuentra en [Backend](https://github.com/chiletedevpath/aprendizaje/tree/main/09-backend), especialmente integración con servicios externos y persistencia.
