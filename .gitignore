@@ -1,0 +1,39 @@
+# Dependencias y resultados de compilacion
+node_modules/
+target/
+dist/
+build/
+out/
+*.class
+*.jar
+*.war
+
+# Configuracion local y credenciales
+.env
+.env.*
+!.env.example
+*.local.properties
+*.local.sql
+
+# Bases, respaldos y evidencias generadas
+*.mv.db
+*.lock.db
+*.trace.db
+*.backup
+*.dump
+*.sql.gz
+exports/
+
+# IDE, sistema y registros
+.idea/
+.vscode/
+.settings/
+*.iml
+.classpath
+.project
+*.log
+.DS_Store
+Thumbs.db
+
+# Automatizaciones locales ajenas a la evidencia academica
+.github/modernize/
