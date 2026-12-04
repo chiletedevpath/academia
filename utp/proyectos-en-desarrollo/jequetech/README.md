@@ -1,0 +1,55 @@
+# JequeTech
+
+Sistema web de órdenes de servicio técnico.
+
+## Contexto académico
+
+Proyecto del curso Marcos de Desarrollo Web de la Universidad Tecnológica del Perú, desarrollado por Adrian Pisco.
+
+## Alcance
+
+El historial reúne asignaciones, diagnósticos, reparaciones y entregas.
+
+## Conceptos aplicados
+
+Java 17, Spring Boot y Thymeleaf para la aplicación web. Spring Security gestiona los permisos por rol y JPA con MySQL 8.4 conserva el historial de cada orden.
+
+## Objetivo
+
+Trazar cada orden de servicio desde la recepción del equipo hasta su entrega.
+
+## Alcance funcional
+
+- El personal administrativo recibe equipos, asigna técnicos y registra entregas.
+- El técnico diagnostica, registra el trabajo y finaliza la reparación.
+- El administrador gestiona los usuarios y sus roles.
+
+## Componentes principales
+
+- `src/` contiene la aplicación Spring Boot y sus pruebas.
+- `database/` contiene el esquema MySQL y comprobaciones de integridad.
+- `scripts/` contiene los comandos de arranque y verificación.
+
+## Ejecución local
+
+Requiere Java 17, Docker y PowerShell. Sigue la [guía de operación local](docs/operacion-local.md) para configurar el administrador, levantar MySQL e iniciar la aplicación.
+
+## Validación académica
+
+La copia de Academia pasó 59 pruebas Maven con MySQL temporal. La guía conserva el recorrido de navegador documentado en el repositorio de origen y explica cómo repetirlo. [Ver guía de verificación](docs/VERIFICACION.md)
+
+## Estado
+
+En desarrollo.
+
+## Fuera de alcance
+
+El despliegue operativo queda fuera de la entrega académica.
+
+## Mejoras futuras
+
+Repetir el recorrido de navegador por rol en la copia de Academia.
+
+## Relación con Chilete DevPath
+
+La entrega muestra cómo un sistema web universitario integra persistencia, validación de formularios y permisos en un flujo de trabajo con varios roles.
