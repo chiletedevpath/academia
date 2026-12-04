@@ -18,6 +18,7 @@ Este repositorio conserva evidencia técnica con contexto: qué se construyó, e
 ### Proyectos en desarrollo
 
 - [SIGECAP Securty Total](utp/proyectos-en-desarrollo/sigecap)
+- [JequeTech](utp/proyectos-en-desarrollo/jequetech) · En desarrollo
 
 ## Proyectos Tecsup
 
