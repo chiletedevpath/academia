@@ -19,6 +19,7 @@ Este repositorio conserva evidencia técnica con contexto: qué se construyó, e
 
 - [SIGECAP Securty Total](utp/ciclo-06/curso-integrador-i/sigecap)
 - [JequeTech](utp/ciclo-06/marcos-de-desarrollo-web/jequetech) · En desarrollo
+- [Panadería Ashuquito](utp/ciclo-06/analisis-y-diseno-de-sistemas-de-informacion/panaderia-ashuquito) · En desarrollo
 
 ## Proyectos Tecsup
 
