@@ -4,7 +4,12 @@ Aplicación web para gestionar ventas, pedidos, producción y abastecimiento con
 
 ## Contexto académico
 
-Proyecto del curso Análisis y Diseño de Sistemas de Información, sexto ciclo de la Universidad Tecnológica del Perú. Autor: Adrián Iván Pisco Soto.
+| Campo | Detalle |
+|---|---|
+| Institución | UTP |
+| Curso | Análisis y Diseño de Sistemas de Información |
+| Ciclo | 06 |
+| Autor | Adrián Iván Pisco Soto |
 
 ## Objetivo
 
@@ -53,4 +58,4 @@ Validar el recorrido completo con MySQL y documentar con capturas los flujos de 
 
 ## Relación con Chilete DevPath
 
-La entrega muestra cómo el análisis de un negocio se traduce en módulos web, reglas de inventario y pruebas de integración.
+El caso de la panadería permite seguir cómo una venta descuenta productos y cómo la producción consume insumos del mismo inventario.

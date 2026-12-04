@@ -8,7 +8,9 @@ Sistema de escritorio para gestionar capacitaciones del área de Operaciones de 
 | --- | --- |
 | Institución | Universidad Tecnológica del Perú |
 | Curso | Curso Integrador I |
-| Modalidad | Proyecto grupal |
+| Ciclo | 06 |
+| Modalidad en Academia | Proyecto individual |
+| Desarrollo del código | Adrián Iván Pisco Soto |
 
 ## Objetivo
 
@@ -64,4 +66,4 @@ La entrega académica se ejecuta en un entorno local o de demostración. El desp
 
 ## Relación con Chilete DevPath
 
-La entrega documenta el paso del prototipo de navegación a una aplicación con persistencia y flujos por perfil.
+Los mockups permiten recorrer las pantallas que se plantearon al inicio. En la aplicación Swing se puede seguir cómo esas pantallas consultan capacitaciones y vencimientos desde MySQL según el perfil.

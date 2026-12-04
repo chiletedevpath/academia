@@ -214,9 +214,9 @@ public class UsuariosFrame extends JFrame {
         String[] columnas = {"Usuario", "Nombre", "Rol", "Estado"};
         Object[][] datos = {
                 {"apisco", "Adrián Pisco", "Administrador", "Activo"},
-                {"jcamac", "Jorge Sacha", "Responsable de capacitaciones", "Activo"},
-                {"lmachaca", "Lijhoan Machaca", "Supervisor de Operaciones", "Activo"},
-                {"cchirihuana", "Christopher Chirihuana", "Trabajador", "Inactivo"}
+                {"capacitacion.demo", "Responsable Demo", "Responsable de capacitaciones", "Activo"},
+                {"supervision.demo", "Supervisor Demo", "Supervisor de Operaciones", "Activo"},
+                {"trabajador.demo", "Trabajador Demo", "Trabajador", "Inactivo"}
         };
 
         panel.add(superior, BorderLayout.NORTH);
@@ -290,9 +290,9 @@ public class UsuariosFrame extends JFrame {
 
         JComboBox<String> usuario = new JComboBox<>(new String[]{
                 "apisco - Adrián Pisco",
-                "jcamac - Jorge Sacha",
-                "lmachaca - Lijhoan Machaca",
-                "cchirihuana - Christopher Chirihuana"
+                "capacitacion.demo - Responsable Demo",
+                "supervision.demo - Supervisor Demo",
+                "trabajador.demo - Trabajador Demo"
         });
 
         JComboBox<String> rol = new JComboBox<>(new String[]{

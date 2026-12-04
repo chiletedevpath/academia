@@ -1,6 +1,6 @@
 # SIGECAP Securty Total
 
-SIGECAP es el sistema de gestión de cursos de capacitación que desarrollamos para el área de Operaciones de Securty Total como proyecto del Curso Integrador I. Está hecho con Java 17, Swing y MySQL.
+SIGECAP es un sistema de gestión de cursos de capacitación para el área de Operaciones de Securty Total. Esta versión se presenta en Academia como proyecto individual de Adrián Iván Pisco Soto, desarrollado en el contexto del Curso Integrador I con Java 17, Swing y MySQL.
 
 El sistema permite registrar trabajadores, programar cursos, asignar participantes y llevar el control de asistencia, resultados, certificados y vencimientos. Cada usuario ingresa con su cuenta y accede a los módulos que corresponden a su perfil.
 
@@ -59,7 +59,7 @@ Los avisos se muestran dentro de SIGECAP. Las evidencias y los PDF exportados se
 
 Los módulos del alcance académico están implementados. La regresión comprueba el flujo de capacitación, los cuatro perfiles, los filtros de seguimiento, la actualización del esquema y la restauración de un respaldo en otra instancia de MySQL.
 
-Antes de presentar, debemos aplicar las migraciones en el equipo que se usará, preparar sus cuentas y recorrer con el grupo un caso completo, desde la asignación hasta el certificado y el reporte. Esa revisión confirma la instalación y la aceptación del grupo; las pruebas automáticas se ejecutan en una base separada.
+Antes de presentar, aplica las migraciones en el equipo de la demostración, prepara las cuentas y recorre un caso desde la asignación hasta el certificado y el reporte. Usa una base separada para las pruebas automáticas.
 
 La entrega es una aplicación de escritorio para Operaciones. Las alertas son internas, las evidencias son archivos locales y no se integran servicios de SUCAMEC, APN ni mensajería externa. Se ejecuta con IntelliJ, PowerShell o Docker.
 
@@ -136,16 +136,7 @@ Para comprobar también el ingreso y la navegación de los cuatro perfiles, util
 
 Las pruebas cubren persistencia, asignación grupal, asistencia, resultados, certificados e institución emisora, usuarios, permisos, cambio de contraseña, sesiones, historial, alertas, vigencias y reportes. Comprueban la migración desde la estructura anterior y su repetición. Al finalizar, restauran un respaldo en otro contenedor y comparan la estructura y los datos por SHA-256. Las capturas de revisión quedan en `aplicacion/out/revision-perfiles/`, una carpeta de salida excluida de Git.
 
-## Trabajo en equipo
-
-| Integrante | Responsabilidad | Rama |
-| --- | --- | --- |
-| Adrian Pisco | Seguridad y control de acceso | feature/seguridad-acceso |
-| Anthony Sacha | Historial y consulta del trabajador | feature/historial-trabajador |
-| Cristofher Chirihuana | Vigencias y notificaciones | feature/vigencias-notificaciones |
-| Lijhoan Machaca | Reportes e integración | feature/reportes-integracion |
-
-Cada integrante trabaja en su rama y abre un pull request hacia `main`. Adrian revisa los cambios antes de integrarlos. Las modificaciones de clases compartidas y base de datos se coordinan con el equipo.
+## Organización del código
 
 El código está en `aplicacion/src/`, las pruebas en `aplicacion/test/` y el esquema y las migraciones en `database/`. Los controladores en memoria se conservan para las pruebas sin MySQL; la aplicación inicia con login y controladores JDBC. La navegación de los cuatro perfiles se comprueba con `probar-mysql.ps1 -Ventanas`.
 

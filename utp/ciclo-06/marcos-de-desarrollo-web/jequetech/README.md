@@ -1,18 +1,15 @@
 # JequeTech
 
-Sistema web de órdenes de servicio técnico.
+Sistema web para seguir la reparación de un equipo desde que ingresa al taller hasta que se entrega.
 
 ## Contexto académico
 
-Proyecto del curso Marcos de Desarrollo Web de la Universidad Tecnológica del Perú, desarrollado por Adrian Pisco.
-
-## Alcance
-
-El historial reúne asignaciones, diagnósticos, reparaciones y entregas.
-
-## Conceptos aplicados
-
-Java 17, Spring Boot y Thymeleaf para la aplicación web. Spring Security gestiona los permisos por rol y JPA con MySQL 8.4 conserva el historial de cada orden.
+| Campo | Detalle |
+|---|---|
+| Institución | UTP |
+| Curso | Marcos de Desarrollo Web |
+| Ciclo | 06 |
+| Autor | Adrian Pisco |
 
 ## Objetivo
 
@@ -23,6 +20,10 @@ Trazar cada orden de servicio desde la recepción del equipo hasta su entrega.
 - El personal administrativo recibe equipos, asigna técnicos y registra entregas.
 - El técnico diagnostica, registra el trabajo y finaliza la reparación.
 - El administrador gestiona los usuarios y sus roles.
+
+## Conceptos aplicados
+
+Los controladores Spring MVC reciben los formularios de Thymeleaf. Spring Security controla qué acciones puede realizar cada rol y JPA guarda en MySQL 8.4 el historial de asignaciones, diagnósticos y entregas.
 
 ## Componentes principales
 
