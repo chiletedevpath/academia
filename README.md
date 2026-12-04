@@ -15,6 +15,10 @@ Este repositorio conserva evidencia técnica con contexto: qué se construyó, e
 | Gestión de Ventas con Patrones de Diseño | Diseño de Patrones | Java, GRASP y patrones GOF | Terminado | [Ver proyecto](utp/ciclo-05/patrones-de-diseno/gestion-ventas-patrones-diseno) |
 | ComidaPerucha Frontend | Desarrollo Web | HTML, CSS, JavaScript, API REST y PWA | Demo académica funcional | [Ver proyecto](utp/ciclo-05/desarrollo-web/comidaperucha-frontend) |
 
+### Proyectos en desarrollo
+
+- [SIGECAP Securty Total](utp/proyectos-en-desarrollo/sigecap)
+
 ## Proyectos Tecsup
 
 | Proyecto | Curso o programa | Enfoque | Estado | Acceso |
