@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Historial de ventas')}"></head>
+<body><a class="skip-link" href="#contenido">Saltar al contenido</a>
+<header th:replace="~{fragments :: menu}"></header>
+<div class="app-shell">
+    <main id="contenido" tabindex="-1">
+        <section class="heading">
+            <div><p class="eyebrow">Operaciones / Ventas</p>
+                <h1>Ventas registradas</h1>
+                <p class="desc">Consulta los comprobantes internos y el detalle de cada operación.</p></div>
+            <a class="btn" th:href="@{/ventas/nueva}">＋ Nueva venta</a></section>
+        <div class="notice error" role="alert" th:if="${error}" th:text="${error}"></div>
+        <div class="notice" role="status" th:if="${ok}" th:text="${ok}"></div>
+        <div class="notice" role="status" th:if="${exito}" th:text="${exito}"></div>
+        <section class="panel">
+            <div class="field"><label for="q">Buscar ventas</label><input id="q" type="search"
+                                                                          data-table-search="lista-ventas"
+                                                                          placeholder="Número, fecha o estado"></div>
+            <div class="table-wrap">
+                <table id="lista-ventas">
+                    <thead>
+                    <tr>
+                        <th>Código</th>
+                        <th>Fecha y hora</th>
+                        <th>Estado</th>
+                        <th class="num">Total</th>
+                        <th>Detalle</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="v : ${ventas}">
+                        <td th:text="|VEN-${v.id}|"></td>
+                        <td th:text="${#temporals.format(v.fecha, 'dd/MM/yyyy HH:mm')}"></td>
+                        <td><span class="tag ok" th:text="${v.estado}"></span></td>
+                        <td class="num" th:text="|S/ ${v.total}|"></td>
+                        <td><a class="btn secondary small" th:href="@{/ventas/{id}(id=${v.id})}">Ver detalle</a></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="empty" th:if="${#lists.isEmpty(ventas)}">Todavía no hay ventas registradas.</p></section>
+    </main>
+</div>
+<footer class="site-footer">
+    <span>Panadería Ashuquito</span><span>Prototipo académico · Java / Spring Boot / MySQL</span></footer>
+</body>
+</html>

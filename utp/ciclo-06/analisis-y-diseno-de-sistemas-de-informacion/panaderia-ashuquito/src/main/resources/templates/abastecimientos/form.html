@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Registrar abastecimiento')}"></head><body><a class="skip-link" href="#contenido">Saltar al contenido</a>
+<header th:replace="~{fragments :: menu}"></header>
+<div class="app-shell"><main id="contenido" tabindex="-1"><section class="heading"><div><p class="eyebrow">Operaciones / Abastecimiento</p><h1>Registrar abastecimiento</h1><p class="desc">Registra el proveedor, los insumos recibidos y su costo unitario.</p></div><a class="btn" th:href="@{/abastecimientos}">Ver abastecimientos</a></section><div class="notice error" role="alert" th:if="${error}" th:text="${error}"></div><div class="notice" role="status" th:if="${ok}" th:text="${ok}"></div><div class="notice" role="status" th:if="${exito}" th:text="${exito}"></div><section class="panel form-panel form-medium"><div class="form-intro"><span class="form-kicker">INGRESO DE INSUMOS</span><h2>Proveedor y materiales</h2><p class="muted">Selecciona el proveedor e identifica los insumos recibidos.</p></div><form method="post" th:action="@{/abastecimientos}" th:object="${form}">
+<div class="field"><label for="proveedor">Proveedor</label><select name="proveedorId" id="proveedor" required><option value="">Seleccione un proveedor</option><option th:each="p : ${proveedores}" th:value="${p.id}" th:text="${p.nombre}" th:selected="${form.proveedorId == p.id}"></option></select></div>
+<section class="line-items" aria-label="Detalle de insumos">
+<div class="section-title-row"><div><h2>Insumos recibidos</h2><p class="muted">Registra la cantidad recibida y el costo por unidad. Se admiten tres decimales.</p></div><span class="step-badge">Detalle</span></div>
+<div class="item-list" id="tabla-insumos" data-row-container data-kind="supply">
+<div class="item-row supply-row" data-line-row th:each="l,idx : ${form.insumos}">
+<label class="item-field item-product"><span>Insumo</span><select required th:attr="name=|insumos[${idx.index}].insumoId|">
+<option value="">Seleccionar insumo…</option><option th:each="i : ${insumos}" th:value="${i.id}" th:text="|${i.nombre} (${i.unidadMedida})|" th:selected="${l.insumoId == i.id}"></option></select></label>
+<label class="item-field item-quantity"><span>Cantidad</span><input type="number" min="0.001" step="0.001" required placeholder="0.000" th:attr="name=|insumos[${idx.index}].cantidad|" th:value="${l.cantidad}" data-line-quantity></label>
+<label class="item-field item-cost"><span>Costo unitario (S/)</span><input type="number" step="0.01" min="0" required placeholder="0.00" th:attr="name=|insumos[${idx.index}].costoUnitario|" th:value="${l.costoUnitario}" data-line-price></label>
+<button type="button" class="remove-line" data-remove-row title="Quitar insumo" aria-label="Quitar insumo">Quitar</button>
+</div></div>
+<button class="add-line" type="button" data-add-row="tabla-insumos"><span aria-hidden="true">＋</span> Agregar otro insumo</button>
+</section><div class="actions"><button class="btn" type="submit">Confirmar abastecimiento</button><a class="btn secondary" th:href="@{/proveedores}">Gestionar proveedores</a></div></form></section></main></div>
+<footer class="site-footer"><span>Panadería Ashuquito</span><span>Prototipo académico · Java / Spring Boot / MySQL</span></footer></body></html>

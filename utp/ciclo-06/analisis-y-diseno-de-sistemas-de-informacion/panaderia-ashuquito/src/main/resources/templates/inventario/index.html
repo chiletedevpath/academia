@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Inventario')}"></head>
+<body><a class="skip-link" href="#contenido">Saltar al contenido</a>
+<header th:replace="~{fragments :: menu}"></header>
+<div class="app-shell">
+    <main id="contenido" tabindex="-1">
+        <section class="heading">
+            <div><p class="eyebrow">Control / Inventario</p>
+                <h1>Inventario actualizado</h1>
+                <p class="desc">Existencias disponibles de productos terminados e insumos.</p></div>
+            <a class="btn" th:href="@{/movimientos}">Ver movimientos</a></section>
+        <section class="inventory-layout">
+            <div class="panel"><h2>Productos terminados</h2>
+                <p class="muted">La producción suma unidades; la venta las descuenta.</p>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>Producto</th>
+                            <th class="num">Stock</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="i : ${productos}">
+                            <td th:text="${i.producto.nombre}"></td>
+
+                            <td class="num">
+                                <div class="stock-level">
+                <span class="stock-count"
+                      th:text="${i.cantidadDisponible}">
+                </span>
+
+                                    <span class="tag warn"
+                                          th:if="${i.cantidadDisponible le 10}">
+                    Bajo
+                </span>
+                                </div>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="panel"><h2>Materias primas e insumos</h2>
+                <p class="muted">El abastecimiento suma existencias; el consumo las descuenta.</p>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>Insumo</th>
+                            <th class="num">Stock disponible</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="i : ${insumos}">
+                            <td th:text="${i.insumo.nombre}"></td>
+                            <td class="num" th:text="|${i.cantidadDisponible} ${i.insumo.unidadMedida}|"></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+</div>
+<footer class="site-footer">
+    <span>Panadería Ashuquito</span><span>Prototipo académico · Java / Spring Boot / MySQL</span></footer>
+</body>
+</html>

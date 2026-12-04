@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Abastecimientos')}"></head>
+<body><a class="skip-link" href="#contenido">Saltar al contenido</a>
+<header th:replace="~{fragments :: menu}"></header>
+<div class="app-shell">
+    <main id="contenido" tabindex="-1">
+        <section class="heading">
+            <div><p class="eyebrow">Operaciones / Abastecimiento</p>
+                <h1>Historial de abastecimientos</h1>
+                <p class="desc">Consulta cada recepción de materias primas y el proveedor correspondiente.</p></div>
+            <a class="btn" th:href="@{/abastecimientos/nuevo}">＋ Nuevo abastecimiento</a></section>
+        <div class="notice error" role="alert" th:if="${error}" th:text="${error}"></div>
+        <div class="notice" role="status" th:if="${ok}" th:text="${ok}"></div>
+        <div class="notice" role="status" th:if="${exito}" th:text="${exito}"></div>
+        <section class="panel">
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Código</th>
+                        <th>Fecha</th>
+                        <th>Proveedor</th>
+                        <th>Detalle</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="a : ${registros}">
+                        <td th:text="|ABA-${a.id}|"></td>
+
+                        <td th:text="${#temporals.format(a.fecha, 'dd/MM/yyyy HH:mm')}"></td>
+
+                        <td th:text="${a.proveedor.nombre}"></td>
+
+                        <td>
+                            <a class="btn secondary small"
+                               th:href="@{/abastecimientos/{id}/detalles(id=${a.id})}">
+                                Ver insumos
+                            </a>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="empty" th:if="${#lists.isEmpty(registros)}">Sin abastecimientos registrados.</p></section>
+    </main>
+</div>
+<footer class="site-footer">
+    <span>Panadería Ashuquito</span><span>Prototipo académico · Java / Spring Boot / MySQL</span></footer>
+</body>
+</html>

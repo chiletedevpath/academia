@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Registrar pedido')}"></head>
+<body><a class="skip-link" href="#contenido">Saltar al contenido</a>
+<header th:replace="~{fragments :: menu}"></header>
+<div class="app-shell">
+    <main id="contenido" tabindex="-1">
+        <section class="heading">
+            <div><p class="eyebrow">Operaciones / Pedidos</p>
+                <h1>Nuevo pedido</h1>
+                <p class="desc">Registra los productos solicitados por un cliente y su fecha de entrega.</p></div>
+            <a class="btn" th:href="@{/pedidos}">Ver pedidos</a></section>
+        <div class="notice error" role="alert" th:if="${error}" th:text="${error}"></div>
+        <div class="notice" role="status" th:if="${ok}" th:text="${ok}"></div>
+        <div class="notice" role="status" th:if="${exito}" th:text="${exito}"></div>
+        <section class="panel form-panel form-medium">
+            <div class="form-intro"><span class="form-kicker">NUEVO PEDIDO</span>
+                <h2>Información del cliente</h2>
+                <p class="muted">Selecciona al cliente y la fecha de entrega prevista.</p></div>
+            <form method="post" th:action="@{/pedidos}" th:object="${form}">
+                <div class="field-grid">
+                    <div class="field"><label for="cliente">Cliente</label><select id="cliente" name="clienteId"
+                                                                                   required>
+                        <option value="">Seleccione un cliente</option>
+                        <option th:each="c : ${clientes}" th:selected="${form.clienteId == c.id}" th:text="|${c.nombres} ${c.apellidos}|"
+                                th:value="${c.id}"></option>
+                    </select></div>
+                    <div class="field"><label for="fecha">Fecha de entrega</label><input id="fecha" name="fechaEntrega"
+                                                                                         required th:value="${form.fechaEntrega}"
+                                                                                         type="date">
+                    </div>
+                </div>
+                <section aria-label="Detalle de productos" class="line-items">
+                    <div class="section-title-row">
+                        <div><h2>Productos solicitados</h2>
+                            <p class="muted">Agrega los productos solicitados por el cliente.</p></div>
+                        <span class="step-badge">Detalle</span></div>
+                    <div class="item-list" data-kind="order" data-row-container id="tabla-productos">
+                        <div class="item-row product-row" data-line-row th:each="l,idx : ${form.productos}">
+                            <label class="item-field item-product"><span>Producto</span>
+                                <select data-product-select required
+                                        th:attr="name=|productos[${idx.index}].productoId|">
+                                    <option value="">Seleccionar producto…</option>
+                                    <option th:attr="data-price=${p.precioVenta}" th:each="p : ${productos}"
+                                            th:selected="${l.productoId == p.id}"
+                                            th:text="|${p.nombre} · S/ ${p.precioVenta}|"
+                                            th:value="${p.id}"></option>
+                                </select></label>
+                            <label class="item-field item-quantity"><span>Cantidad</span><input data-line-quantity min="1"
+                                                                                                placeholder="0" required
+                                                                                                step="1"
+                                                                                                th:attr="name=|productos[${idx.index}].cantidad|"
+                                                                                                th:value="${l.cantidad}"
+                                                                                                type="number"></label>
+                            <button aria-label="Quitar producto" class="remove-line" data-remove-row title="Quitar producto"
+                                    type="button">Quitar
+                            </button>
+                        </div>
+                    </div>
+                    <button class="add-line" data-add-row="tabla-productos" type="button"><span
+                            aria-hidden="true">＋</span> Agregar otro producto
+                    </button>
+                </section>
+                <p class="info-note">El pedido no descuenta existencias. El stock cambia al registrar una venta o una
+                    producción.</p>
+                <div class="actions">
+                    <button class="btn" type="submit">Registrar pedido</button>
+                    <a class="btn secondary" th:href="@{/clientes}">Registrar cliente</a></div>
+            </form>
+        </section>
+    </main>
+</div>
+<footer class="site-footer">
+    <span>Panadería Ashuquito</span><span>Prototipo académico · Java / Spring Boot / MySQL</span></footer>
+</body>
+</html>

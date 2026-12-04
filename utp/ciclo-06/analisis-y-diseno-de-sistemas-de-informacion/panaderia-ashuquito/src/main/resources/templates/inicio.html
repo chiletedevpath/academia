@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Inicio')}"></head>
+<body><a class="skip-link" href="#contenido">Saltar al contenido</a>
+<header th:replace="~{fragments :: menu}"></header>
+<div class="app-shell"><main id="contenido" tabindex="-1">
+<section class="heading"><div><p class="eyebrow">Inicio / Resumen general</p><h1>Bienvenido a Ashuquito</h1><p class="desc">Consulta las operaciones del negocio y registra las actividades del día desde un solo lugar.</p></div><a class="btn" th:href="@{/ventas/nueva}">＋ Nueva venta</a></section>
+<section class="cards" aria-label="Resumen de registros">
+<a class="stat" th:href="@{/productos}"><span>Productos</span><strong th:text="${numeroProductos}">0</strong><span>Ver catálogo</span></a>
+<a class="stat" th:href="@{/insumos}"><span>Insumos</span><strong th:text="${numeroInsumos}">0</strong><span>Ver catálogo</span></a>
+<a class="stat" th:href="@{/ventas}"><span>Ventas registradas</span><strong th:text="${numeroVentas}">0</strong><span>Consultar historial</span></a>
+<a class="stat" th:href="@{/pedidos}"><span>Pedidos</span><strong th:text="${numeroPedidos}">0</strong><span>Ver seguimiento</span></a>
+</section>
+<section class="panel"><div class="section-title-row"><div><h2>Accesos rápidos</h2><p class="muted">Elige la operación que necesitas realizar.</p></div></div><div class="cards">
+<a class="tile" th:href="@{/ventas/nueva}"><span class="tile-number">01</span><h3>Registrar venta</h3><p>Comprueba stock, calcula importes y registra salidas de productos.</p></a>
+<a class="tile" th:href="@{/produccion/nueva}"><span class="tile-number">02</span><h3>Registrar producción</h3><p>Registra los panes elaborados y descuenta los insumos utilizados.</p></a>
+<a class="tile" th:href="@{/abastecimientos/nuevo}"><span class="tile-number">03</span><h3>Registrar abastecimiento</h3><p>Documenta el ingreso de materias primas desde un proveedor.</p></a>
+<a class="tile" th:href="@{/inventario}"><span class="tile-number">04</span><h3>Consultar inventario</h3><p>Existencias actuales de productos terminados e insumos.</p></a>
+</div></section>
+<section class="dashboard-alerts"><div class="panel"><h2>Productos con existencias bajas</h2><p class="muted">Alerta cuando quedan 10 unidades o menos.</p>
+<p th:if="${#lists.isEmpty(alertasProductos)}" class="empty">Sin productos bajo el umbral.</p>
+<ul th:unless="${#lists.isEmpty(alertasProductos)}"><li th:each="i : ${alertasProductos}" th:text="|${i.producto.nombre}: ${i.cantidadDisponible} unidades|">Producto</li></ul></div>
+<div class="panel"><h2>Insumos con existencias bajas</h2><p class="muted">Alerta cuando quedan 5 unidades de medida o menos.</p>
+<p th:if="${#lists.isEmpty(alertasInsumos)}" class="empty">Sin insumos bajo el umbral.</p>
+<ul th:unless="${#lists.isEmpty(alertasInsumos)}"><li th:each="i : ${alertasInsumos}" th:text="|${i.insumo.nombre}: ${i.cantidadDisponible} ${i.insumo.unidadMedida}|">Insumo</li></ul></div></section>
+</main></div>
+<footer class="site-footer"><span>Panadería Ashuquito</span><span>Prototipo académico · Java / Spring Boot / MySQL</span></footer>
+</body></html>

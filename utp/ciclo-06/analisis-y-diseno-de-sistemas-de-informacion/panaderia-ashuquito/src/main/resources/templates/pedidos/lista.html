@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Pedidos')}"></head>
+<body><a class="skip-link" href="#contenido">Saltar al contenido</a>
+<header th:replace="~{fragments :: menu}"></header>
+<div class="app-shell">
+    <main id="contenido" tabindex="-1">
+        <section class="heading">
+            <div><p class="eyebrow">Operaciones / Pedidos</p>
+                <h1>Seguimiento de pedidos</h1>
+                <p class="desc">Consulta los pedidos y su estado dentro del flujo de atención.</p></div>
+            <a class="btn" th:href="@{/pedidos/nuevo}">＋ Nuevo pedido</a></section>
+        <div class="notice error" role="alert" th:if="${error}" th:text="${error}"></div>
+        <div class="notice" role="status" th:if="${ok}" th:text="${ok}"></div>
+        <div class="notice" role="status" th:if="${exito}" th:text="${exito}"></div>
+        <section class="panel">
+            <div class="field"><label for="q">Buscar pedidos</label><input id="q" data-table-search="lista-pedidos"
+                                                                           type="search"
+                                                                           placeholder="Cliente, fecha o estado"></div>
+            <div class="table-wrap">
+                <table id="lista-pedidos">
+                    <thead>
+                    <tr>
+                        <th>Código</th>
+                        <th>Cliente</th>
+                        <th>Fecha del pedido</th>
+                        <th>Entrega programada</th>
+                        <th>Estado</th>
+                        <th>Detalle</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="p : ${registros}">
+                        <td th:text="|PED-${p.id}|"></td>
+
+                        <td th:text="|${p.cliente.nombres} ${p.cliente.apellidos}|"></td>
+
+                        <td th:text="${#temporals.format(p.fechaPedido, 'dd/MM/yyyy HH:mm')}"></td>
+
+                        <td th:text="${#temporals.format(p.fechaEntrega, 'dd/MM/yyyy')}"></td>
+
+                        <td>
+                            <span class="tag" th:text="${p.estado}"></span>
+                        </td>
+
+                        <td>
+                            <a class="btn secondary small"
+                               th:href="@{/pedidos/{id}(id=${p.id})}">
+                                Gestionar
+                            </a>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="empty" th:if="${#lists.isEmpty(registros)}">Sin pedidos registrados.</p></section>
+    </main>
+</div>
+<footer class="site-footer">
+    <span>Panadería Ashuquito</span><span>Prototipo académico · Java / Spring Boot / MySQL</span></footer>
+</body>
+</html>

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Detalle de venta')}"></head>
+<body><a class="skip-link" href="#contenido">Saltar al contenido</a>
+<header th:replace="~{fragments :: menu}"></header>
+<div class="app-shell">
+    <main id="contenido" tabindex="-1">
+        <section class="heading">
+            <div><p class="eyebrow">Operaciones / Ventas</p>
+                <h1>Detalle de venta</h1>
+                <p class="desc">Operación persistida con sus productos, cantidades, precios y total.</p></div>
+            <a class="btn" th:href="@{/ventas}">Volver a ventas</a></section>
+        <section class="panel"><p class="eyebrow">Venta registrada</p>
+            <h2 th:text="|VEN-${venta.id}|"></h2>
+            <p><strong>Fecha:</strong> <span th:text="${#temporals.format(venta.fecha, 'dd/MM/yyyy HH:mm')}"></span> &nbsp; <strong>Estado:</strong> <span
+                    class="tag ok" th:text="${venta.estado}"></span></p>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Producto</th>
+                        <th class="num">Cantidad</th>
+                        <th class="num">Precio unitario</th>
+                        <th class="num">Subtotal</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="d : ${venta.detalles}">
+                        <td th:text="${d.producto.nombre}"></td>
+                        <td class="num" th:text="${d.cantidad}"></td>
+                        <td class="num" th:text="|S/ ${d.precioUnitario}|"></td>
+                        <td class="num" th:text="|S/ ${d.subtotal}|"></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <h2 class="num" th:text="|Total: S/ ${venta.total}|"></h2>
+            <div class="actions"><a class="btn" th:href="@{/ventas/nueva}">Registrar otra venta</a><a
+                    class="btn secondary" th:href="@{/movimientos}">Ver movimientos</a></div>
+        </section>
+    </main>
+</div>
+<footer class="site-footer">
+    <span>Panadería Ashuquito</span><span>Prototipo académico · Java / Spring Boot / MySQL</span></footer>
+</body>
+</html>

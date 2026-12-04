@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Productos')}"></head>
+<body><a class="skip-link" href="#contenido">Saltar al contenido</a>
+<header th:replace="~{fragments :: menu}"></header>
+<div class="app-shell"><main id="contenido" tabindex="-1">
+<section class="heading"><div><p class="eyebrow">Administración / Catálogos</p><h1>Productos</h1><p class="desc">Catálogo de productos terminados.</p></div></section>
+<div class="notice" role="status" th:if="${ok}" th:text="${ok}"></div><div class="notice error" role="alert" th:if="${error}" th:text="${error}"></div>
+<div class="catalog-layout"><section class="panel"><h2 th:text="${edit != null ? 'Editar registro' : 'Nuevo registro'}">Nuevo registro</h2><form method="post" th:action="@{/productos}"><input type="hidden" name="id" th:value="${edit != null ? edit.id : ''}"><div class="field"><label for="nombre">Nombre</label><input id="nombre" name="nombre" type="text" required th:value="${edit != null ? edit.nombre : ''}" maxlength="255"></div><div class="field"><label for="descripcion">Descripción</label><input id="descripcion" name="descripcion" type="text"  th:value="${edit != null ? edit.descripcion : ''}" maxlength="255"></div><div class="field"><label for="precioVenta">Precio de venta (S/)</label><input id="precioVenta" name="precioVenta" type="number" step="0.01" min="0.01" required th:value="${edit != null ? edit.precioVenta : ''}"></div><div class="field"><label><input type="checkbox" name="activo" value="true" style="width:auto;min-height:auto" th:checked="${edit == null or edit.activo}"> Producto activo</label><small class="hint">Desactivar impide usarlo en nuevas ventas y producciones.</small></div><div class="actions"><button class="btn" type="submit">Guardar producto</button><a class="btn secondary" th:href="@{/productos}">Limpiar</a></div></form></section>
+<section class="panel"><div class="section-title-row"><div><h2>Registros disponibles</h2><p class="muted">Selecciona un registro para consultar o editar.</p></div></div><div class="field"><label for="buscar">Buscar</label><input id="buscar" data-table-search="tabla-productos" placeholder="Escribe para filtrar los registros" type="search"></div>
+<div class="table-wrap"><table id="tabla-productos"><thead><tr><th scope="col">Nombre</th><th scope="col">Precio (S/)</th><th scope="col">Activo</th><th scope="col">Stock</th><th scope="col">Acción</th></tr></thead><tbody>
+<tr th:each="r : ${registros}"><td th:text="${r.nombre}"></td><td class="num" th:text="|S/ ${r.precioVenta}|"></td><td><span class="tag" th:classappend="${r.activo} ? 'ok' : 'bad'" th:text="${r.activo} ? 'Activo' : 'Inactivo'"></span></td><td th:text="${stocks.get(r.id)}"></td><td><a class="btn secondary small" th:href="@{/productos(editar=${r.id})}">Editar</a></td></tr>
+</tbody></table></div><p class="muted" th:if="${#lists.isEmpty(registros)}">Aún no hay registros.</p></section></div></main></div>
+<footer class="site-footer"><span>Panadería Ashuquito</span><span>Prototipo académico · Java / Spring Boot / MySQL</span></footer>
+</body></html>

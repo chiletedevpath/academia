@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Movimientos de inventario')}"></head>
+<body><a class="skip-link" href="#contenido">Saltar al contenido</a>
+<header th:replace="~{fragments :: menu}"></header>
+<div class="app-shell">
+    <main id="contenido" tabindex="-1">
+        <section class="heading">
+            <div><p class="eyebrow">Control / Inventario</p>
+                <h1>Movimientos de inventario</h1>
+                <p class="desc">Trazabilidad de ingresos y salidas por venta, producción o abastecimiento.</p></div>
+            <a class="btn" th:href="@{/inventario}">Ver inventario</a></section>
+        <div class="panel"><h2>Movimientos de productos</h2>
+            <div class="field"><label for="q1">Buscar</label><input id="q1" data-table-search="mov-p" type="search"
+                                                                    placeholder="Producto, tipo u operación"></div>
+            <div class="table-wrap">
+                <table id="mov-p">
+                    <thead>
+                    <tr>
+                        <th>Fecha</th>
+                        <th>Producto</th>
+                        <th>Tipo</th>
+                        <th class="num">Cantidad</th>
+                        <th>Origen</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="m : ${productos}">
+                        <td th:text="${#temporals.format(m.fecha, 'dd/MM/yyyy HH:mm')}"></td>
+
+                        <td th:text="${m.producto.nombre}"></td>
+
+                        <td>
+            <span class="tag"
+                  th:classappend="${m.tipoMovimiento == 'ENTRADA'} ? 'ok' : 'warn'"
+                  th:text="${m.tipoMovimiento}">
+            </span>
+                        </td>
+
+                        <td class="num" th:text="${m.cantidad}"></td>
+
+                        <td th:text="${m.referencia}"></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="panel"><h2>Movimientos de insumos</h2>
+            <div class="field"><label for="q2">Buscar</label><input id="q2" data-table-search="mov-i" type="search"
+                                                                    placeholder="Insumo, tipo u operación"></div>
+            <div class="table-wrap">
+                <table id="mov-i">
+                    <thead>
+                    <tr>
+                        <th>Fecha</th>
+                        <th>Insumo</th>
+                        <th>Tipo</th>
+                        <th class="num">Cantidad</th>
+                        <th>Unidad</th>
+                        <th>Origen</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="m : ${insumos}">
+                        <td th:text="${#temporals.format(m.fecha, 'dd/MM/yyyy HH:mm')}"></td>
+
+                        <td th:text="${m.insumo.nombre}"></td>
+
+                        <td>
+            <span class="tag"
+                  th:classappend="${m.tipoMovimiento == 'ENTRADA'} ? 'ok' : 'warn'"
+                  th:text="${m.tipoMovimiento}">
+            </span>
+                        </td>
+
+                        <td class="num" th:text="${m.cantidad}"></td>
+
+                        <td th:text="${m.insumo.unidadMedida}"></td>
+
+                        <td th:text="${m.referencia}"></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</div>
+<footer class="site-footer">
+    <span>Panadería Ashuquito</span><span>Prototipo académico · Java / Spring Boot / MySQL</span></footer>
+</body>
+</html>

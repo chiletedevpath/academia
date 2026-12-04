@@ -1,0 +1,6 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Detalle abastecimiento')}"></head><body><a class="skip-link" href="#contenido">Saltar al contenido</a>
+<header th:replace="~{fragments :: menu}"></header>
+<div class="app-shell"><main id="contenido" tabindex="-1"><section class="heading"><div><p class="eyebrow">Operaciones / Abastecimiento</p><h1>Detalle del abastecimiento</h1><p class="desc">Insumos recibidos con cantidades y costos unitarios.</p></div><a class="btn" th:href="@{/abastecimientos}">Ver abastecimientos</a></section><section class="panel"><h2 th:text="|Abastecimiento ABA-${referencia}|"></h2><div class="table-wrap"><table><thead><tr><th>Insumo</th><th class="num">Cantidad</th><th>Unidad</th><th class="num">Costo unitario</th><th class="num">Subtotal</th></tr></thead><tbody><tr th:each="d : ${registros}"><td th:text="${d.insumo.nombre}"></td><td class="num" th:text="${d.cantidad}"></td><td th:text="${d.insumo.unidadMedida}"></td><td class="num" th:text="|S/ ${d.costoUnitario}|"></td><td class="num" th:text="|S/ ${d.cantidad.multiply(d.costoUnitario)}|"></td></tr></tbody></table></div></section></main></div>
+<footer class="site-footer"><span>Panadería Ashuquito</span><span>Prototipo académico · Java / Spring Boot / MySQL</span></footer></body></html>

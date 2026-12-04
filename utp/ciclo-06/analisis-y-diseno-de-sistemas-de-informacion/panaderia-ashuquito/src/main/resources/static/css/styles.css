@@ -1,0 +1,251 @@
+/* Panadería Ashuquito · interfaz final. Sin dependencias externas. */
+:root {
+  font-family: "Segoe UI", Inter, system-ui, -apple-system, Arial, sans-serif;
+  color: #203b30;
+  background: #f5f7f5;
+  --bg: #f5f7f5;
+  --surface: #ffffff;
+  --surface-tint: #f8faf8;
+  --green: #17664e;
+  --green-deep: #124b3a;
+  --green-tint: #e8f3ec;
+  --ink: #203b30;
+  --muted: #63746c;
+  --border: #dfe8e1;
+  --danger: #b13c35;
+  --shadow: 0 6px 24px rgba(31, 61, 45, .035);
+  --sidebar-width: 258px;
+}
+*, *::before, *::after {box-sizing: border-box}
+html {scroll-behavior: smooth}
+body {margin: 0; min-height: 100vh; background: var(--bg); color: var(--ink); font-size: 15px}
+a {color: var(--green)}
+a:hover {text-decoration: underline}
+button, input, select, textarea {font: inherit}
+button {cursor: pointer}
+button:disabled {cursor: not-allowed; opacity: .65}
+[hidden] {display: none !important}
+:focus-visible {outline: 3px solid #e3a146; outline-offset: 3px}
+.skip-link {position: fixed; left: -9999px; top: 12px; z-index: 110; padding: 12px 18px; background: white; border-radius: 9px}
+.skip-link:focus {left: 12px}
+.icon {width: 19px; height: 19px; flex: 0 0 19px}
+
+/* Navegación lateral: un menú organizado, sin doble barra horizontal. */
+.sidebar {position: fixed; inset: 0 auto 0 0; z-index: 50; width: var(--sidebar-width); background: #fff; border-right: 1px solid var(--border)}
+.sidebar-scroll {height: 100%; overflow-y: auto; display: flex; flex-direction: column; padding: 26px 15px 16px; scrollbar-width: thin; scrollbar-color: #cfded3 transparent}
+.sidebar-brand {display: flex; align-items: center; justify-content: space-between; padding: 0 10px}
+.brand {display: flex; align-items: center; gap: 12px; color: var(--ink); text-decoration: none}
+.brand:hover {text-decoration: none}
+.brand-mark {display: grid; place-items: center; width: 43px; height: 43px; flex: 0 0 43px; border-radius: 13px; background: var(--green); color: #fff; font-size: 21px; font-weight: 800; box-shadow: 0 3px 10px rgba(23, 102, 78, .14)}
+.brand-copy strong {display: block; font-size: 15px; line-height: 1.25; letter-spacing: .09em; font-weight: 800}
+.brand-copy small {display: block; color: var(--muted); font-size: 11px; margin-top: 3px; letter-spacing: .02em}
+.workspace-caption {margin: 26px 9px 15px; display: flex; align-items: center; gap: 8px; color: #5d786a; background: #f3f7f4; padding: 10px 11px; border-radius: 9px; font-size: 11px; letter-spacing: .02em; font-weight: 600}
+.workspace-dot {width: 7px; height: 7px; border-radius: 50%; background: #3eaa75; flex: 0 0 auto}
+.side-nav {display: flex; flex-direction: column; gap: 3px}
+.navigation-header {padding: 21px 12px 6px}
+.navigation-header:first-child {padding-top: 7px}
+.nav-heading {color: #87968d; font-weight: 800; font-size: 10px; letter-spacing: .115em}
+.nav-link {display: flex; align-items: center; gap: 12px; min-height: 42px; padding: 10px 12px; border-radius: 9px; color: #4f6158; font-size: 13.5px; font-weight: 600; text-decoration: none; transition: color .15s, background .15s}
+.nav-link .icon {color: #748b7d}
+.nav-link:hover {background: #f2f6f3; color: #173f30; text-decoration: none}
+.nav-link[aria-current="page"] {background: var(--green-tint); color: var(--green-deep); font-weight: 800}
+.nav-link[aria-current="page"] .icon {color: var(--green)}
+.sidebar-footer {display: grid; gap: 5px; padding: 20px 13px 5px; margin-top: auto; color: #829189; font-size: 11px; border-top: 1px solid #edf2ed}
+.sidebar-footer-title {color: #51685a; font-size: 12px; font-weight: 750}
+.sidebar-footer small {font-size: 10px}
+.mobile-bar, .mobile-backdrop, .sidebar-close {display: none}
+
+/* Contenido principal */
+.app-shell {margin-left: var(--sidebar-width); padding: 43px clamp(22px, 4.25vw, 68px) 56px; min-height: calc(100vh - 70px)}
+.app-shell > main {margin: 0 auto; max-width: 1350px; min-width: 0}
+.heading {display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; margin-bottom: 27px}
+.heading > div {flex: 1; min-width: min(100%, 260px)}
+.eyebrow {font-size: 11px; color: var(--green); font-weight: 800; letter-spacing: .09em; text-transform: uppercase; margin: 0 0 12px}
+h1 {font-size: clamp(27px, 2.4vw, 37px); color: var(--ink); line-height: 1.17; letter-spacing: -.035em; font-weight: 800; margin: 0 0 10px}
+h2 {font-size: 18px; line-height: 1.35; letter-spacing: -.014em; margin: 0 0 15px; color: #244535}
+h3 {font-size: 15.5px; margin: 0 0 9px; line-height: 1.3}
+.desc {font-size: 14px; line-height: 1.6; margin: 0; max-width: 740px; color: var(--muted)}
+.muted {font-size: 13px; line-height: 1.6; margin: 0 0 14px; color: var(--muted)}
+.hint {color: var(--muted); font-size: 12px; line-height: 1.5; margin: 5px 0 12px}
+.site-footer {margin-left: var(--sidebar-width); padding: 19px 30px 23px; border-top: 1px solid var(--border); display: flex; gap: 9px 24px; flex-wrap: wrap; justify-content: space-between; color: #84938a; font-size: 11px; background: var(--bg)}
+.site-footer span:first-child {font-weight: 700; color: #647a6a}
+.panel, .stat, .tile {background: var(--surface); border: 1px solid var(--border); border-radius: 15px; box-shadow: var(--shadow)}
+.panel {padding: 26px; margin: 0 0 21px; min-width: 0}
+.section-title-row {display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; flex-wrap: wrap; margin-bottom: 16px}
+.section-title-row h2, .section-title-row .muted {margin-bottom: 4px}
+.text-link {font-size: 12px; font-weight: 750; text-decoration: none; white-space: nowrap}
+.text-link:hover {text-decoration: underline}
+.step-badge {flex: 0 0 auto; font-size: 11px; font-weight: 800; letter-spacing: .035em; color: #42715a; border: 1px solid #d4e8d8; border-radius: 6px; padding: 5px 8px; background: #f5faf6}
+
+/* Botones y estados */
+.btn, button.btn {display: inline-flex; justify-content: center; align-items: center; gap: 8px; min-height: 41px; max-width: 100%; padding: 10px 17px; border: 1px solid var(--green); border-radius: 9px; background: var(--green); color: #fff; text-decoration: none; font-weight: 750; font-size: 13px; line-height: 1.35; text-align: center; transition: background .15s, transform .15s}
+.btn:hover {background: var(--green-deep); text-decoration: none}
+.btn:active {transform: translateY(1px)}
+.btn.secondary {background: #fff; border-color: #d4e2d8; color: #365a47}
+.btn.secondary:hover {background: var(--green-tint)}
+.btn.small {font-size: 12px; min-height: 32px; padding: 6px 11px; border-radius: 7px}
+.actions {display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 21px}
+.notice {background: #e8f5ec; border: 1px solid #b8dbc2; color: #1c5d37; border-radius: 10px; padding: 14px 16px; margin: 0 0 21px; font-weight: 600; font-size: 13px; line-height: 1.55}
+.notice.error {background: #fff0ed; border-color: #f1c4bd; color: #a23731}
+.tag {display: inline-flex; align-items: center; border-radius: 30px; padding: 5px 9px; white-space: nowrap; background: #edf1f4; color: #4a6472; font-size: 11px; font-weight: 800}
+.tag.ok {background: #e7f5eb; color: #277449}
+.tag.warn {background: #fff2de; color: #945f18}
+.tag.bad {background: #fdeae7; color: #aa453e}
+.empty {margin: 14px 0 0; padding: 18px; border-radius: 10px; color: #62766b; background: #f6f9f7; font-size: 13px}
+.info-note {padding: 14px 17px; background: #f0f6f1; color: #476a55; border-left: 3px solid #86b89a; border-radius: 7px; font-size: 12.5px; line-height: 1.6; margin: 15px 0}
+
+/* Inicio: cuadros de resumen y accesos rápidos */
+.cards {display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin: 0 0 25px}
+.stat {display: block; color: var(--ink); text-decoration: none; padding: 23px 22px; position: relative; overflow: hidden; min-height: 150px}
+.stat::before {content: ''; position: absolute; left: 22px; top: 0; width: 32px; height: 3px; background: #8ebda4; border-radius: 0 0 4px 4px}
+.stat span {display: block; color: #69796f; font-size: 12.5px; line-height: 1.3}
+.stat strong {display: block; font-size: 36px; color: #25523b; line-height: 1.2; margin: 15px 0 7px; letter-spacing: -.035em}
+.stat span:last-child {color: var(--green); font-weight: 700; font-size: 11px}
+.stat:hover,.tile:hover {border-color: #a7cdb4; text-decoration: none; box-shadow: 0 8px 22px rgba(30,90,50,.07)}
+.panel > .cards {margin: 16px 0 0}
+.tile {display: block; text-decoration: none; color: var(--ink); padding: 21px; position: relative; min-height: 159px}
+.tile h3 {margin-bottom: 8px; font-size: 15px}
+.tile p {font-size: 12.5px; line-height: 1.65; color: var(--muted); margin: 0}
+.tile-number {display: inline-grid; place-items: center; color: var(--green); background: #edf7ef; padding: 6px 8px; border-radius: 6px; font-size: 11px; font-weight: 800; margin-bottom: 14px}
+.dashboard-alerts {display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: stretch}
+.dashboard-alerts > .panel {margin-bottom: 0}
+.dashboard-alerts ul {margin: 4px 0 0; padding-left: 21px; line-height: 1.8; font-size: 13px}
+
+/* Formularios y catálogos */
+.field {display: grid; gap: 7px; margin-bottom: 17px; min-width: 0}
+.field > label, .field label {font-weight: 700; font-size: 12.5px; color: #3c5446}
+input:not([type="checkbox"]), select, textarea {width: 100%; min-width: 0; max-width: 100%; background: #fff; border: 1px solid #cad9ce; border-radius: 8px; padding: 10px 13px; min-height: 43px; color: #253f33; font-size: 13px; transition: border-color .12s, box-shadow .12s}
+input:focus, select:focus, textarea:focus {border-color: var(--green); box-shadow: 0 0 0 3px rgba(35, 120, 77,.11); outline: none}
+input::placeholder {color: #94a49a}
+input[type="checkbox"] {width: 17px; height: 17px; accent-color: var(--green); vertical-align: middle}
+label:has(> input[type="checkbox"]) {display: flex; gap: 9px; align-items: center}
+.field-grid {display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); column-gap: 19px}
+.sale-layout {display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(290px, .85fr); align-items: start; gap: 21px}
+.sale-layout > * {min-width: 0}
+.sale-aside {display: grid; gap: 18px; min-width: 0}
+.sale-aside .panel {margin: 0}
+.catalog-layout {display: grid; grid-template-columns: minmax(280px, .7fr) minmax(0, 1.3fr); gap: 21px; align-items: start}
+.catalog-layout > * {min-width: 0}
+.detail-layout {display: grid; grid-template-columns: minmax(0,1.35fr) minmax(250px,.65fr); gap: 21px; align-items: start}
+.inventory-layout {display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 20px; align-items: start}
+.form-panel {padding: 30px}
+.form-medium {max-width: 970px; margin-left: auto; margin-right: auto}
+.form-intro {padding-bottom: 17px; margin-bottom: 20px; border-bottom: 1px solid #e6ede7}
+.form-intro h2 {font-size: 20px; margin: 7px 0}
+.form-intro .muted {margin: 0}
+.form-kicker {font-size: 10px; letter-spacing: .1em; color: var(--green); font-weight: 850}
+.line-items {margin: 20px 0 16px}
+.item-list {display: grid; gap: 11px}
+.item-row {display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(95px, .7fr) auto; gap: 11px; align-items: end; padding: 15px; border: 1px solid #e3ebe5; border-radius: 10px; background: #fcfdfc; min-width: 0}
+.item-row.supply-row {grid-template-columns: minmax(0, 1.7fr) minmax(85px, .7fr) minmax(95px,.85fr) auto}
+.item-field {display: grid; gap: 7px; min-width: 0; font-size: 12px; font-weight: 750; color: #476052}
+.item-field select,.item-field input {font-size: 12.5px}
+.remove-line {height: 43px; border: 1px solid #ead6d4; background: #fff; color: #a44740; border-radius: 8px; padding: 0 12px; font-size: 12px; font-weight: 750; white-space: nowrap}
+.remove-line:hover {background: #fff3f1; border-color: #dab9b5}
+.add-line {border: 1px dashed #a9cbb4; border-radius: 9px; color: var(--green); background: #f4faf5; min-height: 41px; padding: 9px 15px; font-size: 12.5px; font-weight: 800; margin: 12px 0 4px}
+.add-line:hover {background: var(--green-tint); border-style: solid}
+.order-summary {background: #f9fcfa; border-color: #cfe4d3; padding: 26px}
+.summary-label {font-size: 10px; letter-spacing: .1em; font-weight: 850; color: #668474; margin: 0 0 13px}
+.summary-price {color: #175a43; font-size: clamp(29px,3vw,39px); font-weight: 850; line-height: 1.1; letter-spacing: -.035em; font-variant-numeric: tabular-nums}
+.summary-count {font-size: 13px; color: #4f7360; margin: 10px 0 19px}
+.summary-note {border-top: 1px solid #d9eadb; padding-top: 15px; font-size: 12px; color: #607e6b; line-height: 1.6}
+.stock-card {padding: 24px}
+.stock-card .muted {margin: 2px 0 15px}
+.stock-card .table-wrap {max-height: 325px; overflow: auto}
+.stock-card td, .stock-card th {padding: 11px 8px}
+.stock-card td:last-child {font-weight: 700; color: #315744; font-variant-numeric: tabular-nums}
+
+/* Resultados tabulares: desplazamiento solo en tablas de datos, no en formularios. */
+.table-wrap {width: 100%; min-width: 0; max-width: 100%; overflow-x: auto; border-radius: 9px; scrollbar-color: #c9d7ce transparent; scrollbar-width: thin}
+table {width: 100%; border-collapse: collapse; font-size: 12.5px; min-width: 440px}
+th {text-align: left; padding: 12px 12px; background: #f4f7f4; color: #5c7463; font-size: 10.5px; letter-spacing: .035em; text-transform: uppercase; font-weight: 800; white-space: nowrap}
+td {padding: 14px 12px; border-bottom: 1px solid #eaf0ea; line-height: 1.4; vertical-align: middle}
+tbody tr:last-child td {border-bottom: 0}
+tbody tr:hover {background: #fafcfb}
+.num {text-align: right; font-variant-numeric: tabular-nums}
+.table-wrap + .empty {margin-top: 12px}
+.inline-form {display: flex; gap: 8px; align-items: center}
+.inline-form select {min-width: 120px}
+.panel .field:has(input[data-table-search]) {max-width: 320px; margin-bottom: 20px}
+.actions-list {display: flex; flex-wrap: wrap; gap: 10px}
+.step-list li {margin: 10px 0; line-height: 1.55}
+
+@media (max-width: 1450px) {
+  .app-shell {padding: 36px 30px 54px}
+  .sale-layout {grid-template-columns: minmax(0,1.5fr) minmax(265px,.8fr)}
+  .catalog-layout {grid-template-columns: minmax(260px,.9fr) minmax(0,1.1fr)}
+  .cards {grid-template-columns: repeat(2,minmax(0,1fr))}
+}
+@media (max-width: 1180px) {
+  .sale-layout, .detail-layout {grid-template-columns: 1fr}
+  .sale-aside {grid-template-columns: repeat(2,minmax(0,1fr)); align-items: start}
+  .catalog-layout {grid-template-columns: 1fr}
+}
+@media (max-width: 900px) {
+  :root {--sidebar-width: 0px}
+  .mobile-bar {display: flex; align-items: center; justify-content: space-between; gap: 18px; height: 70px; position: sticky; top: 0; z-index: 45; padding: 12px 20px; background: #fff; border-bottom: 1px solid var(--border)}
+  .mobile-menu-button {display: inline-flex; align-items: center; gap: 8px; border: 1px solid #d6e4da; border-radius: 9px; background: #fff; color: var(--green-deep); padding: 10px 13px; font-size: 12px; font-weight: 800}
+  .sidebar {width: min(285px, 85vw); transition: transform .18s ease; transform: translateX(-100%); z-index: 95; box-shadow: 15px 0 50px rgba(8, 36, 20, .08)}
+  .sidebar.menu-open {transform: translateX(0)}
+  .sidebar-close {display: inline-flex; align-items: center; justify-content: center; border: 0; background: #edf4ee; border-radius: 9px; width: 35px; height: 35px; color: var(--ink)}
+  .mobile-backdrop:not([hidden]) {display: block; position: fixed; inset: 0; z-index: 90; background: rgba(13, 35, 20, .35)}
+  body.menu-visible {overflow: hidden}
+  .app-shell {margin-left: 0; padding: 29px 21px 45px}
+  .site-footer {margin-left: 0}
+}
+@media (max-width: 690px) {
+  .app-shell {padding: 24px 15px 38px}
+  .heading {margin-bottom: 20px; align-items: flex-start}
+  .heading .btn {width: 100%}
+  .panel, .form-panel {padding: 20px; margin-bottom: 16px}
+  .cards {gap: 12px}
+  .stat {padding: 18px; min-height: 130px}
+  .stat strong {font-size: 29px}
+  .tile {min-height: 0; padding: 18px}
+  .dashboard-alerts, .inventory-layout, .sale-aside, .field-grid {grid-template-columns: 1fr}
+  .item-row, .item-row.supply-row {grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 11px}
+  .item-row .item-product {grid-column: 1 / -1}
+  .item-row .remove-line {grid-column: -2/-1; justify-self: stretch; height: 43px}
+  .item-row.supply-row .item-cost {grid-column: 1 / -1}
+  .item-row.supply-row .remove-line {grid-column: 2/-1}
+  .site-footer {padding: 18px 15px; justify-content: center; text-align: center}
+  .panel > .cards {grid-template-columns: 1fr}
+}
+@media (max-width: 400px) {
+  .cards {grid-template-columns: 1fr 1fr}
+  .mobile-bar {padding: 12px}
+  .brand-mark {width: 38px; height: 38px; flex-basis: 38px}
+  .brand-copy strong {font-size: 13px}
+  .brand-copy small {font-size: 10px}
+  h1 {font-size: 27px}
+  .item-row,.item-row.supply-row {grid-template-columns: 1fr}
+  .item-row .item-product,.item-row.supply-row .item-cost,.item-row .remove-line,.item-row.supply-row .remove-line {grid-column: 1}
+}
+@media (prefers-reduced-motion: reduce) {
+  *,*::before,*::after {animation-duration: .01ms!important; transition-duration: .01ms!important; scroll-behavior: auto!important}
+}
+/* Las existencias caben en la tarjeta sin desplazamiento lateral. */
+.stock-card table {min-width: 0; width: 100%; table-layout: auto}
+.stock-card th:last-child, .stock-card td:last-child {text-align: right; white-space: nowrap}
+.stock-card th:first-child, .stock-card td:first-child {min-width: 0; overflow-wrap: anywhere}
+@media(max-width:900px) {
+  .app-navigation {height: 70px}
+  .mobile-bar {position: fixed; top: 0; left: 0; right: 0}
+}
+
+
+/* Stock y estado del inventario */
+.stock-level {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 14px;
+    white-space: nowrap;
+}
+
+.stock-count {
+    min-width: 24px;
+    text-align: right;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}

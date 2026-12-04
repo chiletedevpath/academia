@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Detalle de pedido')}"></head>
+<body><a class="skip-link" href="#contenido">Saltar al contenido</a>
+<header th:replace="~{fragments :: menu}"></header>
+<div class="app-shell">
+    <main id="contenido" tabindex="-1">
+        <section class="heading">
+            <div><p class="eyebrow">Operaciones / Pedidos</p>
+                <h1>Detalle de pedido</h1>
+                <p class="desc">Consulta los artículos solicitados y cambia el estado del pedido.</p></div>
+            <a class="btn" th:href="@{/pedidos}">Volver a pedidos</a></section>
+        <div class="notice error" role="alert" th:if="${error}" th:text="${error}"></div>
+        <div class="notice" role="status" th:if="${ok}" th:text="${ok}"></div>
+        <div class="notice" role="status" th:if="${exito}" th:text="${exito}"></div>
+        <div class="detail-layout">
+            <section class="panel"><p class="eyebrow">Pedido</p>
+                <h2 th:text="|PED-${pedido.id}|"></h2>
+                <p><strong>Cliente:</strong> <span
+                        th:text="|${pedido.cliente.nombres} ${pedido.cliente.apellidos}|"></span></p>
+                <p><strong>Fecha de entrega:</strong> <span th:text="${pedido.fechaEntrega}"></span></p>
+                <p><strong>Estado actual:</strong> <span class="tag" th:text="${pedido.estado}"></span></p>
+                <h2>Productos solicitados</h2>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>Producto</th>
+                            <th class="num">Cantidad</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="d : ${pedido.detalles}">
+                            <td th:text="${d.producto.nombre}"></td>
+                            <td class="num" th:text="${d.cantidad}"></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+            <section class="panel"><h2>Actualizar estado</h2>
+                <p class="muted">Flujo: pendiente → en preparación → listo → entregado. Se puede cancelar antes de la
+                    entrega.</p>
+                <form method="post" th:action="@{/pedidos/{id}/estado(id=${pedido.id})}">
+                    <div class="field"><label for="estado">Nuevo estado</label><select id="estado" name="estado">
+                        <option th:each="e : ${estados}" th:value="${e}" th:text="${e}"
+                                th:selected="${pedido.estado == e}"></option>
+                    </select></div>
+                    <button class="btn" type="submit">Guardar estado</button>
+                </form>
+            </section>
+        </div>
+    </main>
+</div>
+<footer class="site-footer">
+    <span>Panadería Ashuquito</span><span>Prototipo académico · Java / Spring Boot / MySQL</span></footer>
+</body>
+</html>

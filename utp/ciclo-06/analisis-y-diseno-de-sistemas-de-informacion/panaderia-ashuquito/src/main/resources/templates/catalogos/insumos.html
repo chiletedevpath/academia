@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Insumos')}"></head>
+<body><a class="skip-link" href="#contenido">Saltar al contenido</a>
+<header th:replace="~{fragments :: menu}"></header>
+<div class="app-shell">
+    <main id="contenido" tabindex="-1">
+        <section class="heading">
+            <div><p class="eyebrow">Administración / Catálogos</p>
+                <h1>Insumos</h1>
+                <p class="desc">Materias primas y materiales utilizados en la producción.</p></div>
+        </section>
+        <div class="notice" role="status" th:if="${ok}" th:text="${ok}"></div>
+        <div class="notice error" role="alert" th:if="${error}" th:text="${error}"></div>
+        <div class="catalog-layout">
+            <section class="panel"><h2 th:text="${edit != null ? 'Editar registro' : 'Nuevo registro'}">Nuevo
+                registro</h2>
+                <form method="post" th:action="@{/insumos}"><input type="hidden" name="id"
+                                                                   th:value="${edit != null ? edit.id : ''}">
+                    <div class="field"><label for="nombre">Nombre</label><input id="nombre" name="nombre" type="text"
+                                                                                required
+                                                                                th:value="${edit != null ? edit.nombre : ''}"
+                                                                                maxlength="255"></div>
+                    <div class="field"><label for="unidadMedida">Unidad de medida (kg, L, unid.)</label><input
+                            id="unidadMedida" name="unidadMedida" type="text" required
+                            th:value="${edit != null ? edit.unidadMedida : ''}" maxlength="255"></div>
+                    <div class="actions">
+                        <button class="btn" type="submit">Guardar insumo</button>
+                        <a class="btn secondary" th:href="@{/insumos}">Limpiar</a></div>
+                </form>
+            </section>
+            <section class="panel">
+                <div class="section-title-row">
+                    <div><h2>Registros disponibles</h2>
+                        <p class="muted">Selecciona un registro para consultar o editar.</p></div>
+                </div>
+                <div class="field"><label for="buscar">Buscar</label><input id="buscar"
+                                                                            data-table-search="tabla-insumos"
+                                                                            placeholder="Escribe para filtrar los registros"
+                                                                            type="search"></div>
+                <div class="table-wrap">
+                    <table id="tabla-insumos">
+                        <thead>
+                        <tr>
+                            <th scope="col">Nombre</th>
+                            <th scope="col">Unidad</th>
+                            <th scope="col">Stock</th>
+                            <th scope="col">Acción</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="r : ${registros}">
+                            <td th:text="${r.nombre}"></td>
+
+                            <td th:text="${r.unidadMedida}"></td>
+
+                            <td th:text="${stocks.get(r.id) != null ? stocks.get(r.id) : 0}"></td>
+
+                            <td>
+                                <a class="btn secondary small"
+                                   th:href="@{/insumos(editar=${r.id})}">
+                                    Editar
+                                </a>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p class="muted" th:if="${#lists.isEmpty(registros)}">Aún no hay registros.</p></section>
+        </div>
+    </main>
+</div>
+<footer class="site-footer">
+    <span>Panadería Ashuquito</span><span>Prototipo académico · Java / Spring Boot / MySQL</span></footer>
+</body>
+</html>

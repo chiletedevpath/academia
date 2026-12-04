@@ -1,0 +1,6 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Consumo de insumos')}"></head><body><a class="skip-link" href="#contenido">Saltar al contenido</a>
+<header th:replace="~{fragments :: menu}"></header>
+<div class="app-shell"><main id="contenido" tabindex="-1"><section class="heading"><div><p class="eyebrow">Operaciones / Producción</p><h1>Consumo de insumos</h1><p class="desc">Detalle de insumos utilizados durante la producción.</p></div><a class="btn" th:href="@{/produccion}">Ver producciones</a></section><section class="panel"><h2 th:text="|Producción PRO-${referencia}|"></h2><div class="table-wrap"><table><thead><tr><th>Insumo</th><th class="num">Cantidad utilizada</th><th>Unidad</th></tr></thead><tbody><tr th:each="c : ${registros}"><td th:text="${c.insumo.nombre}"></td><td class="num" th:text="${c.cantidadUtilizada}"></td><td th:text="${c.insumo.unidadMedida}"></td></tr></tbody></table></div></section></main></div>
+<footer class="site-footer"><span>Panadería Ashuquito</span><span>Prototipo académico · Java / Spring Boot / MySQL</span></footer></body></html>

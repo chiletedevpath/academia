@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Producción')}"></head>
+<body><a class="skip-link" href="#contenido">Saltar al contenido</a>
+<header th:replace="~{fragments :: menu}"></header>
+<div class="app-shell">
+    <main id="contenido" tabindex="-1">
+        <section class="heading">
+            <div><p class="eyebrow">Operaciones / Producción</p>
+                <h1>Registro de producción</h1>
+                <p class="desc">Historial de productos elaborados y consumo de materias primas.</p></div>
+            <a class="btn" th:href="@{/produccion/nueva}">＋ Nueva producción</a></section>
+        <div class="notice error" role="alert" th:if="${error}" th:text="${error}"></div>
+        <div class="notice" role="status" th:if="${ok}" th:text="${ok}"></div>
+        <div class="notice" role="status" th:if="${exito}" th:text="${exito}"></div>
+        <section class="panel">
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Código</th>
+                        <th>Fecha</th>
+                        <th>Producto elaborado</th>
+                        <th class="num">Unidades</th>
+                        <th>Consumos</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="p : ${registros}">
+                        <td th:text="|PRO-${p.id}|"></td>
+                        <td th:text="${#temporals.format(p.fecha, 'dd/MM/yyyy HH:mm')}"></td>
+                        <td th:text="${p.producto.nombre}"></td>
+                        <td class="num" th:text="${p.cantidadProducida}"></td>
+                        <td><a class="btn secondary small" th:href="@{/produccion/{id}/consumos(id=${p.id})}">Ver
+                            insumos</a></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="empty" th:if="${#lists.isEmpty(registros)}">Sin producciones registradas.</p></section>
+    </main>
+</div>
+<footer class="site-footer">
+    <span>Panadería Ashuquito</span><span>Prototipo académico · Java / Spring Boot / MySQL</span></footer>
+</body>
+</html>
