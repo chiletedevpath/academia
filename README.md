@@ -17,7 +17,7 @@ Este repositorio conserva evidencia técnica con contexto: qué se construyó, e
 
 ### Proyectos en desarrollo
 
-- [SIGECAP Securty Total](utp/proyectos-en-desarrollo/sigecap)
+- [SIGECAP Securty Total](utp/ciclo-06/curso-integrador-i/sigecap)
 - [JequeTech](utp/ciclo-06/marcos-de-desarrollo-web/jequetech) · En desarrollo
 
 ## Proyectos Tecsup
