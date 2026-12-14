@@ -1,17 +1,16 @@
 /********************************************************************************************
-    3. MODULO DE CLASIFICACION DE PRODUCTOS
+    3. MÓDULO DE CLASIFICACIÓN DE PRODUCTOS
     OBJETIVO:
-        • DEFINIR FAMILIAS, GRUPOS, MARCAS, UNIDADES Y LINEAS
-        • EVITAR DUPLICADOS LOGICOS EN CATALOGOS
-        • MEJORAR RENDIMIENTO DE CONSULTAS Y JOINS
-        • PREPARAR LA BASE PARA CRECIMIENTO DEL INVENTARIO
+        - ADMINISTRAR FAMILIAS, GRUPOS, MARCAS, UNIDADES Y LÍNEAS.
+        - EVITAR DUPLICIDADES EN LOS CATÁLOGOS.
+        - MANTENER LA INTEGRIDAD DE LAS RELACIONES.
 ********************************************************************************************/
 
 USE GestionComercialDB;
 GO
 
 /********************************************************************************************
-    3.1 TABLAS PRINCIPALES DE CLASIFICACION (SI YA EXISTEN NO SE RECREAN)
+    3.1 TABLAS DE CLASIFICACIÓN
 ********************************************************************************************/
 
 -- TABLA FAMILIAS
@@ -84,7 +83,7 @@ GO
 
 
 /********************************************************************************************
-    3.2 UNICIDAD LOGICA – SE EVITAN DUPLICADOS
+    3.2 RESTRICCIONES DE UNICIDAD
 ********************************************************************************************/
 
 -- UNICIDAD EN UNIDADES DE MEDIDA (NOMBRE)
@@ -134,7 +133,7 @@ GO
 
 
 /********************************************************************************************
-    3.3 INDICES PARA MEJORAR RENDIMIENTO EN JOINS
+    3.3 ÍNDICES DE CLASIFICACIÓN
 ********************************************************************************************/
 
 -- INDICE EN GRUPOS POR FAMILIA
@@ -157,31 +156,29 @@ BEGIN
 END;
 GO
 
-
-
 /********************************************************************************************
-    3.4 CARGA INICIAL DE UNIDADES DE MEDIDA (SE AGREGA SOLO SI AUN NO EXISTEN)
+    3.4 CARGA INICIAL DE UNIDADES DE MEDIDA
 ********************************************************************************************/
-IF NOT EXISTS (SELECT 1 FROM dbo.UnidadesMedida WHERE Nombre = 'Unidad')
-BEGIN
-    INSERT INTO dbo.UnidadesMedida (Nombre, Abreviatura, Estado)
-    VALUES 
-        ('Unidad','UND','Activo'),
-        ('Galón','GLN','Activo'),
-        ('Juego','JGO','Activo'),
-        ('Kilogramo','KG','Activo'),
-        ('Par','PAR','Activo');
-END;
-GO
-
-
-
-/********************************************************************************************
-    3.5 VERIFICACION FINAL DEL MODULO
-********************************************************************************************/
-SELECT 'FAMILIAS' AS Tabla, COUNT(*) AS Registros FROM dbo.Familias
-UNION ALL SELECT 'GRUPOS', COUNT(*) FROM dbo.Grupos
-UNION ALL SELECT 'MARCAS', COUNT(*) FROM dbo.Marcas
-UNION ALL SELECT 'UNIDADESMEDIDA', COUNT(*) FROM dbo.UnidadesMedida
-UNION ALL SELECT 'LINEAS', COUNT(*) FROM dbo.Lineas;
+INSERT INTO dbo.UnidadesMedida (
+    Nombre,
+    Abreviatura,
+    Estado
+)
+SELECT
+    datos.Nombre,
+    datos.Abreviatura,
+    N'Activo'
+FROM (
+    VALUES
+        (N'Unidad', N'UND'),
+        (N'Galón', N'GLN'),
+        (N'Juego', N'JGO'),
+        (N'Kilogramo', N'KG'),
+        (N'Par', N'PAR')
+) AS datos (Nombre, Abreviatura)
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM dbo.UnidadesMedida um
+    WHERE um.Nombre = datos.Nombre
+);
 GO

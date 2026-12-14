@@ -1,7 +1,22 @@
+
+# Configuración local
 .env
 .env.*
 !.env.example
 *.local.sql
+
+# Entornos de desarrollo
 .idea/
+.vscode/
+*.iml
+
+# Archivos locales de SQL Server
+*.bak
+*.trn
+*.mdf
+*.ndf
+*.ldf
+
+# Archivos del sistema operativo
 .DS_Store
 Thumbs.db

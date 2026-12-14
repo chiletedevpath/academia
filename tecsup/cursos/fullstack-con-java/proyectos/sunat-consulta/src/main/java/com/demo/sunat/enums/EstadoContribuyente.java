@@ -1,7 +1,5 @@
 package com.demo.sunat.enums;
 
-import java.util.Locale;
-
 public enum EstadoContribuyente {
     ACTIVO,
     BAJA,

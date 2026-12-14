@@ -1,20 +1,21 @@
 /********************************************************************************************
-    7. CONSULTAS DE VALIDACION DEL PROYECTO
+    7. CONSULTAS DE VALIDACIÓN
     OBJETIVO:
-        - REVISAR QUE LOS MODULOS PRINCIPALES EXISTAN.
-        - VALIDAR REGISTROS BASE Y RELACIONES PRINCIPALES.
-        - CONSULTAR INVENTARIO, VENTAS, AUDITORIA Y POLITICAS DE PRECIOS.
+        - COMPROBAR LOS REGISTROS DE LOS MÓDULOS.
+        - CONSULTAR LAS RELACIONES ENTRE ENTIDADES.
+        - VERIFICAR INVENTARIO, VENTAS, AUDITORÍA Y POLÍTICAS DE PRECIOS.
 ********************************************************************************************/
 
 USE GestionComercialDB;
 GO
 
 /********************************************************************************************
-    7.1 RESUMEN DE TABLAS PRINCIPALES
+    7.1 RESUMEN DE REGISTROS POR TABLA
 ********************************************************************************************/
 SELECT 'Roles' AS Tabla, COUNT(*) AS Registros FROM dbo.Roles
 UNION ALL SELECT 'EstadosUsuario', COUNT(*) FROM dbo.EstadosUsuario
 UNION ALL SELECT 'Usuarios', COUNT(*) FROM dbo.Usuarios
+UNION ALL SELECT 'AuditoriaUsuarios', COUNT(*) FROM dbo.AuditoriaUsuarios
 UNION ALL SELECT 'Clientes', COUNT(*) FROM dbo.Clientes
 UNION ALL SELECT 'Familias', COUNT(*) FROM dbo.Familias
 UNION ALL SELECT 'Grupos', COUNT(*) FROM dbo.Grupos
@@ -26,11 +27,12 @@ UNION ALL SELECT 'EntradasInventario', COUNT(*) FROM dbo.EntradasInventario
 UNION ALL SELECT 'SalidasInventario', COUNT(*) FROM dbo.SalidasInventario
 UNION ALL SELECT 'Ventas', COUNT(*) FROM dbo.Ventas
 UNION ALL SELECT 'DetalleVentas', COUNT(*) FROM dbo.DetalleVentas
+UNION ALL SELECT 'AuditoriaVentas', COUNT(*) FROM dbo.AuditoriaVentas
 UNION ALL SELECT 'PoliticaPrecios', COUNT(*) FROM dbo.PoliticaPrecios;
 GO
 
 /********************************************************************************************
-    7.2 USUARIOS Y AUDITORIA
+    7.2 USUARIOS Y AUDITORÍA
 ********************************************************************************************/
 SELECT
     u.ID,
@@ -71,7 +73,7 @@ ORDER BY ID;
 GO
 
 /********************************************************************************************
-    7.4 PRODUCTOS, CATALOGOS E INVENTARIO
+    7.4 PRODUCTOS, CATÁLOGOS E INVENTARIO
 ********************************************************************************************/
 SELECT TOP 20
     p.ID,
@@ -96,17 +98,16 @@ ORDER BY p.ID;
 GO
 
 SELECT
-    p.ID AS ProductoID,
-    p.Nombre AS Producto,
-    SUM(ei.StockDisponible) AS StockDisponible
-FROM dbo.Productos p
-LEFT JOIN dbo.EntradasInventario ei ON ei.ProductoID = p.ID
-GROUP BY p.ID, p.Nombre
-ORDER BY p.ID;
+    ProductoID,
+    Codigo,
+    Producto,
+    StockDisponible
+FROM dbo.vwStockDisponibleProductos
+ORDER BY ProductoID;
 GO
 
 /********************************************************************************************
-    7.5 VENTAS Y COSTO PEPS
+    7.5 VENTAS Y COSTOS PEPS
 ********************************************************************************************/
 SELECT TOP 30 *
 FROM dbo.vwVentasDetalladas
@@ -128,7 +129,7 @@ ORDER BY av.Fecha DESC;
 GO
 
 /********************************************************************************************
-    7.6 POLITICAS DE PRECIOS
+    7.6 POLÍTICAS DE PRECIOS
 ********************************************************************************************/
 SELECT *
 FROM dbo.vwPoliticaPrecios

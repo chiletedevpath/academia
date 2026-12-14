@@ -8,16 +8,13 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 @Entity
-@Table(name = "company",
-        uniqueConstraints = @UniqueConstraint(columnNames = "ruc")
-)
+@Table(name = "company", uniqueConstraints = @UniqueConstraint(columnNames = "ruc"))
 
 public class Company {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    // ruc debe tener solo 11 dig.
     @Column(nullable = false, unique = true, length = 11)
     private String ruc;
 

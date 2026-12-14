@@ -23,7 +23,6 @@ public class Inventario {
             throw new DatoInvalidoException("Ya existe un producto con ese código.");
         }
 
-        // El siguiente producto se guarda en la primera posición libre.
         productos[cantidad] = producto;
         cantidad++;
     }
@@ -48,7 +47,6 @@ public class Inventario {
             productos[i] = productos[i + 1];
         }
         cantidad--;
-        // Libera la última referencia que quedó repetida después del desplazamiento.
         productos[cantidad] = null;
     }
 
@@ -128,7 +126,6 @@ public class Inventario {
             }
         }
 
-        // Copia solo las categorías encontradas y elimina posiciones sin usar.
         String[] categorias = new String[totalCategorias];
         for (int i = 0; i < totalCategorias; i++) {
             categorias[i] = temporales[i];
@@ -149,10 +146,9 @@ public class Inventario {
         try {
             agregar(new Producto("P001", "Teclado mecánico", "Periféricos", 169.90, 8));
             agregar(new Producto("P002", "Mouse inalámbrico", "Periféricos", 79.90, 12));
-            agregar(new Producto("P003", "Base para portátil", "Accesorios", 89.50, 6));
+            agregar(new Producto("P003", "Soporte para laptop", "Accesorios", 89.50, 6));
             agregar(new Producto("P004", "Cable USB-C", "Accesorios", 29.90, 20));
         } catch (DatoInvalidoException e) {
-            // Un dato fijo inválido impide construir un inventario confiable.
             throw new IllegalStateException("Los datos iniciales son inválidos.", e);
         }
     }

@@ -1,26 +1,44 @@
+<!-- Plantilla: CDP-R02 | Versión: 1.0.0 -->
+
 # Proyectos UTP
 
-Proyectos académicos desarrollados durante mi formación en Ingeniería de Sistemas e Informática en la UTP.
+Colección de proyectos académicos desarrollados durante mi formación en Ingeniería de Sistemas e Informática en la Universidad Tecnológica del Perú (UTP), organizados por ciclo y curso.
 
-Esta sección ordena entregas por ciclo y curso. El objetivo es conservar evidencia técnica defendible: código, modelos, estructuras, patrones, ejecución local y aprendizaje aplicado.
+Forma parte del repositorio Academia de Chilete DevPath.
 
-## Proyectos registrados
+## Proyectos
 
-| Ciclo | Curso | Proyecto | Enfoque | Estado | Acceso |
-|---|---|---|---|---|---|
-| 03 | Taller de Programación | Gestión de Inventario Java | Java, consola, arreglos, POO y excepciones | Revisado y funcional | [Ver proyecto](ciclo-03/taller-de-programacion/gestion-inventario-java) |
-| 04 | Base de Datos I | Gestión Comercial DB | SQL Server, T-SQL, modelo relacional e inventario | Terminado | [Ver proyecto](ciclo-04/base-de-datos-i/gestion-comercial-db) |
-| 05 | Base de Datos II | ComidaPerucha BD Backend | PostgreSQL distribuido, MongoDB, Spark y API Spring Boot | API terminada; validación distribuida pendiente | [Ver proyecto](ciclo-05/base-de-datos-ii/comidaperucha-bd-backend) |
-| 05 | Algoritmos y Estructuras de Datos | Gestión Clínica con Estructuras de Datos | Java, POO, estructuras de datos y CSV | Terminado | [Ver proyecto](ciclo-05/algoritmos-y-estructuras-de-datos/gestion-clinica-estructuras-datos) |
-| 05 | Diseño de Patrones | Gestión de Ventas con Patrones de Diseño | Java, GRASP, patrones GOF y consola | Terminado | [Ver proyecto](ciclo-05/patrones-de-diseno/gestion-ventas-patrones-diseno) |
-| 05 | Desarrollo Web | ComidaPerucha Frontend | HTML, CSS, JavaScript, carta digital y pedidos demo | Demo académica funcional | [Ver proyecto](ciclo-05/desarrollo-web/comidaperucha-frontend) |
+### Ciclo 03
 
-## Criterio de publicación
+| Curso | Proyecto |
+| --- | --- |
+| Taller de Programación | [Gestión de Inventario Java](ciclo-03/taller-de-programacion/gestion-inventario-java/) |
 
-Los proyectos UTP se publican como evidencia académica propia. No representan publicaciones oficiales de la universidad ni productos empresariales finales. Cuando un proyecto usa dominios de negocio o nombres comerciales, debe mantenerse con contexto académico claro y datos ficticios o autorizados.
+### Ciclo 04
 
-## Qué revisar
+| Curso           | Proyecto                                                               |
+| --------------- | ---------------------------------------------------------------------- |
+| Base de Datos I | [Gestión Comercial DB](ciclo-04/base-de-datos-i/gestion-comercial-db/) |
 
-- README del proyecto para comprender objetivo, alcance y ejecución.
-- Código fuente o scripts para validar la implementación.
-- Estado y mejoras futuras para distinguir la entrega académica de una evolución posterior.
+### Ciclo 05
+
+| Curso | Proyecto |
+| --- | --- |
+| Algoritmos y Estructuras de Datos | [Gestión Clínica con Estructuras de Datos](ciclo-05/algoritmos-y-estructuras-de-datos/gestion-clinica-estructuras-datos/) |
+| Base de Datos II | [ComidaPerucha BD Backend](ciclo-05/base-de-datos-ii/comidaperucha-bd-backend/) |
+| Desarrollo Web | [ComidaPerucha Frontend](ciclo-05/desarrollo-web/comidaperucha-frontend/) |
+| Diseño de Patrones | [Gestión de Ventas con Patrones de Diseño](ciclo-05/patrones-de-diseno/gestion-ventas-patrones-diseno/) |
+
+### Ciclo 06
+
+| Curso | Proyecto |
+| --- | --- |
+| Análisis y Diseño de Sistemas de Información | [Panadería Ashuquito](ciclo-06/analisis-y-diseno-de-sistemas-de-informacion/panaderia-ashuquito/) |
+| Curso Integrador I | [SIGECAP](ciclo-06/curso-integrador-i/sigecap/) |
+| Marcos de Desarrollo Web | [JequeTech](ciclo-06/marcos-de-desarrollo-web/jequetech/) |
+
+## Criterios de publicación
+
+Los proyectos conservan su contexto académico, autoría y alcance original. Su publicación es independiente y no representa una publicación oficial de la universidad.
+
+Las funcionalidades, tecnologías, instrucciones de ejecución, validaciones y limitaciones se detallan en la documentación de cada proyecto.

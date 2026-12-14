@@ -1,27 +1,55 @@
-# Plataforma de Catálogo e Inventario
+# Backend — Plataforma de Catálogo e Inventario
 
-Backend académico de la **Plataforma de Catálogo e Inventario**, desarrollado con dos microservicios Spring Boot durante el curso Fullstack con Java de Tecsup. Un servicio administra productos y existencias; el otro controla pedidos y consulta el catálogo para aplicar sus reglas.
+Backend desarrollado con Spring Boot, compuesto por dos microservicios que administran el catálogo de productos, las existencias y el ciclo de vida de los pedidos mediante servicios REST.
 
-## Servicios
+## Arquitectura
 
-| Aplicación | Módulo técnico | Responsabilidad | Puerto |
-|---|---|---|---|
-| Catálogo de productos API | `ms-productos` | Productos, precios y existencias | `8080` |
-| Pedidos del catálogo API | `ms-pedidos` | Pedidos y seguimiento de estado | `8081` |
+| Microservicio | Responsabilidad | Puerto |
+| --- | --- | --: |
+| [ms-productos](ms-productos/) | Gestión de productos, precios, disponibilidad y existencias. | 8080 |
+| [ms-pedidos](ms-pedidos/) | Registro, valoración y seguimiento de pedidos. | 8081 |
 
-Los nombres técnicos de las carpetas se conservan por convención de microservicios. Los nombres públicos de Spring y la documentación emplean la misma terminología que la interfaz web.
+Cada microservicio dispone de su propia base de datos y una arquitectura por capas que separa controladores, servicios, repositorios, entidades y DTO.
 
-## Tecnologías
+El servicio de pedidos se comunica con el servicio de productos mediante RestClient para consultar información del catálogo y gestionar las operaciones de stock.
+
+## Tecnologías y recursos
 
 - Java 17.
-- Spring Boot 4.
-- Spring Web MVC, Validation y Data JPA.
-- PostgreSQL en ejecución local.
-- H2 persistente en desarrollo y en memoria durante las pruebas.
+- Spring Boot 4.0.6.
+- Spring Web MVC.
+- Spring Data JPA.
+- Jakarta Bean Validation.
+- RestClient.
+- H2 y PostgreSQL.
+- Maven Wrapper.
+- JUnit y Mockito.
 
-## Configuración local
+## Requisitos
 
-Para desarrollo local, cada servicio crea automáticamente una base H2 persistente y no necesita configuración adicional. Para usar PostgreSQL, define las variables antes de iniciarlo:
+- JDK 17.
+- Puertos 8080 y 8081 disponibles.
+- PostgreSQL, únicamente cuando se utilice como motor de persistencia alternativo.
+
+## Configuración
+
+Los microservicios utilizan H2 como base de datos predeterminada, con almacenamiento persistente durante el desarrollo y en memoria durante las pruebas.
+
+Para utilizar PostgreSQL, configurar las siguientes variables de entorno:
+
+| Variable              | Descripción                                         |
+| --------------------- | --------------------------------------------------- |
+| `DB_URL`              | URL de conexión a la base de datos.                 |
+| `DB_USERNAME`         | Usuario de la base de datos.                        |
+| `DB_PASSWORD`         | Contraseña de la base de datos.                     |
+| `PORT`                | Puerto del microservicio.                           |
+| `CORS_ALLOWED_ORIGIN` | Origen permitido para las solicitudes del frontend. |
+
+Las bases de datos `catalogo_productos` y `catalogo_pedidos` deben crearse previamente en PostgreSQL. Hibernate genera o actualiza las tablas al iniciar cada microservicio.
+
+La configuración debe realizarse en la terminal correspondiente a cada servicio.
+
+Ejemplo de configuración en PowerShell para el servicio de productos:
 
 ```powershell
 $env:DB_URL = "jdbc:postgresql://localhost:5432/catalogo_productos"
@@ -31,23 +59,48 @@ $env:PORT = "8080"
 $env:CORS_ALLOWED_ORIGIN = "http://localhost:5173"
 ```
 
-Para pedidos, cambia la base a `catalogo_pedidos` y el puerto a `8081`.
+Para el servicio de pedidos, utilizar la base de datos `catalogo_pedidos` y el puerto `8081`.
 
 ## Ejecución
 
-En dos terminales independientes:
+Desde el directorio `backend/`, iniciar cada microservicio en una terminal independiente.
+
+**Servicio de productos:**
 
 ```powershell
 cd ms-productos
 .\mvnw.cmd spring-boot:run
 ```
 
+**Servicio de pedidos:**
+
 ```powershell
 cd ms-pedidos
 .\mvnw.cmd spring-boot:run
 ```
 
+## Integración
+
+El frontend consume ambos microservicios mediante el proxy de Vite.
+
+| Ruta             | Servicio                |
+| ---------------- | ----------------------- |
+| `/api/productos` | `http://localhost:8080` |
+| `/api/pedidos`   | `http://localhost:8081` |
+
+El servicio de pedidos consulta el catálogo para validar la existencia, disponibilidad, precio y stock de los productos. La confirmación de un pedido reserva las existencias correspondientes, mientras que la cancelación de un pedido confirmado o en preparación las repone.
+
 ## Validación
+
+Las pruebas automatizadas comprueban la carga del contexto de Spring, las operaciones de stock, las reglas de negocio y las transiciones de estado de los pedidos.
+
+| Microservicio | Pruebas aprobadas |
+| ------------- | ----------------: |
+| ms-productos  |                 4 |
+| ms-pedidos    |                 8 |
+| **Total**     |            **12** |
+
+Para ejecutar las pruebas desde el directorio `backend/`:
 
 ```powershell
 cd ms-productos
@@ -57,16 +110,11 @@ cd ..\ms-pedidos
 .\mvnw.cmd test
 ```
 
-La ejecución local y las pruebas funcionan con H2 sin variables de PostgreSQL. Cuando `DB_URL` está definida, el servicio utiliza la conexión PostgreSQL indicada.
+La integración entre ambos servicios fue validada mediante la creación, confirmación y cancelación de pedidos, comprobando la reserva y reposición de existencias.
 
-## Integración con la web
+## Documentación
 
-El módulo `../frontend` consume `/api/productos` mediante el proxy de Vite hacia `http://localhost:8080`. Los campos compartidos son `id`, `nombre`, `descripcion`, `precio`, `stock` y `estado`.
-
-## Estado real
-
-- `ms-productos`: integrado con el frontend y funcional de extremo a extremo.
-- `ms-pedidos`: API funcional consumida por la pantalla de pedidos; consulta directamente a `ms-productos` para validar existencia, estado, stock y precio.
-- PostgreSQL: compatible mediante variables de entorno, pero la ejecución académica reproducible usa H2 por defecto.
-
-El backend integra ambos servicios durante la creación y el seguimiento de pedidos. Confirmar reserva existencias y cancelar un pedido confirmado o en preparación las repone.
+- [API de productos](ms-productos/README.md).
+- [API de pedidos](ms-pedidos/README.md).
+- [Frontend](../frontend/README.md).
+- [Documentación principal](../README.md).

@@ -1,17 +1,18 @@
 /********************************************************************************************
-    6. MODULO DE POLITICAS DE PRECIOS (EMPRESARIAL)
+    6. MÓDULO DE POLÍTICAS DE PRECIOS
     OBJETIVO:
-        • PERMITIR QUE EL GERENTE MODIFIQUE MARGENES DESDE LA APLICACION JAVA
-        • EVITAR MODIFICACION DIRECTA DE SQL
-        • ELIMINAR LOGICA DE PRECIOS FIJA EN EL SISTEMA
-        • APLICAR PRECIOS DE VENTA A PARTIR DE POLITICAS ACTIVAS
+        - DEFINIR POLÍTICAS SEGÚN RANGOS DE COSTO.
+        - ADMINISTRAR RECARGOS PORCENTUALES.
+        - ACTUALIZAR PRECIOS DE VENTA.
+        - CONTROLAR LA VIGENCIA DE LAS POLÍTICAS.
 ********************************************************************************************/
+
 USE GestionComercialDB;
 GO
 
 
 /********************************************************************************************
-    6.1 TABLA PRINCIPAL DE POLITICAS DE PRECIOS
+    6.1 TABLA DE POLÍTICAS DE PRECIOS
 ********************************************************************************************/
 IF NOT EXISTS (SELECT 1 FROM sys.tables WHERE name = 'PoliticaPrecios')
 BEGIN
@@ -21,20 +22,32 @@ BEGIN
         RangoMin DECIMAL(10,2) NOT NULL,
         RangoMax DECIMAL(10,2) NULL,              -- NULL = SIN LIMITE SUPERIOR
 
-        MargenPorcentaje DECIMAL(5,2) NOT NULL,   -- EJEMPLO: 60 = 60%
+        MargenPorcentaje DECIMAL(5,2) NOT NULL, -- RECARGO PORCENTUAL SOBRE EL COSTO
 
         Estado NVARCHAR(20) NOT NULL DEFAULT 'Activo'
             CONSTRAINT CK_PoliticaPrecios_Estado CHECK (Estado IN ('Activo','Inactivo')),
 
         FechaCreacion DATETIMEOFFSET NOT NULL DEFAULT SYSDATETIMEOFFSET(),
-        FechaActualizacion DATETIMEOFFSET NULL
+        FechaActualizacion DATETIMEOFFSET NULL,
+
+        CONSTRAINT CK_PoliticaPrecios_RangoMin
+            CHECK (RangoMin >= 0),
+
+        CONSTRAINT CK_PoliticaPrecios_Rango
+            CHECK (
+                RangoMax IS NULL
+                OR RangoMax > RangoMin
+            ),
+
+        CONSTRAINT CK_PoliticaPrecios_Margen
+            CHECK (MargenPorcentaje >= 0)
     );
 END;
 GO
 
 
 /********************************************************************************************
-    6.2 POLITICAS INICIALES (REEMPLAZAN LA LOGICA FIJA DEL SISTEMA)
+    6.2 CARGA INICIAL DE POLÍTICAS
 ********************************************************************************************/
 IF NOT EXISTS (SELECT 1 FROM dbo.PoliticaPrecios)
 BEGIN
@@ -48,10 +61,10 @@ GO
 
 
 /********************************************************************************************
-    6.3 VISTA PARA CONSULTA EN LA APLICACION JAVA
-    LA APLICACION SE ENCARGA DEL ORDENAMIENTO
+    6.3 VISTA DE POLÍTICAS DE PRECIOS
 ********************************************************************************************/
-CREATE OR ALTER VIEW vwPoliticaPrecios AS
+CREATE OR ALTER VIEW dbo.vwPoliticaPrecios
+AS
 SELECT
     ID,
     RangoMin,
@@ -65,19 +78,40 @@ GO
 
 
 /********************************************************************************************
-    6.4 PROCEDIMIENTO PARA APLICAR POLITICAS A PRODUCTOS
-    SE EJECUTA DESDE JAVA CUANDO SE DESEA ACTUALIZAR PRECIOS DE VENTA
+    6.4 PROCEDIMIENTO PARA APLICAR POLÍTICAS DE PRECIOS
 ********************************************************************************************/
 CREATE OR ALTER PROCEDURE dbo.AplicarPoliticasDePrecio
 AS
 BEGIN
     SET NOCOUNT ON;
 
+    -- VALIDACIÓN DE RANGOS ACTIVOS
+    IF EXISTS (
+        SELECT 1
+        FROM dbo.PoliticaPrecios p1
+        INNER JOIN dbo.PoliticaPrecios p2
+            ON p1.ID < p2.ID
+        WHERE p1.Estado = 'Activo'
+        AND p2.Estado = 'Activo'
+        AND (
+            p1.RangoMax IS NULL
+            OR p2.RangoMin < p1.RangoMax
+        )
+        AND (
+            p2.RangoMax IS NULL
+            OR p1.RangoMin < p2.RangoMax
+        )
+    )
+    BEGIN
+        THROW 51007,
+            N'EXISTEN POLÍTICAS ACTIVAS CON RANGOS SUPERPUESTOS', 1;
+    END;
+
     DECLARE @RangoMin DECIMAL(10,2),
             @RangoMax DECIMAL(10,2),
             @Margen DECIMAL(5,2);
 
-    DECLARE Politicas CURSOR FOR
+    DECLARE Politicas CURSOR LOCAL FAST_FORWARD FOR
         SELECT RangoMin, RangoMax, MargenPorcentaje
         FROM dbo.PoliticaPrecios
         WHERE Estado = 'Activo'
@@ -108,7 +142,7 @@ GO
 
 
 /********************************************************************************************
-    6.5 PROCEDIMIENTO PARA ACTUALIZAR POLITICAS DESDE LA APLICACION JAVA
+    6.5 PROCEDIMIENTO PARA ACTUALIZAR POLÍTICAS DE PRECIOS
 ********************************************************************************************/
 CREATE OR ALTER PROCEDURE dbo.ActualizarPoliticaPrecio
 (
@@ -120,6 +154,8 @@ CREATE OR ALTER PROCEDURE dbo.ActualizarPoliticaPrecio
 )
 AS
 BEGIN
+    SET NOCOUNT ON;
+
     UPDATE dbo.PoliticaPrecios
     SET 
         RangoMin = @RangoMin,
@@ -133,7 +169,7 @@ GO
 
 
 /********************************************************************************************
-    6.6 PROCEDIMIENTO PARA CREAR NUEVAS POLITICAS DESDE LA APLICACION JAVA
+    6.6 PROCEDIMIENTO PARA REGISTRAR POLÍTICAS DE PRECIOS
 ********************************************************************************************/
 CREATE OR ALTER PROCEDURE dbo.CrearPoliticaPrecio
 (
@@ -143,6 +179,8 @@ CREATE OR ALTER PROCEDURE dbo.CrearPoliticaPrecio
 )
 AS
 BEGIN
+    SET NOCOUNT ON;
+
     INSERT INTO dbo.PoliticaPrecios (RangoMin, RangoMax, MargenPorcentaje)
     VALUES (@RangoMin, @RangoMax, @MargenPorcentaje);
 END;
@@ -150,8 +188,7 @@ GO
 
 
 /********************************************************************************************
-    6.7 PROCEDIMIENTO PARA DESACTIVAR UNA POLITICA DE PRECIO
-    NO SE ELIMINA, SOLO CAMBIA A ESTADO INACTIVO
+    6.7 PROCEDIMIENTO PARA DESACTIVAR POLÍTICAS DE PRECIOS
 ********************************************************************************************/
 CREATE OR ALTER PROCEDURE dbo.DesactivarPoliticaPrecio
 (
@@ -159,6 +196,8 @@ CREATE OR ALTER PROCEDURE dbo.DesactivarPoliticaPrecio
 )
 AS
 BEGIN
+    SET NOCOUNT ON;
+
     UPDATE dbo.PoliticaPrecios
     SET Estado = 'Inactivo',
         FechaActualizacion = SYSDATETIMEOFFSET()
