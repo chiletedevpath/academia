@@ -22,7 +22,7 @@ public class PagoService implements Pagable {
     // Inserta un pago en la siguiente posicion libre del arreglo.
     public void registrarPago(Pago pago) {
         if (totalPagos >= CAPACIDAD_MAXIMA_PAGOS) {
-            System.out.println("No hay espacio disponible para registrar mas pagos");
+            System.out.println("No hay espacio disponible para registrar más pagos");
             return;
         }
 
@@ -30,7 +30,7 @@ public class PagoService implements Pagable {
         pagos[totalPagos] = pago;
         totalPagos++;
 
-        System.out.println("Pago registrado correctamente");
+        System.out.println("Pago registrado.");
     }
 
     @Override

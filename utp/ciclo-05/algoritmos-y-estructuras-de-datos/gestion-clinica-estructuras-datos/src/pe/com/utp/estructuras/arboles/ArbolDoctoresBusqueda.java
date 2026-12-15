@@ -137,7 +137,7 @@ public class ArbolDoctoresBusqueda implements TADArbolDoctores {
     @Override
     public void recorrerPreOrden() {
         if (estaVacio()) {
-            System.out.println("El arbol de doctores esta vacio");
+            System.out.println("No hay médicos en el árbol");
             return;
         }
 
@@ -158,7 +158,7 @@ public class ArbolDoctoresBusqueda implements TADArbolDoctores {
     @Override
     public void recorrerInOrden() {
         if (estaVacio()) {
-            System.out.println("El arbol de doctores esta vacio");
+            System.out.println("No hay médicos en el árbol");
             return;
         }
 
@@ -179,7 +179,7 @@ public class ArbolDoctoresBusqueda implements TADArbolDoctores {
     @Override
     public void recorrerPostOrden() {
         if (estaVacio()) {
-            System.out.println("El arbol de doctores esta vacio");
+            System.out.println("No hay médicos en el árbol");
             return;
         }
 

@@ -43,7 +43,7 @@ public class Cita {
         DateTimeFormatter formatoHoraConSegundos = DateTimeFormatter.ofPattern("HH:mm:ss");
         DateTimeFormatter formatoHoraRegistro = DateTimeFormatter.ofPattern("EEEE dd/MM/yyyy HH:mm:ss");
 
-        System.out.println("Codigo de atencion: " + codigo);
+        System.out.println("Código de atencion: " + codigo);
         System.out.println("Nombre del Paciente: " + paciente.getNombres() + " " + paciente.getApellidos());
         System.out.println("DNI: " + paciente.getDni());
         System.out.println("Medico responsable: " + doctor.getNombres() + " " + doctor.getApellidos());

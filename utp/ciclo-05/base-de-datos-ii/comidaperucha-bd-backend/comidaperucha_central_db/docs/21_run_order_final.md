@@ -57,7 +57,7 @@ movimientos_inventario
 
 ## 2. Consideraciones antes de ejecutar
 
-Antes de ejecutar los scripts, se deben tener creadas o disponibles las siguientes bases de datos:
+En una instalación nueva, ejecutar `01_create_database.sql` desde la base `postgres`. Si alguna de las cinco bases ya existe, ejecutar únicamente las instrucciones `CREATE DATABASE` correspondientes a las bases faltantes.
 
 ```txt
 comidaperucha_central_db
@@ -73,33 +73,33 @@ También se debe tener acceso administrativo con el usuario `postgres` para crea
 
 ## 3. Orden final de ejecución
 
-| Orden | Archivo                                 | Base donde se ejecuta | Tipo          |
-| ----: | --------------------------------------- | --------------------- | ------------- |
-|     1 | `01_create_database.sql`                | `postgres`            | SQL           |
+| Orden | Archivo                                 | Base donde se ejecuta      | Tipo          |
+| ----: | --------------------------------------- | -------------------------- | ------------- |
+|     1 | `01_create_database.sql`                | `postgres`                 | SQL           |
 |     2 | `02_schema_central.sql`                 | `comidaperucha_central_db` | SQL           |
 |     3 | `03_indexes_central.sql`                | `comidaperucha_central_db` | SQL           |
-|     4 | `04_schema_nodos.sql`                   | Cada base nodo/local  | SQL           |
-|     5 | `05_indexes_nodos.sql`                  | Cada base nodo/local  | SQL           |
+|     4 | `04_schema_nodos.sql`                   | Cada base nodo/local       | SQL           |
+|     5 | `05_indexes_nodos.sql`                  | Cada base nodo/local       | SQL           |
 |     6 | `06_seed_central.sql`                   | `comidaperucha_central_db` | SQL           |
-|     7 | `07_seed_nodos.sql`                     | Cada base nodo/local  | SQL           |
-|     8 | `08_views_kpi_nodos.sql`                | Cada base nodo/local  | SQL           |
-|     9 | `09_queries_tests_nodos.sql`            | Cada base nodo/local  | SQL           |
-|    10 | `10_security_fdw_user.sql`              | `postgres`            | SQL plantilla |
-|    11 | `11_grants_fdw_nodos.sql`               | Cada base nodo/local  | SQL           |
+|     7 | `07_seed_nodos.sql`                     | Cada base nodo/local       | SQL           |
+|     8 | `08_views_kpi_nodos.sql`                | Cada base nodo/local       | SQL           |
+|     9 | `09_queries_tests_nodos.sql`            | Cada base nodo/local       | SQL           |
+|    10 | `10_security_fdw_user.sql`              | `postgres`                 | SQL plantilla |
+|    11 | `11_grants_fdw_nodos.sql`               | Cada base nodo/local       | SQL           |
 |    12 | `12_distributed_fdw_central.sql`        | `comidaperucha_central_db` | SQL plantilla |
 |    13 | `13_queries_tests_distributed.sql`      | `comidaperucha_central_db` | SQL           |
-|    14 | `14_functions_nodos.sql`                | Cada base nodo/local  | SQL           |
-|    15 | `15_queries_tests_functions_nodos.sql`  | Cada base nodo/local  | SQL           |
+|    14 | `14_functions_nodos.sql`                | Cada base nodo/local       | SQL           |
+|    15 | `15_queries_tests_functions_nodos.sql`  | Cada base nodo/local       | SQL           |
 |    16 | `16_refresh_distributed_views_test.sql` | `comidaperucha_central_db` | SQL           |
-|    17 | `17_backup_restore_instructions.md`     | No se ejecuta         | Documentación |
+|    17 | `17_backup_restore_instructions.md`     | No se ejecuta              | Documentación |
 |    18 | `18_mongodb_export_preparation.sql`     | `comidaperucha_central_db` | SQL           |
 |    19 | `19_mongodb_export_tests.sql`           | `comidaperucha_central_db` | SQL           |
-|    20 | `20_mongodb_import_instructions.md`     | No se ejecuta         | Documentación |
-|    21 | `21_run_order_final.md`                 | No se ejecuta         | Documentación |
-|    22 | `22_project_validation_checklist.md`    | No se ejecuta         | Documentación |
+|    20 | `20_mongodb_import_instructions.md`     | No se ejecuta              | Documentación |
+|    21 | `21_run_order_final.md`                 | No se ejecuta              | Documentación |
+|    22 | `22_project_validation_checklist.md`    | No se ejecuta              | Documentación |
 |    23 | `23_security_app_user.sql`              | `comidaperucha_central_db` | SQL plantilla |
 |    24 | `24_seed_volume_central.sql`            | `comidaperucha_central_db` | SQL opcional  |
-|    25 | `25_seed_volume_nodos.sql`              | Cada base nodo/local  | SQL opcional  |
+|    25 | `25_seed_volume_nodos.sql`              | Cada base nodo/local       | SQL opcional  |
 |    26 | `26_demo_sustentacion_postgresql.sql`   | `comidaperucha_central_db` | SQL demo      |
 
 ---
@@ -412,6 +412,8 @@ La contraseña real solo debe estar en:
 12_distributed_fdw_central.local.sql
 ```
 
+Si se vuelve a ejecutar este script sobre una instalación existente, deben regenerarse las vistas de exportación mediante el script 18 y restablecerse los permisos de aplicación mediante el script 23. La eliminación en cascada de los esquemas FDW puede afectar los objetos dependientes.
+
 ---
 
 ### 13. `13_queries_tests_distributed.sql`
@@ -458,6 +460,8 @@ Estas funciones demuestran lógica transaccional dentro de cada nodo.
 ### 15. `15_queries_tests_functions_nodos.sql`
 
 Se ejecuta en cada base nodo/local.
+
+Este script modifica los datos del entorno al registrar un pedido y su pago. Debe ejecutarse únicamente en bases de prueba. Su ejecución repetida modifica los conteos, el stock y los indicadores comerciales.
 
 Prueba las funciones creadas en el Query 14.
 
@@ -582,8 +586,7 @@ Este documento define el orden final de ejecución del proyecto y sirve como gu�
 
 No se ejecuta.
 
-Este documento permite validar bases, tablas, datos, vistas, permisos, funciones,
-archivos sensibles y evidencias antes de presentar el proyecto.
+Este documento permite validar bases, tablas, datos, vistas, permisos, funciones, archivos sensibles y evidencias antes de presentar el proyecto.
 
 ---
 
@@ -610,9 +613,9 @@ Permisos otorgados:
 ```txt
 CONNECT sobre comidaperucha_central_db
 USAGE sobre schema public
-SELECT sobre tablas maestras
-SELECT sobre vistas distribuidas globales
-SELECT sobre vistas JSON preparadas para MongoDB
+SELECT sobre categorias, productos, locales y promociones
+SELECT sobre las vistas distribuidas autorizadas en el script 23
+SELECT sobre las vistas JSON autorizadas en el script 23
 ```
 
 Por seguridad, el archivo oficial debe mantener:
@@ -681,6 +684,8 @@ Debe ejecutarse despues de `07_seed_nodos.sql` y despues de `24_seed_volume_cent
 ---
 
 ## 5. Archivos locales que no deben subirse a GitHub
+
+Cambiar la contraseña en una plantilla o copia `.local.sql` no modifica automáticamente la contraseña de un rol ya existente. Si necesitas rotarla, cámbiala explícitamente en PostgreSQL y actualiza la configuración que usa ese rol.
 
 Por seguridad, los siguientes archivos no deben subirse al repositorio:
 

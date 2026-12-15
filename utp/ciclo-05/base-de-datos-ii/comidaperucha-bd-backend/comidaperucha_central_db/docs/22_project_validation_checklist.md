@@ -533,7 +533,14 @@ SELECT
     (SELECT COUNT(*) FROM vw_dist_stock_global) AS registros_stock_global,
     (SELECT SUM(cantidad_pedidos) FROM vw_dist_ventas_diarias_global) AS pedidos_validos_globales,
     (SELECT SUM(total_ventas) FROM vw_dist_ventas_diarias_global) AS ventas_globales,
-    (SELECT ROUND(AVG(ticket_promedio), 2) FROM vw_dist_ticket_promedio_global) AS ticket_promedio_general;
+    (
+        SELECT ROUND(
+            SUM(total_vendido) /
+            NULLIF(SUM(cantidad_pedidos_validos), 0),
+            2
+        )
+        FROM vw_dist_ticket_promedio_global
+    ) AS ticket_promedio_general;
 ```
 
 Checklist:
@@ -681,6 +688,24 @@ Checklist:
 - [ ] El KPI global validado con datos de volumen es: 208 pedidos, 8168.0 de ventas y ticket promedio 39.27.
 
 ---
+
+## Validación de la API REST
+
+- [ ] El backend compila mediante Maven Wrapper.
+- [ ] Las pruebas automatizadas finalizan sin errores.
+- [ ] La API utiliza `comidaperucha_app_user`.
+- [ ] `/api/health` devuelve HTTP 200.
+- [ ] `/api/health/readiness` comprueba la conexión central.
+- [ ] Los endpoints de categorías, productos, locales y promociones devuelven HTTP 200.
+- [ ] Los seis endpoints de reportes responden correctamente en el entorno distribuido.
+- [ ] La consulta de un producto inexistente devuelve HTTP 404.
+- [ ] Una solicitud con un identificador inválido devuelve HTTP 400.
+- [ ] Los errores de conexión no exponen credenciales ni detalles internos.
+- [ ] La respuesta de locales no expone `nombreBaseDatos`.
+- [ ] El ticket promedio global coincide con el resultado generado mediante Apache Spark.
+- [ ] Una ruta inexistente devuelve HTTP 404.
+- [ ] Un método HTTP no permitido devuelve HTTP 405.
+- [ ] La indisponibilidad de PostgreSQL genera HTTP 503 en los endpoints afectados.
 
 ## 18. Validación de archivos sensibles
 

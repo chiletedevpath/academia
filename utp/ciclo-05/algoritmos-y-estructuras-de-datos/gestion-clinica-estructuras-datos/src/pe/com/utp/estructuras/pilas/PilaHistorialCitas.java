@@ -14,13 +14,9 @@ public class PilaHistorialCitas implements TADPilaHistorialCitas {
     // Nodo superior de la pila.
     private NodoCita cima;
 
-    // Cantidad real de citas dentro de la pila.
-    private int tamanio;
-
-    // La pila inicia vacia: no hay cima y el contador empieza en cero.
+    // La pila inicia vacía, sin un nodo en la cima.
     public PilaHistorialCitas() {
         cima = null;
-        tamanio = 0;
     }
 
     // Push: agrega una cita a la cima del historial reciente.
@@ -39,7 +35,6 @@ public class PilaHistorialCitas implements TADPilaHistorialCitas {
         // La cima pasa a ser la cita mas reciente.
         cima = nodo;
 
-        tamanio++;
         System.out.println("Cita " + cita.getCodigo() + " agregada al historial reciente");
     }
 
@@ -47,7 +42,7 @@ public class PilaHistorialCitas implements TADPilaHistorialCitas {
     @Override
     public Cita desapilar() {
         if (estaVacia()) {
-            System.out.println("La pila esta vacia");
+            System.out.println("No hay citas en el historial");
             return null;
         }
 
@@ -55,7 +50,6 @@ public class PilaHistorialCitas implements TADPilaHistorialCitas {
 
         // La cima baja al siguiente nodo enlazado.
         cima = cima.getSiguiente();
-        tamanio--;
 
         System.out.println("Cita " + citaRemovida.getCodigo() + " retirada del historial reciente");
         return citaRemovida;
@@ -65,7 +59,7 @@ public class PilaHistorialCitas implements TADPilaHistorialCitas {
     @Override
     public Cita verCima() {
         if (estaVacia()) {
-            System.out.println("La pila esta vacia");
+            System.out.println("No hay citas en el historial");
             return null;
         }
         return cima.getCita();
@@ -81,7 +75,7 @@ public class PilaHistorialCitas implements TADPilaHistorialCitas {
     @Override
     public void mostrarPila() {
         if (estaVacia()) {
-            System.out.println("La pila esta vacia");
+            System.out.println("No hay citas en el historial");
             return;
         }
 

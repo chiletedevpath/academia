@@ -1,11 +1,10 @@
-    package com.demo.sunat.repository;
+package com.demo.sunat.repository;
 
-    import com.demo.sunat.entity.Company;
-    import org.springframework.data.jpa.repository.JpaRepository;
+import com.demo.sunat.entity.Company;
+import org.springframework.data.jpa.repository.JpaRepository;
 
-    import java.util.Optional;
+import java.util.Optional;
 
-    public interface CompanyRepository extends JpaRepository<Company, Long> {
-        Optional<Company> findByRuc(String ruc);
-    }
-
+public interface CompanyRepository extends JpaRepository<Company, Long> {
+    Optional<Company> findByRuc(String ruc);
+}

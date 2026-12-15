@@ -1,20 +1,19 @@
 /********************************************************************************************
-    1. MODULO DE USUARIOS Y AUDITORIA
-    INCLUYE:
-        • TABLAS DE CATALOGO PARA ROLES Y ESTADOS
-        • TABLA PRINCIPAL USUARIOS
-        • VALIDACION DE CORREO
-        • INDICES PARA OPTIMIZAR LOGIN
-        • TABLA DE AUDITORIA DE USUARIOS
-        • TRIGGER CORPORATIVO DE AUDITORIA
-        • PROCEDIMIENTO ALMACENADO PARA CREAR USUARIOS
-        • CARGA INICIAL DE CUENTAS
+    1. MÓDULO DE USUARIOS Y AUDITORÍA
+    OBJETIVO:
+        - ADMINISTRAR USUARIOS, ROLES Y ESTADOS.
+        - VALIDAR LOS DATOS DE REGISTRO.
+        - REGISTRAR OPERACIONES DE AUDITORÍA.
+        - CARGAR LAS CUENTAS INICIALES DE DEMOSTRACIÓN.
 ********************************************************************************************/
 
 
 /********************************************************************************************
-    1.1 TABLAS DE CATALOGO (ROLES Y ESTADOS)
+    1.1 TABLAS DE CATÁLOGO DE ROLES Y ESTADOS
 ********************************************************************************************/
+
+USE GestionComercialDB;
+GO
 
 IF NOT EXISTS (SELECT 1 FROM sys.tables WHERE name='Roles')
 BEGIN
@@ -44,7 +43,7 @@ GO
 
 
 /********************************************************************************************
-    1.2 TABLA PRINCIPAL: USUARIOS
+    1.2 TABLA PRINCIPAL DE USUARIOS
 ********************************************************************************************/
 IF NOT EXISTS (SELECT 1 FROM sys.tables WHERE name='Usuarios')
 BEGIN
@@ -65,7 +64,7 @@ GO
 
 
 /********************************************************************************************
-    1.3 VALIDACION DE CORREO
+    1.3 VALIDACIÓN DE CORREOS
 ********************************************************************************************/
 IF NOT EXISTS (SELECT 1 FROM sys.check_constraints WHERE name='CK_Usuarios_Correo_Valido')
 BEGIN
@@ -78,10 +77,8 @@ GO
 
 
 /********************************************************************************************
-    1.4 INDICES
+    1.4 ÍNDICES DE USUARIOS
 ********************************************************************************************/
-IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name='IX_Usuarios_Usuario')
-    CREATE INDEX IX_Usuarios_Usuario ON dbo.Usuarios(Usuario);
 
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name='IX_Usuarios_EstadoID')
     CREATE INDEX IX_Usuarios_EstadoID ON dbo.Usuarios(EstadoID);
@@ -90,7 +87,7 @@ GO
 
 
 /********************************************************************************************
-    1.5 AUDITORIA DE USUARIOS
+    1.5 TABLA DE AUDITORÍA DE USUARIOS
 ********************************************************************************************/
 
 IF NOT EXISTS (SELECT 1 FROM sys.tables WHERE name='AuditoriaUsuarios')
@@ -109,59 +106,54 @@ END
 GO
 
 
-
 /********************************************************************************************
-    1.6 TRIGGER DE AUDITORIA — VERSION CORREGIDA
+    1.6 TRIGGER DE AUDITORÍA DE USUARIOS
 ********************************************************************************************/
-
-CREATE OR ALTER TRIGGER TR_Usuarios_Acciones
+CREATE OR ALTER TRIGGER dbo.TR_Usuarios_Acciones
 ON dbo.Usuarios
-AFTER INSERT, UPDATE, DELETE
+AFTER INSERT, UPDATE
 AS
 BEGIN
     SET NOCOUNT ON;
 
-    DECLARE @AdminID INT = TRY_CAST(SESSION_CONTEXT(N'AdminID') AS INT);
-    DECLARE @IP NVARCHAR(50) = CONVERT(NVARCHAR(50), SESSION_CONTEXT(N'IP'));
-
-    -----------------------------------------------------------------
-    -- EVITAR ERRORES SI EL USUARIO YA NO EXISTE POR OPERACIONES MANUALES
-    -----------------------------------------------------------------
-    IF EXISTS (SELECT 1 FROM deleted) AND NOT EXISTS (SELECT 1 FROM dbo.Usuarios WHERE ID IN (SELECT ID FROM deleted))
-    BEGIN
+    IF TRIGGER_NESTLEVEL(
+        OBJECT_ID(N'dbo.TR_Usuarios_Acciones'),
+        'AFTER',
+        'DML'
+    ) > 1
         RETURN;
-    END
 
-    -- CREACION
-    IF EXISTS (SELECT 1 FROM inserted) AND NOT EXISTS (SELECT 1 FROM deleted)
+    DECLARE @AdminID INT =
+        TRY_CAST(SESSION_CONTEXT(N'AdminID') AS INT);
+
+    DECLARE @IP NVARCHAR(50) =
+        CONVERT(NVARCHAR(50), SESSION_CONTEXT(N'IP'));
+
+    -- CREACIÓN DE USUARIOS
+    IF EXISTS (SELECT 1 FROM inserted)
+       AND NOT EXISTS (SELECT 1 FROM deleted)
     BEGIN
-        INSERT INTO dbo.AuditoriaUsuarios (UsuarioID, UsuarioAdminID, Accion, IP)
+        INSERT INTO dbo.AuditoriaUsuarios
+            (UsuarioID, UsuarioAdminID, Accion, IP)
         SELECT ID, @AdminID, 'USUARIO CREADO', @IP
         FROM inserted;
-    END
+    END;
 
-    -- ELIMINACION
-    IF EXISTS (SELECT 1 FROM deleted) AND NOT EXISTS (SELECT 1 FROM inserted)
+    -- MODIFICACIÓN DE USUARIOS
+    IF EXISTS (SELECT 1 FROM inserted)
+       AND EXISTS (SELECT 1 FROM deleted)
     BEGIN
-        INSERT INTO dbo.AuditoriaUsuarios (UsuarioID, UsuarioAdminID, Accion, IP)
-        SELECT ID, @AdminID, 'USUARIO ELIMINADO', @IP
-        FROM deleted;
-    END
-
-    -- MODIFICACION
-    IF EXISTS (SELECT 1 FROM inserted) AND EXISTS (SELECT 1 FROM deleted)
-    BEGIN
-        INSERT INTO dbo.AuditoriaUsuarios (UsuarioID, UsuarioAdminID, Accion, IP)
+        INSERT INTO dbo.AuditoriaUsuarios
+            (UsuarioID, UsuarioAdminID, Accion, IP)
         SELECT ID, @AdminID, 'USUARIO MODIFICADO', @IP
         FROM inserted;
 
         UPDATE dbo.Usuarios
         SET FechaActualizacion = SYSDATETIMEOFFSET()
         WHERE ID IN (SELECT ID FROM inserted);
-    END
-END
+    END;
+END;
 GO
-
 
 
 /********************************************************************************************
@@ -177,7 +169,9 @@ CREATE OR ALTER PROCEDURE dbo.CrearUsuario
 )
 AS
 BEGIN
-    DECLARE @RolID INT = (SELECT ID FROM dbo.Roles WHERE Nombre=@Rol);
+    SET NOCOUNT ON;
+
+    DECLARE @RolID INT = (SELECT ID FROM dbo.Roles WHERE Nombre = @Rol);
     DECLARE @EstadoID INT = (SELECT ID FROM dbo.EstadosUsuario WHERE Nombre='Activo');
 
     IF @RolID IS NULL
@@ -198,64 +192,49 @@ BEGIN
 END
 GO
 
--- EJEMPLO DE USO DEL PROCEDIMIENTO
--- Usuario de demostracion. No usar estas credenciales en produccion.
-EXEC dbo.CrearUsuario 
-    @Usuario = 'usuario_demo',
-    @Contrasena = 'ClaveDemoUsuario2026!',
-    @Rol = 'Usuario',
-    @Correo = 'usuario.demo@gestioncomercial.test',
-    @NombreReal = 'Usuario Demo';
-    GO
-
--- VERIFICACION DEL REGISTRO CREADO
-SELECT * FROM dbo.Usuarios;
-GO
 
 /********************************************************************************************
-    1.8 USUARIOS INICIALES
+    1.8 USUARIOS INICIALES DE DEMOSTRACIÓN
 ********************************************************************************************/
-IF NOT EXISTS (SELECT 1 FROM dbo.Usuarios WHERE Usuario='Admin')
+
+-- CREDENCIALES EXCLUSIVAS DEL ENTORNO ACADÉMICO.
+
+IF NOT EXISTS (
+    SELECT 1 FROM dbo.Usuarios
+    WHERE Usuario = 'usuario_demo'
+)
 BEGIN
-    EXEC dbo.CrearUsuario 
+    EXEC dbo.CrearUsuario
+        @Usuario = 'usuario_demo',
+        @Contrasena = 'ClaveDemoUsuario2026!',
+        @Rol = 'Usuario',
+        @Correo = 'usuario.demo@gestioncomercial.test',
+        @NombreReal = N'Mariana Torres';
+END;
+
+IF NOT EXISTS (
+    SELECT 1 FROM dbo.Usuarios
+    WHERE Usuario = 'Admin'
+)
+BEGIN
+    EXEC dbo.CrearUsuario
         @Usuario = 'Admin',
         @Contrasena = 'ClaveDemoAdmin2026!',
         @Rol = 'Administrador',
         @Correo = 'admin.demo@gestioncomercial.test',
-        @NombreReal = 'Administrador del Sistema';
-END
+        @NombreReal = N'Lucía Salazar';
+END;
 
-IF NOT EXISTS (SELECT 1 FROM dbo.Usuarios WHERE Usuario='OperadorDemo')
+IF NOT EXISTS (
+    SELECT 1 FROM dbo.Usuarios
+    WHERE Usuario = 'OperadorDemo'
+)
 BEGIN
-    EXEC dbo.CrearUsuario 
+    EXEC dbo.CrearUsuario
         @Usuario = 'OperadorDemo',
         @Contrasena = 'ClaveDemoOperador2026!',
         @Rol = 'Usuario',
         @Correo = 'operador.demo@gestioncomercial.test',
-        @NombreReal = 'Operador Demo Soto';
-END
-GO
-
-/********************************************************************************************
-    1.9 CONSULTA GENERAL DE AUDITORIA
-********************************************************************************************/
-SELECT 
-    au.ID,
-    au.UsuarioID,
-    u.Usuario AS UsuarioAfectado,
-    u.NombreReal AS NombreAfectado,
-    au.Accion,
-    au.Fecha,
-    au.IP,
-    au.UsuarioAdminID,
-    admin.Usuario AS UsuarioAdministrador,
-    admin.NombreReal AS NombreAdministrador
-FROM dbo.AuditoriaUsuarios au
-LEFT JOIN dbo.Usuarios u     ON u.ID     = au.UsuarioID
-LEFT JOIN dbo.Usuarios admin ON admin.ID = au.UsuarioAdminID
-ORDER BY au.Fecha DESC;
-GO
-
-
-SELECT * FROM dbo.AuditoriaUsuarios;
+        @NombreReal = N'Diego Soto';
+END;
 GO

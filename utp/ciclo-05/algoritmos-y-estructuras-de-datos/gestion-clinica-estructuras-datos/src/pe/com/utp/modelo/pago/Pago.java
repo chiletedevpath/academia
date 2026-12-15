@@ -31,8 +31,8 @@ public class Pago {
 
     public void mostrarDatos() {
         System.out.println("----- DATOS DEL PAGO -----");
-        System.out.println("Codigo: " + codigo);
-        System.out.println("Codigo de cita: " + codigoCita);
+        System.out.println("Código: " + codigo);
+        System.out.println("Código de cita: " + codigoCita);
         System.out.println("Monto: S/ " + monto);
         System.out.println("Tipo de pago: " + tipoPago);
         System.out.println("Fecha de pago: " + fechaPago);

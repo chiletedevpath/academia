@@ -1,22 +1,23 @@
 # Fullstack con Java
 
-Proyectos desarrollados en el curso **Fullstack con Java** de Tecsup.
+Proyectos desarrollados durante el curso Fullstack con Java de Tecsup, orientados al desarrollo de aplicaciones web, integración de servicios y persistencia de datos.
 
-El conjunto muestra práctica en backend, frontend, persistencia y consumo de servicios. Cada proyecto se conserva como evidencia académica con su propio alcance y límites.
+Forma parte de la colección de proyectos Tecsup de Chilete DevPath.
 
 ## Proyectos
 
-| Proyecto | Enfoque | Tecnologías | Estado | Acceso |
-|---|---|---|---|---|
-| SUNAT Consulta | Backend e integración externa | Java, Spring Boot, OpenFeign, H2 | Tests ejecutados correctamente | [Ver proyecto](sunat-consulta/) |
-| Plataforma de Catálogo e Inventario | Aplicación fullstack | React, Spring Boot, APIs REST, PostgreSQL, H2 y Docker | Productos y pedidos integrados y validados | [Ver proyecto](plataforma-catalogo-inventario/) |
+| Proyecto | Descripción | Tecnologías |
+| --- | --- | --- |
+| [SUNAT Consulta](sunat-consulta/) | Servicio backend para consultar información tributaria mediante una API externa. | Java, Spring Boot, OpenFeign y H2. |
+| [Plataforma de Catálogo e Inventario](plataforma-catalogo-inventario/) | Aplicación web para gestionar productos, pedidos y disponibilidad de stock mediante microservicios. | Java, Spring Boot, React, PostgreSQL y H2. |
 
-## Enfoque de aprendizaje
+## Competencias aplicadas
 
-- Construir APIs REST con Spring Boot.
-- Separar controladores, servicios, repositorios, DTO y entidades.
-- Consumir APIs externas desde backend.
-- Conectar un frontend React con una API.
-- Coordinar reglas de negocio y stock entre microservicios.
-- Usar variables de entorno para configuración local.
-- Reconocer deuda técnica cuando una entrega académica necesita ajustes para validación reproducible.
+- Desarrollo de APIs REST con Spring Boot.
+- Arquitectura por capas y microservicios.
+- Integración y consumo de servicios externos.
+- Persistencia de datos mediante JPA.
+- Desarrollo de interfaces web con React.
+- Integración entre frontend y backend.
+- Gestión de dependencias y variables de entorno.
+- Pruebas y validación de aplicaciones.

@@ -1,123 +1,87 @@
+<!-- Plantilla: CDP-R03 | Versión: 1.1.0 -->
+
 # Plataforma de Catálogo e Inventario
 
-Proyecto académico fullstack desarrollado en el curso **Fullstack con Java** de Tecsup. Integra una interfaz React con una API Spring Boot para administrar productos, precios y existencias mediante operaciones CRUD.
+Aplicación web para administrar productos, controlar existencias y gestionar pedidos. Integra una interfaz React con dos microservicios Spring Boot que coordinan las operaciones del catálogo y el ciclo de vida de los pedidos.
 
-## Contexto académico
+Forma parte de la colección de proyectos Tecsup de Chilete DevPath.
 
-| Dato | Detalle |
-|---|---|
-| Institución | Tecsup |
-| Curso | Fullstack con Java |
-| Tipo | Proyecto académico integrado |
-| Enfoque | React, APIs REST, microservicios y persistencia |
+## Funcionalidades
 
-## Objetivo
+- Registro, consulta, edición, búsqueda y eliminación de productos.
+- Control de precios, disponibilidad y existencias.
+- Registro y búsqueda de pedidos por cliente, producto o estado.
+- Seguimiento de pedidos mediante transiciones de estado controladas.
+- Reserva de existencias al confirmar pedidos y reposición al cancelar pedidos confirmados o en preparación.
+- Validación de datos y presentación de mensajes de operación y error.
 
-Integrar un frontend React con dos microservicios Spring Boot y aplicar reglas de negocio entre catálogo, pedidos y existencias en un entorno reproducible de aprendizaje.
+## Arquitectura del sistema
 
-## Clasificación
+| Componente | Responsabilidad | Puerto local |
+| --- | --- | --: |
+| [Frontend](frontend/) | Interfaz de gestión de productos y pedidos. | 5173 |
+| [ms-productos](backend/ms-productos/) | Catálogo, precios y control de existencias. | 8080 |
+| [ms-pedidos](backend/ms-pedidos/) | Registro, valoración y seguimiento de pedidos. | 8081 |
 
-Este repositorio se considera un **proyecto académico integrado**, no dos proyectos independientes:
+El frontend consume las API REST mediante el proxy de Vite. El servicio de pedidos consulta al catálogo y solicita los ajustes de stock correspondientes. Cada microservicio utiliza su propia base de datos.
 
-- `frontend/` integra la gestión del catálogo y el seguimiento de pedidos.
-- `backend/ms-productos/` implementa la persistencia y las reglas del CRUD utilizado por la interfaz.
-- `backend/ms-pedidos/` consulta el catálogo para validar, valorar y controlar los pedidos visibles en la aplicación.
+## Tecnologías y recursos
 
-Los flujos de productos y pedidos están conectados de extremo a extremo: la interfaz consume ambos microservicios y las confirmaciones o cancelaciones actualizan el stock del catálogo.
+- Java 17 y Spring Boot 4.0.6.
+- React 19.2.6, JavaScript y Vite 8.0.13.
+- Spring Web MVC, Data JPA, Validation y RestClient.
+- H2 y PostgreSQL.
+- Maven Wrapper, npm y ESLint.
 
-## Estructura
+## Requisitos
 
-```text
-plataforma-catalogo-inventario/
-├── frontend/                Interfaz React y Vite
-└── backend/
-    ├── ms-productos/        API consumida por la interfaz
-    └── ms-pedidos/          API de pedidos y seguimiento
-```
+- Windows para el inicio conjunto mediante `dev:full`.
+- JDK 17.
+- Node.js 22.13 o una versión posterior compatible de la rama 22; npm.
+- Conexión a Internet para descargar dependencias durante la instalación inicial, si no están disponibles localmente.
+- Puertos 5173, 8080 y 8081 disponibles.
 
-## Arquitectura
+No se requiere instalar Maven ni PostgreSQL para la ejecución local con H2.
 
-- React consume rutas relativas bajo `/api`.
-- Vite dirige productos a `ms-productos` y pedidos a `ms-pedidos` durante el desarrollo.
-- `ms-pedidos` consulta a `ms-productos` para obtener nombre, precio, estado y stock oficiales.
-- H2 permite la ejecución local y PostgreSQL queda disponible como configuración opcional.
+## Instalación y ejecución
 
-## Funcionalidades terminadas
-
-- Listado, registro, edición y eliminación de productos.
-- Búsqueda por nombre o descripción.
-- Validaciones en frontend y backend.
-- Resumen de productos y existencias.
-- Estados de carga, error, vacío y confirmación.
-- Persistencia H2 lista para desarrollo local.
-- Compatibilidad opcional con PostgreSQL.
-- Manejo centralizado de errores y respuestas HTTP.
-- Comunicación entre pedidos y productos para validar existencia, estado, stock y precio.
-- Reserva de stock al confirmar y reposición al cancelar un pedido.
-- Transiciones controladas del ciclo de vida del pedido.
-- Pantalla de pedidos con registro, búsqueda, cambio de estado y eliminación controlada.
-- Actualización del inventario visible después de confirmar o cancelar pedidos.
-- Inicio conjunto del frontend y ambos microservicios.
-
-## Ejecución rápida
+Desde la raíz del proyecto, en PowerShell:
 
 ```powershell
 cd frontend
-npm install
+npm ci
 npm run dev:full
 ```
 
-Después abre `http://localhost:5173`.
+Abrir [http://localhost:5173](http://localhost:5173). El comando inicia los dos microservicios y la interfaz. Para detener los procesos, utilizar `Ctrl+C`.
 
-El comando inicia el frontend, `ms-productos` y `ms-pedidos`. La primera ejecución puede tardar mientras Maven descarga dependencias.
+Registrar un producto activo con stock disponible, crear un pedido y utilizar las acciones de seguimiento para confirmar, preparar, entregar o cancelar según su estado.
 
 ## Validación
 
-Frontend:
+| Comprobación                                    | Resultado                                 |
+| ----------------------------------------------- | ----------------------------------------- |
+| Frontend: análisis con ESLint y compilación     | Correctos                                 |
+| Microservicio de productos                      | 4 pruebas aprobadas                       |
+| Microservicio de pedidos                        | 8 pruebas aprobadas                       |
+| Creación, confirmación y cancelación de pedidos | Reserva y reposición de stock comprobadas |
 
-```powershell
-cd frontend
-npm run lint
-npm run build
-```
+Los comandos para reproducir las pruebas se encuentran en la documentación de cada componente.
 
-Backend:
+## Limitaciones
 
-```powershell
-cd backend\ms-productos
-.\mvnw.cmd test
+- No incorpora autenticación, autorización, administración de usuarios ni procesamiento de pagos.
+- Las operaciones entre microservicios no cuentan con garantías transaccionales distribuidas ni mecanismos de compensación ante fallos parciales.
+- Está destinado al entorno académico local; no debe exponerse como API pública sin incorporar controles de seguridad.
+- No cuenta con una suite automatizada de pruebas de extremo a extremo en navegador.
 
-cd ..\ms-pedidos
-.\mvnw.cmd test
-```
+## Documentación
 
-Estado verificado durante la integración:
+- [Frontend: configuración y comandos](frontend/README.md).
+- [Backend: arquitectura, persistencia y configuración](backend/README.md).
+- [API de productos](backend/ms-productos/README.md).
+- [API de pedidos](backend/ms-pedidos/README.md).
 
-- `npm run lint` y `npm run build`: correctos.
-- `ms-productos`: 4 pruebas aprobadas.
-- `ms-pedidos`: 8 pruebas aprobadas.
-- Flujo crear, confirmar y cancelar pedido: validado con reserva y reposición de stock.
+## Procedencia
 
-## Estado actual
-
-El proyecto se considera funcional dentro de su alcance académico: productos y pedidos están conectados desde la interfaz y ambos microservicios conservan reglas y pruebas propias.
-
-## Fuera de alcance
-
-- Autenticación, autorización y administración de usuarios.
-- Procesamiento de pagos o uso comercial real.
-- Despliegue productivo con observabilidad y tolerancia distribuida a fallos.
-- Garantías transaccionales entre servicios equivalentes a una plataforma empresarial.
-
-Por no incluir autenticación ni autorización, los endpoints que crean, modifican o eliminan productos y pedidos deben usarse únicamente en el entorno académico local; no corresponde publicar estos microservicios como una API abierta.
-
-## Mejoras futuras
-
-- Incorporar pruebas automatizadas de componentes y del flujo completo en navegador.
-- Añadir autenticación y autorización si el proyecto evoluciona fuera del alcance académico.
-
-## Relación con Chilete DevPath
-
-Este proyecto se conserva en `academia` como evidencia integrada del curso Fullstack con Java. No representa una plataforma comercial ni un sistema empresarial en producción.
-
-La progresión didáctica relacionada se encuentra en [Backend](https://github.com/chiletedevpath/aprendizaje/tree/main/09-backend), con énfasis en API REST, persistencia, pruebas e integración entre servicios.
+Proyecto académico desarrollado durante el curso Fullstack con Java de Tecsup e incorporado a la colección de proyectos de Chilete DevPath.

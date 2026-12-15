@@ -1,38 +1,47 @@
+# Maven y Java
 target/
+*.class
 !.mvn/wrapper/maven-wrapper.jar
 
-# IDE / editor
+# IDE y editores
 .idea/
 *.iml
+.vscode/
 .classpath
 .project
 .settings/
 
-# Environment and local overrides
+# Configuración local y credenciales
 .env
 .env.*
 !.env.example
 *.local.sql
+*.local.properties
 
-# Database backups and local dumps
+# Respaldos de bases de datos
 backups/
 *.backup
 *.dump
 *.sql.gz
 
-# Generated exports for MongoDB or evidence runs
+# Exportaciones documentales
 exports/
 *.jsonl
 
-# Generated Big Data datasets and Spark outputs
+# Datos y resultados de Apache Spark
 bigdata-spark/data/*
 !bigdata-spark/data/README.md
+
 bigdata-spark/output/*
 !bigdata-spark/output/README.md
 
-# Local working notes
+# Notas locales de trabajo
 AUDITORIA_PROYECTO_BDII_comidaperucha.md
 
-# Operating system files
+# Archivos temporales
+*.log
+*.tmp
+
+# Sistema operativo
 .DS_Store
 Thumbs.db

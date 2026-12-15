@@ -2,43 +2,47 @@ package pe.com.utp.persistencia;
 
 import pe.com.utp.modelo.persona.Paciente;
 
-import java.io.File;
-import java.io.FileWriter;
 import java.io.IOException;
 import java.io.PrintWriter;
+import java.nio.file.Files;
+import java.nio.file.Path;
 
 public class ArchivoPaciente {
 
-    // Guarda pacientes en un archivo CSV simple.
-    public void guardarPacientes(String rutaArchivo, Paciente[] pacientes, int totalPacientes) {
-        crearCarpetaSiNoExiste(rutaArchivo);
+    public boolean guardarPacientes(String rutaArchivo, Paciente[] pacientes, int totalPacientes) {
+        Path archivo = Path.of(rutaArchivo);
+        try {
+            if (archivo.getParent() != null) {
+                Files.createDirectories(archivo.getParent());
+            }
+        } catch (IOException e) {
+            System.out.println("No se pudo preparar la carpeta de pacientes: " + e.getMessage());
+            return false;
+        }
 
-        try (PrintWriter escritor = new PrintWriter(new FileWriter(rutaArchivo))) {
+        try (PrintWriter escritor = new PrintWriter(Files.newBufferedWriter(archivo))) {
             escritor.println("codigo,dni,nombres,apellidos,telefono,correo,edad");
 
             for (int i = 0; i < totalPacientes; i++) {
                 Paciente paciente = pacientes[i];
-                escritor.println(
-                        paciente.getCodigo() + "," +
-                                paciente.getDni() + "," +
-                                paciente.getNombres() + "," +
-                                paciente.getApellidos() + "," +
-                                paciente.getTelefono() + "," +
-                                paciente.getCorreo() + "," +
-                                paciente.getEdad()
-                );
+                escritor.println(String.join(",",
+                        Csv.campo(paciente.getCodigo()),
+                        Csv.campo(paciente.getDni()),
+                        Csv.campo(paciente.getNombres()),
+                        Csv.campo(paciente.getApellidos()),
+                        Csv.campo(paciente.getTelefono()),
+                        Csv.campo(paciente.getCorreo()),
+                        Csv.campo(paciente.getEdad())
+                ));
             }
+            if (escritor.checkError()) {
+                System.out.println("No se pudo completar la escritura de pacientes.");
+                return false;
+            }
+            return true;
         } catch (IOException e) {
             System.out.println("Error al guardar pacientes: " + e.getMessage());
-        }
-    }
-
-    private void crearCarpetaSiNoExiste(String rutaArchivo) {
-        File archivo = new File(rutaArchivo);
-        File carpeta = archivo.getParentFile();
-
-        if (carpeta != null && !carpeta.exists()) {
-            carpeta.mkdirs();
+            return false;
         }
     }
 }

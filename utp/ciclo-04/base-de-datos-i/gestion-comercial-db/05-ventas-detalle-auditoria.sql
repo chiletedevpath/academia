@@ -1,10 +1,10 @@
 /********************************************************************************************
-    5. MODULO DE VENTAS, DETALLE Y AUDITORIA
+    5. MÓDULO DE VENTAS, DETALLE Y AUDITORÍA
     OBJETIVO:
-        • REGISTRAR VENTAS (BOLETA / FACTURA / NOTA DE VENTA)
-        • ADMINISTRAR DETALLES POR PRODUCTO
-        • SOPORTAR COSTO POR PEPS (FIFO) MEDIANTE PROCEDIMIENTOS
-        • AUDITAR CUALQUIER CAMBIO EN EL REGISTRO DE VENTAS
+        - REGISTRAR VENTAS Y SUS RESPECTIVOS DETALLES.
+        - CONTROLAR LAS SALIDAS DE INVENTARIO.
+        - CALCULAR LOS COSTOS DE VENTA MEDIANTE PEPS.
+        - AUDITAR LAS OPERACIONES SOBRE LAS VENTAS.
 ********************************************************************************************/
 USE GestionComercialDB;
 GO
@@ -54,7 +54,7 @@ GO
 
 
 /********************************************************************************************
-    5.2 TABLA DETALLEVENTAS
+    5.2 TABLA DE DETALLES DE VENTA
 ********************************************************************************************/
 IF NOT EXISTS (SELECT 1 FROM sys.tables WHERE name = 'DetalleVentas')
 BEGIN
@@ -64,8 +64,13 @@ CREATE TABLE dbo.DetalleVentas (
     VentaID    INT NOT NULL,
     ProductoID INT NOT NULL,
 
-    Cantidad INT NOT NULL,
-    PrecioUnitario DECIMAL(10,2) NOT NULL,
+    Cantidad INT NOT NULL
+    CONSTRAINT CK_DetalleVentas_Cantidad
+    CHECK (Cantidad > 0),
+
+    PrecioUnitario DECIMAL(10,2) NOT NULL
+    CONSTRAINT CK_DetalleVentas_Precio
+    CHECK (PrecioUnitario >= 0),
 
     Importe AS (Cantidad * PrecioUnitario) PERSISTED,
 
@@ -82,7 +87,7 @@ GO
 
 
 /********************************************************************************************
-    5.3 TABLA AUDITORIA DE VENTAS
+    5.3 TABLA DE AUDITORIA DE VENTAS
 ********************************************************************************************/
 IF NOT EXISTS (SELECT 1 FROM sys.tables WHERE name = 'AuditoriaVentas')
 BEGIN
@@ -100,30 +105,23 @@ CREATE TABLE dbo.AuditoriaVentas (
 END;
 GO
 
-DECLARE @fkAuditoriaVenta NVARCHAR(200);
-
-SELECT @fkAuditoriaVenta = fk.name
-FROM sys.foreign_keys fk
-WHERE fk.parent_object_id = OBJECT_ID('dbo.AuditoriaVentas')
-  AND fk.referenced_object_id = OBJECT_ID('dbo.Ventas');
-
-IF @fkAuditoriaVenta IS NOT NULL
-BEGIN
-    EXEC(N'ALTER TABLE dbo.AuditoriaVentas DROP CONSTRAINT ' + QUOTENAME(@fkAuditoriaVenta));
-END;
-GO
-
-
 
 /********************************************************************************************
-    5.4 TRIGGER DE AUDITORIA DE VENTAS
+    5.4 TRIGGER DE AUDITORÍA DE VENTAS
 ********************************************************************************************/
-CREATE OR ALTER TRIGGER TR_Ventas_Acciones
+CREATE OR ALTER TRIGGER dbo.TR_Ventas_Acciones
 ON dbo.Ventas
 AFTER INSERT, UPDATE, DELETE
 AS
 BEGIN
     SET NOCOUNT ON;
+
+    IF TRIGGER_NESTLEVEL(
+        OBJECT_ID(N'dbo.TR_Ventas_Acciones'),
+        'AFTER',
+        'DML'
+    ) > 1
+        RETURN;
 
     DECLARE @AdminID INT = TRY_CAST(SESSION_CONTEXT(N'AdminID') AS INT);
     DECLARE @IP NVARCHAR(50) = TRY_CAST(SESSION_CONTEXT(N'IP') AS NVARCHAR(50));
@@ -159,33 +157,12 @@ END;
 GO
 
 
-
 /********************************************************************************************
-    5.5 VERIFICACION DE COLUMNA UsuarioAdminID (SE AGREGA SOLO SI NO EXISTE)
+    5.5 VISTA DETALLADA DE VENTAS
+    INTEGRA LA CABECERA, LOS DATOS DEL CLIENTE Y LOS PRODUCTOS VENDIDOS.
 ********************************************************************************************/
-IF NOT EXISTS (
-    SELECT 1 FROM sys.columns 
-    WHERE Name = 'UsuarioAdminID' AND Object_ID = Object_ID('dbo.AuditoriaVentas')
-)
-BEGIN
-    ALTER TABLE dbo.AuditoriaVentas
-    ADD UsuarioAdminID INT NULL;
-
-    ALTER TABLE dbo.AuditoriaVentas
-    ADD CONSTRAINT FK_AuditoriaVentas_UsuarioAdminID
-        FOREIGN KEY (UsuarioAdminID) REFERENCES dbo.Usuarios(ID);
-END;
-GO
-
-
-/********************************************************************************************
-    5.6 VISTA DE CONSULTA DETALLADA DE VENTAS
-    OBJETIVO:
-        • MOSTRAR INFORMACION COMPLETA DE UNA VENTA
-        • INCLUYE CABECERA, CLIENTE Y DETALLE DE PRODUCTOS
-        • PREPARADO PARA REPORTES Y CONSULTAS DESDE JAVA
-********************************************************************************************/
-CREATE OR ALTER VIEW vwVentasDetalladas AS
+CREATE OR ALTER VIEW dbo.vwVentasDetalladas
+AS
 SELECT
     V.ID AS IDVenta,
     V.Nombres,
@@ -210,7 +187,7 @@ LEFT JOIN dbo.Productos P      ON P.ID       = DV.ProductoID;
 GO
 
 /********************************************************************************************
-    5.7 TABLA DE SALIDAS DE INVENTARIO
+    5.6 TABLA DE SALIDAS DE INVENTARIO
     VINCULA CADA DETALLE DE VENTA CON UNO O VARIOS LOTES APLICANDO PEPS.
 ********************************************************************************************/
 IF NOT EXISTS (SELECT 1 FROM sys.tables WHERE name = 'SalidasInventario' AND schema_id = SCHEMA_ID('dbo'))
@@ -234,8 +211,9 @@ BEGIN
 END;
 GO
 
+
 /********************************************************************************************
-    5.8 PROCEDIMIENTO PARA APLICAR PEPS A UN DETALLE DE VENTA
+    5.7 PROCEDIMIENTO PARA APLICAR PEPS A UN DETALLE DE VENTA
 ********************************************************************************************/
 CREATE OR ALTER PROCEDURE dbo.AplicarPEPS_DetalleVenta
 (
@@ -250,88 +228,153 @@ BEGIN
         @CantidadPendiente INT,
         @CantidadConsumir INT,
         @LoteID INT,
-        @CostoUnitarioLote DECIMAL(10,2);
-
-    SELECT
-        @ProductoID = ProductoID,
-        @CantidadPendiente = Cantidad
-    FROM dbo.DetalleVentas
-    WHERE ID = @DetalleVentaID;
-
-    IF @ProductoID IS NULL
-    BEGIN
-        RAISERROR('DETALLE DE VENTA NO ENCONTRADO', 16, 1);
-        RETURN;
-    END
-
-    DELETE FROM dbo.SalidasInventario
-    WHERE DetalleVentaID = @DetalleVentaID;
-
-    DECLARE @StockTotalDisponible INT;
-
-    SELECT @StockTotalDisponible = ISNULL(SUM(StockDisponible), 0)
-    FROM dbo.EntradasInventario
-    WHERE ProductoID = @ProductoID;
-
-    IF @StockTotalDisponible < @CantidadPendiente
-    BEGIN
-        RAISERROR('STOCK INSUFICIENTE PARA APLICAR PEPS', 16, 1);
-        RETURN;
-    END
-
-    WHILE @CantidadPendiente > 0
-    BEGIN
-        SELECT TOP 1
-            @LoteID = ID,
-            @CostoUnitarioLote = CostoUnitarioEnSoles,
-            @CantidadConsumir =
-                CASE
-                    WHEN StockDisponible >= @CantidadPendiente THEN @CantidadPendiente
-                    ELSE StockDisponible
-                END
-        FROM dbo.EntradasInventario
-        WHERE ProductoID = @ProductoID
-          AND StockDisponible > 0
-        ORDER BY FechaCompra ASC, ID ASC;
-
-        IF @LoteID IS NULL
-        BEGIN
-            RAISERROR('NO SE ENCONTRO LOTE DISPONIBLE PARA PEPS', 16, 1);
-            RETURN;
-        END
-
-        INSERT INTO dbo.SalidasInventario
-            (DetalleVentaID, LoteID, ProductoID, Cantidad, CostoUnitarioEnSoles)
-        VALUES
-            (@DetalleVentaID, @LoteID, @ProductoID, @CantidadConsumir, @CostoUnitarioLote);
-
-        UPDATE dbo.EntradasInventario
-        SET StockDisponible = StockDisponible - @CantidadConsumir
-        WHERE ID = @LoteID;
-
-        SET @CantidadPendiente = @CantidadPendiente - @CantidadConsumir;
-    END
-
-    DECLARE
+        @CostoUnitarioLote DECIMAL(10,2),
+        @StockTotalDisponible BIGINT,
         @CostoTotal DECIMAL(18,2),
-        @CantidadTotal INT;
+        @CantidadTotal INT,
+        @TransaccionesIniciales INT = @@TRANCOUNT,
+        @PuntoGuardado BIT = 0;
 
-    SELECT
-        @CantidadTotal = SUM(Cantidad),
-        @CostoTotal = SUM(CostoTotalEnSoles)
-    FROM dbo.SalidasInventario
-    WHERE DetalleVentaID = @DetalleVentaID;
+    BEGIN TRY
 
-    UPDATE dbo.DetalleVentas
-    SET
-        CostoTotal = @CostoTotal,
-        CostoUnitario = @CostoTotal / NULLIF(@CantidadTotal, 0)
-    WHERE ID = @DetalleVentaID;
+        IF @TransaccionesIniciales = 0
+        BEGIN
+            BEGIN TRANSACTION;
+        END
+        ELSE
+        BEGIN
+            SAVE TRANSACTION PEPSDetalle;
+            SET @PuntoGuardado = 1;
+        END;
+
+        SELECT
+            @ProductoID = ProductoID,
+            @CantidadPendiente = Cantidad
+        FROM dbo.DetalleVentas WITH (UPDLOCK, HOLDLOCK)
+        WHERE ID = @DetalleVentaID;
+
+        IF @ProductoID IS NULL
+            THROW 51001,
+                N'DETALLE DE VENTA NO ENCONTRADO', 1;
+
+        IF @CantidadPendiente IS NULL
+           OR @CantidadPendiente <= 0
+            THROW 51002,
+                N'CANTIDAD DE VENTA INVÁLIDA', 1;
+
+        IF EXISTS (
+            SELECT 1
+            FROM dbo.SalidasInventario WITH (UPDLOCK, HOLDLOCK)
+            WHERE DetalleVentaID = @DetalleVentaID
+        )
+            THROW 51003,
+                N'EL DETALLE DE VENTA YA TIENE PEPS APLICADO', 1;
+
+        SELECT
+            @StockTotalDisponible =
+                ISNULL(SUM(CONVERT(BIGINT, StockDisponible)), 0)
+        FROM dbo.EntradasInventario WITH (UPDLOCK, HOLDLOCK)
+        WHERE ProductoID = @ProductoID;
+
+        IF @StockTotalDisponible < @CantidadPendiente
+            THROW 51004,
+                N'STOCK INSUFICIENTE PARA APLICAR PEPS', 1;
+
+        -- CONSUMO DE LOTES SEGÚN EL ORDEN DE ENTRADA
+        WHILE @CantidadPendiente > 0
+        BEGIN
+            SET @LoteID = NULL;
+            SET @CostoUnitarioLote = NULL;
+            SET @CantidadConsumir = NULL;
+
+            SELECT TOP 1
+                @LoteID = ID,
+                @CostoUnitarioLote = CostoUnitarioEnSoles,
+                @CantidadConsumir =
+                    CASE
+                        WHEN StockDisponible >= @CantidadPendiente
+                            THEN @CantidadPendiente
+                        ELSE StockDisponible
+                    END
+            FROM dbo.EntradasInventario WITH (UPDLOCK, HOLDLOCK)
+            WHERE ProductoID = @ProductoID
+              AND StockDisponible > 0
+            ORDER BY FechaCompra ASC, ID ASC;
+
+            IF @LoteID IS NULL
+               OR @CantidadConsumir IS NULL
+               OR @CantidadConsumir <= 0
+                THROW 51005,
+                    N'NO SE ENCONTRÓ UN LOTE DISPONIBLE', 1;
+
+            INSERT INTO dbo.SalidasInventario (
+                DetalleVentaID,
+                LoteID,
+                ProductoID,
+                Cantidad,
+                CostoUnitarioEnSoles
+            )
+            VALUES (
+                @DetalleVentaID,
+                @LoteID,
+                @ProductoID,
+                @CantidadConsumir,
+                @CostoUnitarioLote
+            );
+
+            UPDATE dbo.EntradasInventario
+            SET StockDisponible =
+                StockDisponible - @CantidadConsumir
+            WHERE ID = @LoteID
+              AND StockDisponible >= @CantidadConsumir;
+
+            IF @@ROWCOUNT <> 1
+                THROW 51006,
+                    N'NO SE PUDO ACTUALIZAR EL STOCK DEL LOTE', 1;
+
+            SET @CantidadPendiente =
+                @CantidadPendiente - @CantidadConsumir;
+        END;
+
+        -- CÁLCULO DEL COSTO DE VENTA
+        SELECT
+            @CantidadTotal = SUM(Cantidad),
+            @CostoTotal = SUM(CostoTotalEnSoles)
+        FROM dbo.SalidasInventario
+        WHERE DetalleVentaID = @DetalleVentaID;
+
+        UPDATE dbo.DetalleVentas
+        SET
+            CostoTotal = @CostoTotal,
+            CostoUnitario =
+                @CostoTotal / NULLIF(@CantidadTotal, 0)
+        WHERE ID = @DetalleVentaID;
+
+        IF @TransaccionesIniciales = 0
+            COMMIT TRANSACTION;
+
+    END TRY
+    BEGIN CATCH
+
+        IF @TransaccionesIniciales = 0
+        BEGIN
+            IF XACT_STATE() <> 0
+                ROLLBACK TRANSACTION;
+        END
+        ELSE IF @PuntoGuardado = 1 AND XACT_STATE() = 1
+        BEGIN
+            ROLLBACK TRANSACTION PEPSDetalle;
+        END;
+
+        THROW;
+
+    END CATCH;
 END;
 GO
 
+
 /********************************************************************************************
-    5.9 VISTA RESUMEN DE COSTO POR DETALLE DE VENTA
+    5.8 VISTA RESUMEN DE COSTOS DE VENTA
 ********************************************************************************************/
 CREATE OR ALTER VIEW dbo.vwDetalleVentasCostoPEPS
 AS
@@ -345,7 +388,10 @@ SELECT
     dv.Importe AS ImporteVenta,
     dv.CostoUnitario,
     dv.CostoTotal,
-    (dv.Importe - ISNULL(dv.CostoTotal, 0)) AS Margen
+    CASE
+        WHEN dv.CostoTotal IS NULL THEN NULL
+        ELSE dv.Importe - dv.CostoTotal
+    END AS Margen
 FROM dbo.DetalleVentas dv
 INNER JOIN dbo.Productos p ON p.ID = dv.ProductoID;
 GO

@@ -1,126 +1,109 @@
+<!-- Plantilla: CDP-R03 | Versión: 1.1.0 -->
+
 # Gestión de Inventario Java
 
-Proyecto académico en Java para el curso de **Taller de Programación** de la UTP. La aplicación administra por consola un inventario pequeño de productos y permite demostrar fundamentos de programación, arreglos y Programación Orientada a Objetos.
+Aplicación de consola desarrollada en Java para administrar el inventario de una tienda de accesorios de cómputo. Permite gestionar productos, controlar existencias, registrar ventas y consultar resúmenes por categoría mediante arreglos, matrices y programación orientada a objetos.
 
-El proyecto usa una identidad académica neutral. No representa una empresa, un inventario real ni un sistema listo para producción.
+Forma parte de la colección de proyectos UTP de Chilete DevPath.
 
-## Contexto académico
+## Funcionalidades
 
-| Campo | Detalle |
-|---|---|
-| Institución | UTP |
-| Curso | Taller de Programación |
-| Ciclo | 03 |
-| Tipo | Proyecto final académico revisado |
-| Lenguaje | Java |
-| Interfaz | Consola |
-| Persistencia | Memoria durante la ejecución |
+- Listado, registro, búsqueda, modificación y eliminación de productos.
+- Administración de precios, categorías y existencias.
+- Registro de ventas y actualización del stock disponible.
+- Cálculo del importe total de cada venta.
+- Generación de reportes de inventario.
+- Resumen de productos y unidades disponibles por categoría.
+- Validación de datos y manejo de excepciones.
 
-## Objetivo
+## Estructura del proyecto
 
-Aplicar los contenidos principales del curso mediante un inventario capaz de registrar, consultar, modificar, eliminar y vender productos, con validaciones de entrada y reportes básicos.
-
-## Alcance funcional
-
-| Funcionalidad | Descripción |
-|---|---|
-| Inventario | Muestra los productos registrados y sus datos principales. |
-| Registro | Agrega productos con código, nombre, categoría, precio y stock. |
-| Búsqueda | Localiza un producto por su código. |
-| Modificación | Actualiza nombre, categoría, precio o stock. |
-| Eliminación | Retira un producto y reorganiza el arreglo. |
-| Venta | Valida disponibilidad, descuenta unidades y calcula el total. |
-| Resumen | Agrupa productos y unidades disponibles por categoría. |
-
-## Conceptos aplicados
-
-- Variables, operadores y estructuras condicionales.
-- Ciclos `for`, `while` y `do-while`.
-- Arreglos unidimensionales.
-- Arreglos bidimensionales.
-- Métodos que reciben arreglos como parámetros.
-- Clases, objetos, encapsulamiento y constructores.
-- Sobrescritura de `toString()`.
-- Procesamiento de cadenas con `String` y `StringBuilder`.
-- Manejo de excepciones con `try`, `catch` y `finally`.
-- Excepción personalizada para reglas de validación.
-
-## Arquitectura
-
-```text
-gestion-inventario-java/
-|-- src/pe/edu/utp/inventario/
-|   |-- app/            # Punto de entrada y menú
-|   |-- excepciones/    # Excepción de validación
-|   |-- modelo/         # Entidad Producto
-|   |-- servicio/       # Operaciones del inventario
-|   `-- util/           # Lectura segura desde consola
-|-- .gitignore
-`-- README.md
-```
-
-## Componentes principales
+El código fuente se encuentra organizado bajo el paquete `pe.edu.utp.inventario`.
 
 | Componente | Responsabilidad |
-|---|---|
-| `Main` | Presenta el menú y coordina las operaciones del usuario. |
-| `Producto` | Encapsula datos, validaciones y operación de venta. |
-| `Inventario` | Administra el arreglo, el CRUD y los reportes. |
-| `Consola` | Lee y valida texto, enteros, decimales y opciones. |
-| `DatoInvalidoException` | Comunica datos inválidos y reglas incumplidas. |
+| --- | --- |
+| `app/Main.java` | Menú principal y coordinación de las operaciones. |
+| `modelo/Producto.java` | Atributos del producto, validaciones y operaciones de venta. |
+| `servicio/Inventario.java` | Administración de productos, búsquedas y generación de reportes. |
+| `util/Consola.java` | Lectura y validación de entradas por consola. |
+| `excepciones/DatoInvalidoException.java` | Tratamiento de errores de validación y reglas de negocio. |
 
-## Ejecución local
+El inventario utiliza un arreglo de objetos con capacidad para 20 productos. Los resúmenes por categoría se generan mediante una matriz que contabiliza los productos registrados y las unidades disponibles.
 
-Desde la raíz del proyecto:
+## Tecnologías y recursos
+
+- Java.
+- Programación orientada a objetos.
+- Encapsulamiento de atributos.
+- Arreglos unidimensionales y bidimensionales.
+- Estructuras de control y métodos.
+- Manejo de excepciones personalizadas.
+- Entrada y salida mediante consola.
+
+## Requisitos
+
+- JDK 17 o posterior.
+- Terminal con acceso a los comandos `java` y `javac`.
+
+No requiere bibliotecas externas, gestores de dependencias, bases de datos ni conexión a Internet.
+
+## Compilación y ejecución
+
+Desde la raíz del proyecto, ejecutar en PowerShell:
 
 ```powershell
-$fuentes = Get-ChildItem -Path src -Recurse -Filter *.java |
+$fuentes = Get-ChildItem -Path src -Recurse -File -Filter *.java |
     Select-Object -ExpandProperty FullName
 
 javac -encoding UTF-8 -d out $fuentes
-java -cp out pe.edu.utp.inventario.app.Main
+
+if ($LASTEXITCODE -eq 0) {
+    java -cp out pe.edu.utp.inventario.app.Main
+}
 ```
 
-Requiere JDK 17 o una versión posterior.
+La aplicación inicia con cuatro productos de ejemplo y presenta el menú de operaciones.
 
-## Validación académica
+## Uso
 
-El código fue compilado y se verificaron los siguientes recorridos por consola:
+| Opción | Operación                        |
+| ------ | -------------------------------- |
+| A      | Mostrar inventario.              |
+| B      | Registrar producto.              |
+| C      | Buscar producto por código.      |
+| D      | Modificar producto.              |
+| E      | Eliminar producto.               |
+| F      | Registrar venta.                 |
+| G      | Consultar resumen por categoría. |
+| X      | Finalizar la sesión.             |
 
-- Listado del inventario.
-- Registro y búsqueda de productos.
-- Modificación y eliminación.
-- Venta con actualización de stock.
-- Resumen mediante arreglo bidimensional.
-- Control de datos numéricos inválidos.
+Los precios se expresan en soles y admiten punto o coma como separador decimal. La búsqueda por código no distingue entre mayúsculas y minúsculas.
 
-## Estado
+## Validación
 
-Proyecto académico revisado y funcional.
+La aplicación fue compilada y ejecutada satisfactoriamente. Las pruebas funcionales comprobaron las operaciones del inventario, el registro de ventas y las restricciones de validación.
 
-| Punto | Estado |
-|---|---|
-| Menú por consola | Implementado |
-| CRUD de productos | Implementado |
-| Venta y control de stock | Implementado |
-| Arreglos unidimensionales | Implementado |
-| Arreglo bidimensional para resumen | Implementado |
-| Validaciones y excepciones | Implementado |
-| Compilación local | Verificada |
+| Comprobación                                                | Resultado |
+| ----------------------------------------------------------- | --------- |
+| Compilación y ejecución                                     | Correcto  |
+| Registro, búsqueda, modificación y eliminación de productos | Correcto  |
+| Cálculo del importe de venta                                | Correcto  |
+| Descuento de existencias                                    | Correcto  |
+| Rechazo de códigos duplicados                               | Correcto  |
+| Rechazo de precios y cantidades inválidas                   | Correcto  |
+| Rechazo de ventas con stock insuficiente                    | Correcto  |
+| Generación de resúmenes por categoría                       | Correcto  |
+| Restablecimiento de datos al iniciar una nueva sesión       | Correcto  |
 
-## Fuera de alcance
+## Limitaciones
 
-El inventario tiene una capacidad fija de 20 productos y trabaja únicamente en memoria. No incluye base de datos, archivos, interfaz gráfica, autenticación, facturación ni integración con servicios externos.
+- El inventario admite un máximo de 20 productos.
+- La información se almacena en memoria y no se conserva al finalizar la ejecución.
+- No incorpora una interfaz gráfica.
+- No genera comprobantes ni conserva un historial de ventas.
 
-## Mejoras futuras
+## Procedencia
 
-- Incorporar persistencia mediante archivos cuando corresponda al nivel del curso.
-- Agregar pruebas automatizadas con un framework.
-- Migrar a colecciones cuando se estudie `ArrayList`.
-- Separar la interfaz de consola de la lógica de aplicación.
+Proyecto académico desarrollado durante el tercer ciclo de Ingeniería de Sistemas e Informática de la Universidad Tecnológica del Perú (UTP), en el curso Taller de Programación.
 
-## Relación con Chilete DevPath
-
-Este proyecto forma parte de `academia` porque conserva evidencia de aprendizaje en fundamentos de Java, arreglos, validaciones y Programación Orientada a Objetos. Se presenta como una entrega formativa revisada, no como producto comercial ni como proyecto profesional final.
-
-La progresión didáctica relacionada se encuentra en [Programación básica](https://github.com/chiletedevpath/aprendizaje/tree/main/02-programacion-basica) y [POO](https://github.com/chiletedevpath/aprendizaje/tree/main/03-poo).
+Los datos utilizados son ficticios.

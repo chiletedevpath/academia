@@ -1,4 +1,3 @@
--- =====================================================
 -- PROYECTO: ComidaPerucha
 -- CURSO: Base de Datos II
 -- SCRIPT: 08_views_kpi_nodos.sql
@@ -10,7 +9,6 @@
 --   comidaperucha_nodo_cocina_norte_db
 --   comidaperucha_nodo_cocina_sur_db
 --   comidaperucha_nodo_cocina_este_db
--- =====================================================
 
 -- IMPORTANTE:
 -- Este script debe ejecutarse en cada base de datos nodo/local.
@@ -18,15 +16,12 @@
 --
 -- Las vistas usan IDs lógicos hacia la central:
 -- cliente_id, producto_id, local_id, metodo_pago_id.
--- =====================================================
 
 BEGIN;
 
--- =====================================================
 -- 1. VISTA: ventas diarias por nodo
 -- Propósito:
 -- Resume ventas por fecha y local.
--- =====================================================
 
 CREATE OR REPLACE VIEW vw_ventas_diarias_nodo AS
 SELECT
@@ -41,11 +36,9 @@ GROUP BY
     p.local_id,
     DATE(p.fecha_pedido);
 
--- =====================================================
 -- 2. VISTA: pedidos por estado
 -- Propósito:
 -- Muestra cantidad de pedidos agrupados por estado.
--- =====================================================
 
 CREATE OR REPLACE VIEW vw_pedidos_por_estado_nodo AS
 SELECT
@@ -57,12 +50,10 @@ GROUP BY
     local_id,
     estado;
 
--- =====================================================
 -- 3. VISTA: productos más vendidos por nodo
 -- Propósito:
 -- Resume ventas por producto_id.
 -- producto_id será cruzado luego con productos en la central.
--- =====================================================
 
 CREATE OR REPLACE VIEW vw_productos_mas_vendidos_nodo AS
 SELECT
@@ -78,12 +69,10 @@ GROUP BY
     p.local_id,
     pd.producto_id;
 
--- =====================================================
 -- 4. VISTA: resumen de pagos por nodo
 -- Propósito:
 -- Resume pagos por método y estado.
 -- metodo_pago_id será cruzado luego con metodos_pago en la central.
--- =====================================================
 
 CREATE OR REPLACE VIEW vw_resumen_pagos_nodo AS
 SELECT
@@ -100,12 +89,10 @@ GROUP BY
     pg.metodo_pago_id,
     pg.estado_pago;
 
--- =====================================================
 -- 5. VISTA: stock por producto
 -- Propósito:
 -- Muestra el stock actual y mínimo por producto dentro del nodo.
 -- producto_id será cruzado luego con productos en la central.
--- =====================================================
 
 CREATE OR REPLACE VIEW vw_stock_por_producto_nodo AS
 SELECT
@@ -120,11 +107,9 @@ SELECT
     fecha_actualizacion
 FROM inventario;
 
--- =====================================================
 -- 6. VISTA: movimientos de inventario
 -- Propósito:
 -- Resume movimientos de inventario por local, producto y tipo.
--- =====================================================
 
 CREATE OR REPLACE VIEW vw_movimientos_inventario_nodo AS
 SELECT
@@ -141,11 +126,9 @@ GROUP BY
     producto_id,
     tipo_movimiento;
 
--- =====================================================
 -- 7. VISTA: ticket promedio por nodo
 -- Propósito:
 -- Calcula ticket promedio considerando pedidos pagados o entregados.
--- =====================================================
 
 CREATE OR REPLACE VIEW vw_ticket_promedio_nodo AS
 SELECT
@@ -157,11 +140,9 @@ FROM pedidos
 WHERE estado IN ('PAGADO', 'ENTREGADO')
 GROUP BY local_id;
 
--- =====================================================
 -- 8. VISTA: trazabilidad básica de pedidos
 -- Propósito:
 -- Permite revisar pedido, detalle, pago y movimiento asociado.
--- =====================================================
 
 CREATE OR REPLACE VIEW vw_trazabilidad_pedido_nodo AS
 SELECT
@@ -195,20 +176,16 @@ LEFT JOIN movimientos_inventario mi
 
 COMMIT;
 
--- =====================================================
 -- 9. CONSULTAS DE VERIFICACIÓN
--- =====================================================
 
 SELECT table_name
 FROM information_schema.views
 WHERE table_schema = 'public'
 ORDER BY table_name;
 
--- =====================================================
 -- FIN DEL SCRIPT 08_views_kpi_nodos.sql
 --
 -- Después de ejecutar:
 -- 1. Verificar que las vistas fueron creadas en cada nodo.
 -- 2. Probar SELECT sobre cada vista.
 -- 3. Continuar con 09_queries_tests_nodos.sql.
--- =====================================================

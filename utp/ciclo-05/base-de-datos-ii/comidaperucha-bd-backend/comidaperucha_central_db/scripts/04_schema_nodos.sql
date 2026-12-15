@@ -1,4 +1,3 @@
--- =====================================================
 -- PROYECTO: ComidaPerucha
 -- CURSO: Base de Datos II
 -- SCRIPT: 04_schema_nodos.sql
@@ -10,7 +9,6 @@
 --   comidaperucha_nodo_cocina_norte_db
 --   comidaperucha_nodo_cocina_sur_db
 --   comidaperucha_nodo_cocina_este_db
--- =====================================================
 
 -- IMPORTANTE:
 -- Este script debe ejecutarse en cada base de datos nodo/local.
@@ -26,16 +24,13 @@
 -- PostgreSQL no permite claves foráneas directas entre bases de datos.
 -- Por ello, los campos cliente_id, producto_id, local_id, usuario_id
 -- y metodo_pago_id se manejarán como referencias lógicas hacia la central.
--- =====================================================
 
 BEGIN;
 
--- =====================================================
 -- 1. TABLA: inventario
 -- Propósito:
 -- Controla el stock de productos dentro del nodo/local.
 -- producto_id y local_id son referencias lógicas hacia la central.
--- =====================================================
 
 CREATE TABLE IF NOT EXISTS inventario (
     inventario_id BIGSERIAL PRIMARY KEY,
@@ -55,12 +50,10 @@ CREATE TABLE IF NOT EXISTS inventario (
         CHECK (stock_minimo >= 0)
 );
 
--- =====================================================
 -- 2. TABLA: pedidos
 -- Propósito:
 -- Registra la cabecera de pedidos atendidos por el nodo/local.
 -- cliente_id, local_id y usuario_id son referencias lógicas hacia la central.
--- =====================================================
 
 CREATE TABLE IF NOT EXISTS pedidos (
     pedido_id BIGSERIAL PRIMARY KEY,
@@ -90,13 +83,11 @@ CREATE TABLE IF NOT EXISTS pedidos (
         CHECK (subtotal >= descuento)
 );
 
--- =====================================================
 -- 3. TABLA: pedido_detalle
 -- Propósito:
 -- Registra los productos solicitados dentro de cada pedido.
 -- producto_id es una referencia lógica hacia productos de la central.
 -- pedido_id sí es FK local porque pedidos existe dentro del mismo nodo.
--- =====================================================
 
 CREATE TABLE IF NOT EXISTS pedido_detalle (
     pedido_detalle_id BIGSERIAL PRIMARY KEY,
@@ -122,13 +113,11 @@ CREATE TABLE IF NOT EXISTS pedido_detalle (
         CHECK (subtotal >= 0)
 );
 
--- =====================================================
 -- 4. TABLA: pagos
 -- Propósito:
 -- Registra pagos o intentos de pago asociados a pedidos del nodo.
 -- metodo_pago_id es referencia lógica hacia metodos_pago de la central.
 -- pedido_id sí es FK local.
--- =====================================================
 
 CREATE TABLE IF NOT EXISTS pagos (
     pago_id BIGSERIAL PRIMARY KEY,
@@ -152,13 +141,11 @@ CREATE TABLE IF NOT EXISTS pagos (
         CHECK (estado_pago IN ('PENDIENTE', 'APROBADO', 'RECHAZADO', 'ANULADO'))
 );
 
--- =====================================================
 -- 5. TABLA: movimientos_inventario
 -- Propósito:
 -- Registra entradas, salidas y ajustes de inventario dentro del nodo.
 -- inventario_id y pedido_id tienen FK local.
 -- producto_id y local_id son referencias lógicas hacia la central.
--- =====================================================
 
 CREATE TABLE IF NOT EXISTS movimientos_inventario (
     movimiento_id BIGSERIAL PRIMARY KEY,
@@ -192,7 +179,6 @@ CREATE TABLE IF NOT EXISTS movimientos_inventario (
 
 COMMIT;
 
--- =====================================================
 -- FIN DEL SCRIPT 04_schema_nodos.sql
 --
 -- Después de ejecutar:
@@ -204,4 +190,3 @@ WHERE table_schema = 'public'
 ORDER BY table_name;
 
 -- 2. Ejecutar 05_indexes_nodos.sql en cada base nodo/local.
--- =====================================================

@@ -1,5 +1,6 @@
 package pe.edu.utp.inventario.app;
 
+import java.util.NoSuchElementException;
 import pe.edu.utp.inventario.excepciones.DatoInvalidoException;
 import pe.edu.utp.inventario.modelo.Producto;
 import pe.edu.utp.inventario.servicio.Inventario;
@@ -10,9 +11,10 @@ public class Main {
     public static void main(String[] args) {
         Inventario inventario = new Inventario();
 
-        // El try cierra el Scanner al terminar la aplicación.
         try (Consola consola = new Consola()) {
             ejecutarMenu(inventario, consola);
+        } catch (NoSuchElementException e) {
+            System.out.println("Entrada cerrada. El programa ha terminado.");
         }
     }
 
@@ -26,17 +28,15 @@ public class Main {
             try {
                 procesarOpcion(opcion, inventario, consola);
             } catch (DatoInvalidoException e) {
-                // Las reglas del negocio llegan al menú como mensajes controlados.
                 System.out.println("No se pudo completar la operación: " + e.getMessage());
             } finally {
-                // Mantiene una separación visual después de cada operación.
                 if (opcion != 'X') {
                     System.out.println();
                 }
             }
         } while (opcion != 'X');
 
-        System.out.println("Gracias por utilizar Gestión de Inventario Java.");
+        System.out.println("Fin de la sesión.");
     }
 
     private static void mostrarMenu() {
@@ -80,7 +80,7 @@ public class Main {
         int stock = consola.leerEntero("Stock: ");
 
         inventario.agregar(new Producto(codigo, nombre, categoria, precio, stock));
-        System.out.println("Producto registrado correctamente.");
+        System.out.println("Producto registrado.");
     }
 
     private static void buscarProducto(Inventario inventario, Consola consola)
@@ -106,14 +106,14 @@ public class Main {
             case 'D' -> producto.setStock(consola.leerEntero("Nuevo stock: "));
             default -> throw new DatoInvalidoException("El campo seleccionado no existe.");
         }
-        System.out.println("Producto modificado correctamente.");
+        System.out.println("Producto actualizado.");
     }
 
     private static void eliminarProducto(Inventario inventario, Consola consola)
             throws DatoInvalidoException {
         String codigo = consola.leerTexto("Código a eliminar: ");
         inventario.eliminar(codigo);
-        System.out.println("Producto eliminado correctamente.");
+        System.out.println("Producto eliminado.");
     }
 
     private static void registrarVenta(Inventario inventario, Consola consola)
@@ -129,7 +129,6 @@ public class Main {
         String codigo = consola.leerTexto("Código: ");
         Producto producto = inventario.buscarPorCodigo(codigo);
 
-        // Centraliza la validación usada por búsqueda y modificación.
         if (producto == null) {
             throw new DatoInvalidoException("No se encontró el producto.");
         }

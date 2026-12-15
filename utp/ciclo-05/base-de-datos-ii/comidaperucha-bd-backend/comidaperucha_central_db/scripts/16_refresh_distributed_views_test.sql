@@ -1,4 +1,3 @@
--- =====================================================
 -- PROYECTO: ComidaPerucha
 -- CURSO: Base de Datos II
 -- SCRIPT: 16_refresh_distributed_views_test.sql
@@ -7,7 +6,6 @@
 -- pedidos registrados en los nodos mediante funciones.
 -- MOTOR: PostgreSQL
 -- BASE DE DATOS: comidaperucha_central_db
--- =====================================================
 
 -- IMPORTANTE:
 -- Este script debe ejecutarse conectado a la base:
@@ -16,17 +14,12 @@
 -- Requiere que ya se haya ejecutado:
 -- 15_queries_tests_functions_nodos.sql
 -- en cada nodo/local.
--- =====================================================
 
--- =====================================================
 -- 1. IDENTIFICAR BASE ACTUAL
--- =====================================================
 
 SELECT current_database() AS base_actual;
 
--- =====================================================
 -- 2. VERIFICAR VENTAS DISTRIBUIDAS ACTUALIZADAS
--- =====================================================
 
 SELECT
     nodo,
@@ -40,20 +33,23 @@ ORDER BY
     local,
     fecha_venta;
 
--- =====================================================
 -- 3. RESUMEN GLOBAL ACTUALIZADO
--- =====================================================
 
 SELECT
     (SELECT COUNT(DISTINCT nodo) FROM vw_dist_stock_global) AS nodos_consolidados,
     (SELECT COUNT(*) FROM vw_dist_stock_global) AS registros_stock_global,
     (SELECT SUM(cantidad_pedidos) FROM vw_dist_ventas_diarias_global) AS pedidos_validos_globales,
     (SELECT SUM(total_ventas) FROM vw_dist_ventas_diarias_global) AS ventas_globales,
-    (SELECT ROUND(AVG(ticket_promedio), 2) FROM vw_dist_ticket_promedio_global) AS ticket_promedio_general;
+    (
+        SELECT ROUND(
+            SUM(total_vendido) /
+            NULLIF(SUM(cantidad_pedidos_validos), 0),
+            2
+        )
+        FROM vw_dist_ticket_promedio_global
+    ) AS ticket_promedio_general;
 
--- =====================================================
 -- 4. PRODUCTOS MÁS VENDIDOS ACTUALIZADOS
--- =====================================================
 
 SELECT
     producto,
@@ -68,10 +64,8 @@ ORDER BY
     cantidad_total_vendida DESC,
     total_global_generado DESC;
 
--- =====================================================
 -- 5. STOCK ACTUAL DEL PRODUCTO DE PRUEBA
 -- Producto usado en las funciones: producto_id = 1
--- =====================================================
 
 SELECT
     nodo,
@@ -85,9 +79,7 @@ FROM vw_dist_stock_global
 WHERE producto_id = 1
 ORDER BY local;
 
--- =====================================================
 -- 6. VALIDAR NODOS CONSOLIDADOS
--- =====================================================
 
 SELECT
     nodo,
@@ -99,6 +91,4 @@ GROUP BY
     local
 ORDER BY local;
 
--- =====================================================
 -- FIN DEL SCRIPT 16_refresh_distributed_views_test.sql
--- =====================================================

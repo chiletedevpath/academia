@@ -51,7 +51,7 @@ Ejemplo de estructura:
 
 ```txt
 comidaperucha-bd-backend/
-├── backend-db/
+├── comidaperucha_central_db/
 ├── backups/
 └── README.md
 ```
@@ -101,19 +101,19 @@ comidaperucha_central_db  Base de datos respaldada.
 pg_dump -U postgres -h localhost -p 5432 -F c -b -v -f backups/comidaperucha_nodo_aula_central_db.backup comidaperucha_nodo_aula_central_db
 ```
 
-### Nodo Nodo Cocina Norte
+### Nodo Cocina Norte
 
 ```bash
 pg_dump -U postgres -h localhost -p 5432 -F c -b -v -f backups/comidaperucha_nodo_cocina_norte_db.backup comidaperucha_nodo_cocina_norte_db
 ```
 
-### Nodo Nodo Cocina Sur
+### Nodo Cocina Sur
 
 ```bash
 pg_dump -U postgres -h localhost -p 5432 -F c -b -v -f backups/comidaperucha_nodo_cocina_sur_db.backup comidaperucha_nodo_cocina_sur_db
 ```
 
-### Nodo Nodo Cocina Este
+### Nodo Cocina Este
 
 ```bash
 pg_dump -U postgres -h localhost -p 5432 -F c -b -v -f backups/comidaperucha_nodo_cocina_este_db.backup comidaperucha_nodo_cocina_este_db
@@ -132,7 +132,7 @@ CREATE DATABASE comidaperucha_central_db_restore;
 Luego, desde terminal:
 
 ```bash
-pg_restore -U postgres -h localhost -p 5432 -d comidaperucha_central_db_restore -v backups/comidaperucha_central_db.backup
+pg_restore --exit-on-error -U postgres -h localhost -p 5432 -d comidaperucha_central_db_restore -v backups/comidaperucha_central_db.backup
 ```
 
 ---
@@ -150,10 +150,10 @@ CREATE DATABASE comidaperucha_nodo_aula_central_db_restore;
 Restaurar backup:
 
 ```bash
-pg_restore -U postgres -h localhost -p 5432 -d comidaperucha_nodo_aula_central_db_restore -v backups/comidaperucha_nodo_aula_central_db.backup
+pg_restore --exit-on-error -U postgres -h localhost -p 5432 -d comidaperucha_nodo_aula_central_db_restore -v backups/comidaperucha_nodo_aula_central_db.backup
 ```
 
-### Restaurar nodo Nodo Cocina Norte
+### Restaurar nodo Cocina Norte
 
 Crear base vacía:
 
@@ -164,10 +164,10 @@ CREATE DATABASE comidaperucha_nodo_cocina_norte_db_restore;
 Restaurar backup:
 
 ```bash
-pg_restore -U postgres -h localhost -p 5432 -d comidaperucha_nodo_cocina_norte_db_restore -v backups/comidaperucha_nodo_cocina_norte_db.backup
+pg_restore --exit-on-error -U postgres -h localhost -p 5432 -d comidaperucha_nodo_cocina_norte_db_restore -v backups/comidaperucha_nodo_cocina_norte_db.backup
 ```
 
-### Restaurar nodo Nodo Cocina Sur
+### Restaurar nodo Cocina Sur
 
 Crear base vacía:
 
@@ -178,10 +178,10 @@ CREATE DATABASE comidaperucha_nodo_cocina_sur_db_restore;
 Restaurar backup:
 
 ```bash
-pg_restore -U postgres -h localhost -p 5432 -d comidaperucha_nodo_cocina_sur_db_restore -v backups/comidaperucha_nodo_cocina_sur_db.backup
+pg_restore --exit-on-error -U postgres -h localhost -p 5432 -d comidaperucha_nodo_cocina_sur_db_restore -v backups/comidaperucha_nodo_cocina_sur_db.backup
 ```
 
-### Restaurar nodo Nodo Cocina Este
+### Restaurar nodo Cocina Este
 
 Crear base vacía:
 
@@ -192,30 +192,50 @@ CREATE DATABASE comidaperucha_nodo_cocina_este_db_restore;
 Restaurar backup:
 
 ```bash
-pg_restore -U postgres -h localhost -p 5432 -d comidaperucha_nodo_cocina_este_db_restore -v backups/comidaperucha_nodo_cocina_este_db.backup
+pg_restore --exit-on-error -U postgres -h localhost -p 5432 -d comidaperucha_nodo_cocina_este_db_restore -v backups/comidaperucha_nodo_cocina_este_db.backup
 ```
 
 ---
 
-## 7. Consideración sobre FDW después de restaurar
+## 7. Configuración FDW después de restaurar
 
-Después de restaurar las bases de datos, puede ser necesario volver a ejecutar el script de conexión distribuida:
+La restauración debe realizarse en un entorno de prueba, utilizando bases de datos independientes de las originales.
 
-```txt
-12_distributed_fdw_central.local.sql
+Los respaldos de PostgreSQL conservan las definiciones de los servidores foráneos y sus configuraciones de conexión. Por ello, restaurar la base central no garantiza que sus conexiones FDW apunten automáticamente a los nodos restaurados.
+
+Después de restaurar las cinco bases de datos, ejecutar las siguientes instrucciones exclusivamente en `comidaperucha_central_db_restore`:
+
+```sql
+ALTER SERVER srv_aula_central
+OPTIONS (SET dbname 'comidaperucha_nodo_aula_central_db_restore');
+
+ALTER SERVER srv_cocina_norte
+OPTIONS (SET dbname 'comidaperucha_nodo_cocina_norte_db_restore');
+
+ALTER SERVER srv_cocina_sur
+OPTIONS (SET dbname 'comidaperucha_nodo_cocina_sur_db_restore');
+
+ALTER SERVER srv_cocina_este
+OPTIONS (SET dbname 'comidaperucha_nodo_cocina_este_db_restore');
 ```
 
-Esto permite reconstruir la conexión entre la base central y los nodos mediante `postgres_fdw`.
+Verificar la configuración:
 
-También se debe verificar que el usuario:
-
-```txt
-comidaperucha_fdw_user
+```sql
+SELECT srvname, srvoptions
+FROM pg_foreign_server
+ORDER BY srvname;
 ```
 
-exista y tenga permisos `CONNECT` y `SELECT` sobre las bases nodo.
+Comprobar que el usuario `comidaperucha_fdw_user` exista y tenga permisos de conexión y lectura sobre los nodos restaurados.
 
----
+Si la restauración se realiza en otra instancia PostgreSQL, los roles necesarios deben recrearse previamente, puesto que `pg_dump` no respalda los roles globales del servidor.
+
+Si los nodos restaurados usan otro host o puerto, ajustar también esas opciones en los servidores FDW y verificar que ninguna conexión apunte a los nodos originales antes de ejecutar la consulta de validación.
+
+No volver a ejecutar `12_distributed_fdw_central.sql` sobre la base restaurada sin adaptar su configuración, ya que contiene operaciones de eliminación en cascada y utiliza los nombres de las bases originales.
+
+Los archivos de respaldo deben mantenerse fuera del repositorio y protegerse porque pueden contener datos y configuraciones sensibles.
 
 ## 8. Validación posterior al backup o restauración
 
@@ -229,7 +249,14 @@ SELECT
     (SELECT COUNT(*) FROM vw_dist_stock_global) AS registros_stock_global,
     (SELECT SUM(cantidad_pedidos) FROM vw_dist_ventas_diarias_global) AS pedidos_validos_globales,
     (SELECT SUM(total_ventas) FROM vw_dist_ventas_diarias_global) AS ventas_globales,
-    (SELECT ROUND(AVG(ticket_promedio), 2) FROM vw_dist_ticket_promedio_global) AS ticket_promedio_general;
+    (
+        SELECT ROUND(
+            SUM(total_vendido) /
+            NULLIF(SUM(cantidad_pedidos_validos), 0),
+            2
+        )
+        FROM vw_dist_ticket_promedio_global
+    ) AS ticket_promedio_general;
 ```
 
 El resultado debe ser coherente con los datos cargados en el sistema al momento de la validación.

@@ -1,10 +1,10 @@
 /********************************************************************************************
-    4. MODULO DE PRODUCTOS E INVENTARIO DE ENTRADA
+    4. MÓDULO DE PRODUCTOS E INVENTARIO
     OBJETIVO:
-        - CREAR EL CATALOGO PRINCIPAL DE PRODUCTOS.
-        - RELACIONAR PRODUCTOS CON CATALOGOS DE CLASIFICACION.
+        - ADMINISTRAR EL CATÁLOGO DE PRODUCTOS.
+        - RELACIONAR PRODUCTOS CON LOS CATÁLOGOS DE CLASIFICACIÓN.
         - REGISTRAR ENTRADAS DE INVENTARIO POR LOTES.
-        - PREPARAR EL STOCK PARA EL CONSUMO PEPS EN VENTAS.
+        - CONTROLAR LAS EXISTENCIAS DISPONIBLES.
 ********************************************************************************************/
 USE GestionComercialDB;
 GO
@@ -25,7 +25,9 @@ BEGIN
         LineaID INT NULL,
         PrecioCompra DECIMAL(10,2) NULL,
         PrecioVenta DECIMAL(10,2) NULL,
-        StockMinimo INT NOT NULL DEFAULT 0,
+        StockMinimo INT NOT NULL DEFAULT 0
+            CONSTRAINT CK_Productos_StockMinimo
+            CHECK (StockMinimo >= 0),
         Estado NVARCHAR(20) NOT NULL DEFAULT 'Activo'
             CONSTRAINT CK_Productos_Estado CHECK (Estado IN ('Activo','Inactivo')),
         FechaCreacion DATETIMEOFFSET NOT NULL DEFAULT(SYSDATETIMEOFFSET()),
@@ -73,6 +75,22 @@ BEGIN
             END
         ),
         FechaCompra DATETIME NOT NULL DEFAULT(GETDATE()),
+
+        CONSTRAINT CK_EntradasInventario_Cantidad
+            CHECK (Cantidad > 0),
+
+        CONSTRAINT CK_EntradasInventario_Stock
+            CHECK (
+                StockDisponible >= 0
+                AND StockDisponible <= Cantidad
+            ),
+
+        CONSTRAINT CK_EntradasInventario_Precio
+            CHECK (PrecioCompra >= 0),
+
+        CONSTRAINT CK_EntradasInventario_TipoCambio
+            CHECK (TipoCambio > 0),
+
         CONSTRAINT FK_EntradasInventario_Producto
             FOREIGN KEY (ProductoID) REFERENCES dbo.Productos(ID)
     );
@@ -80,7 +98,7 @@ END;
 GO
 
 /********************************************************************************************
-    4.3 PROCEDIMIENTO PARA REGISTRAR ENTRADA DE INVENTARIO
+    4.3 PROCEDIMIENTO PARA REGISTRAR ENTRADAS DE INVENTARIO
 ********************************************************************************************/
 CREATE OR ALTER PROCEDURE dbo.RegistrarEntradaInventario
 (
@@ -94,34 +112,62 @@ AS
 BEGIN
     SET NOCOUNT ON;
 
-    IF NOT EXISTS (SELECT 1 FROM dbo.Productos WHERE ID = @ProductoID)
+    IF NOT EXISTS (
+        SELECT 1
+        FROM dbo.Productos
+        WHERE ID = @ProductoID
+    )
     BEGIN
-        RAISERROR('PRODUCTO NO ENCONTRADO', 16, 1);
+        RAISERROR(N'PRODUCTO NO ENCONTRADO', 16, 1);
         RETURN;
-    END
+    END;
 
-    IF @Cantidad <= 0
+    IF @Cantidad IS NULL OR @Cantidad <= 0
     BEGIN
-        RAISERROR('LA CANTIDAD DEBE SER MAYOR A CERO', 16, 1);
+        RAISERROR(
+            N'LA CANTIDAD DEBE SER MAYOR A CERO', 16, 1
+        );
         RETURN;
-    END
+    END;
 
-    IF @Moneda NOT IN ('PEN','USD')
+    IF @PrecioCompra IS NULL OR @PrecioCompra < 0
     BEGIN
-        RAISERROR('MONEDA INVALIDA. USE PEN O USD', 16, 1);
+        RAISERROR(
+            N'EL PRECIO DE COMPRA NO PUEDE SER NEGATIVO', 16, 1
+        );
         RETURN;
-    END
+    END;
 
-    IF @TipoCambio <= 0
+    IF @Moneda IS NULL OR @Moneda NOT IN ('PEN', 'USD')
     BEGIN
-        RAISERROR('TIPO DE CAMBIO INVALIDO', 16, 1);
+        RAISERROR(
+            N'MONEDA INVÁLIDA. USE PEN O USD', 16, 1
+        );
         RETURN;
-    END
+    END;
 
-    INSERT INTO dbo.EntradasInventario
-        (ProductoID, Cantidad, StockDisponible, PrecioCompra, Moneda, TipoCambio)
-    VALUES
-        (@ProductoID, @Cantidad, @Cantidad, @PrecioCompra, @Moneda, @TipoCambio);
+    IF @TipoCambio IS NULL OR @TipoCambio <= 0
+    BEGIN
+        RAISERROR(N'TIPO DE CAMBIO INVÁLIDO', 16, 1);
+        RETURN;
+    END;
+
+    INSERT INTO dbo.EntradasInventario (
+        ProductoID,
+        Cantidad,
+        StockDisponible,
+        PrecioCompra,
+        Moneda,
+        TipoCambio
+    )
+    VALUES (
+        @ProductoID,
+        @Cantidad,
+        @Cantidad,
+        @PrecioCompra,
+        @Moneda,
+        @TipoCambio
+    );
 END;
 GO
 

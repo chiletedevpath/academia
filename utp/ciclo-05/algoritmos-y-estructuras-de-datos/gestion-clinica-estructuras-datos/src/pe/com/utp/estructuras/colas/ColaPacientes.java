@@ -17,14 +17,10 @@ public class ColaPacientes implements TADColaPacientes {
     // Ultimo nodo de la cola. Permite agregar pacientes sin recorrer toda la estructura.
     private NodoPaciente fin;
 
-    // Cantidad real de pacientes dentro de la cola.
-    private int tamanio;
-
-    // La cola inicia vacia: no hay frente, no hay fin y el contador empieza en cero.
+    // La cola inicia vacía, sin referencias al frente ni al final.
     public ColaPacientes() {
         this.frente = null;
         this.fin = null;
-        this.tamanio = 0;
     }
 
     // Enqueue: agrega un paciente al final de la cola.
@@ -50,7 +46,6 @@ public class ColaPacientes implements TADColaPacientes {
             fin = nodoPaciente;
         }
 
-        tamanio++;
         System.out.println("Paciente " + paciente.getNombres() + " en cola de espera");
     }
 
@@ -58,7 +53,7 @@ public class ColaPacientes implements TADColaPacientes {
     @Override
     public Paciente desencolar() {
         if (estaVacia()) {
-            System.out.println("Cola de espera vacia.");
+            System.out.println("No hay pacientes en espera.");
             return null;
         }
 
@@ -73,7 +68,6 @@ public class ColaPacientes implements TADColaPacientes {
             fin = null;
         }
 
-        tamanio--;
         System.out.println("Paciente " + pacienteAtendido.getNombres() + " ha salido de la cola");
         return pacienteAtendido;
     }
@@ -98,7 +92,7 @@ public class ColaPacientes implements TADColaPacientes {
     @Override
     public void mostrarCola() {
         if (estaVacia()) {
-            System.out.println("Cola de espera vacia");
+            System.out.println("No hay pacientes en espera");
             return;
         }
 

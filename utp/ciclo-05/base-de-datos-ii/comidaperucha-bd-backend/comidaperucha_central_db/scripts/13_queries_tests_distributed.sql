@@ -1,4 +1,3 @@
--- =====================================================
 -- PROYECTO: ComidaPerucha
 -- CURSO: Base de Datos II
 -- SCRIPT: 13_queries_tests_distributed.sql
@@ -7,7 +6,6 @@
 -- consolidadas desde la base central.
 -- MOTOR: PostgreSQL
 -- BASE DE DATOS: comidaperucha_central_db
--- =====================================================
 
 -- IMPORTANTE:
 -- Este script debe ejecutarse conectado a:
@@ -15,17 +13,12 @@
 --
 -- Requiere que previamente se haya ejecutado:
 -- 12_distributed_fdw_central.sql
--- =====================================================
 
--- =====================================================
 -- 1. IDENTIFICAR BASE ACTUAL
--- =====================================================
 
 SELECT current_database() AS base_actual;
 
--- =====================================================
 -- 2. VERIFICAR VISTAS DISTRIBUIDAS CREADAS
--- =====================================================
 
 SELECT
     table_name
@@ -37,9 +30,7 @@ ORDER BY table_name;
 -- Resultado esperado:
 -- Deben aparecer las vistas distribuidas globales.
 
--- =====================================================
 -- 3. VENTAS DIARIAS CONSOLIDADAS POR NODO
--- =====================================================
 
 SELECT
     nodo,
@@ -57,9 +48,7 @@ ORDER BY
 -- Objetivo:
 -- Validar ventas diarias traídas desde todos los nodos.
 
--- =====================================================
 -- 4. TOTAL DE VENTAS POR LOCAL
--- =====================================================
 
 SELECT
     nodo,
@@ -77,9 +66,7 @@ ORDER BY
 -- Objetivo:
 -- Comparar el rendimiento comercial de cada nodo/local.
 
--- =====================================================
 -- 5. PEDIDOS POR ESTADO CONSOLIDADOS
--- =====================================================
 
 SELECT
     nodo,
@@ -98,9 +85,7 @@ ORDER BY
 -- Objetivo:
 -- Validar estados de pedidos por nodo.
 
--- =====================================================
 -- 6. RESUMEN GLOBAL DE PEDIDOS POR ESTADO
--- =====================================================
 
 SELECT
     estado,
@@ -112,9 +97,7 @@ ORDER BY total_pedidos_global DESC;
 -- Objetivo:
 -- Consolidar el estado general de pedidos en todos los nodos.
 
--- =====================================================
 -- 7. PRODUCTOS MÁS VENDIDOS POR LOCAL
--- =====================================================
 
 SELECT
     nodo,
@@ -132,9 +115,7 @@ ORDER BY
 -- Objetivo:
 -- Ver productos más vendidos dentro de cada local.
 
--- =====================================================
 -- 8. PRODUCTOS MÁS VENDIDOS GLOBALMENTE
--- =====================================================
 
 SELECT
     producto,
@@ -152,9 +133,7 @@ ORDER BY
 -- Objetivo:
 -- Identificar productos con mayor demanda global.
 
--- =====================================================
 -- 9. STOCK CONSOLIDADO POR LOCAL Y PRODUCTO
--- =====================================================
 
 SELECT
     nodo,
@@ -172,9 +151,7 @@ ORDER BY
 -- Objetivo:
 -- Validar stock distribuido por local.
 
--- =====================================================
 -- 10. PRODUCTOS CON BAJO STOCK
--- =====================================================
 
 SELECT
     nodo,
@@ -193,9 +170,7 @@ ORDER BY
 -- Resultado esperado actual:
 -- Puede no devolver registros si todos los productos tienen stock suficiente.
 
--- =====================================================
 -- 11. STOCK TOTAL GLOBAL POR PRODUCTO
--- =====================================================
 
 SELECT
     producto,
@@ -212,9 +187,7 @@ ORDER BY
 -- Objetivo:
 -- Ver disponibilidad global acumulada por producto.
 
--- =====================================================
 -- 12. RESUMEN DE PAGOS POR LOCAL
--- =====================================================
 
 SELECT
     nodo,
@@ -232,9 +205,7 @@ ORDER BY
 -- Objetivo:
 -- Validar pagos consolidados desde los nodos.
 
--- =====================================================
 -- 13. RESUMEN GLOBAL DE PAGOS POR MÉTODO
--- =====================================================
 
 SELECT
     metodo_pago,
@@ -252,9 +223,7 @@ ORDER BY
 -- Objetivo:
 -- Analizar pagos por método y estado en toda la red de locales.
 
--- =====================================================
 -- 14. TICKET PROMEDIO POR LOCAL
--- =====================================================
 
 SELECT
     nodo,
@@ -269,9 +238,7 @@ ORDER BY
 -- Objetivo:
 -- Comparar ticket promedio entre nodos/locales.
 
--- =====================================================
 -- 15. VALIDAR CANTIDAD DE NODOS CONSOLIDADOS
--- =====================================================
 
 SELECT
     COUNT(DISTINCT nodo) AS cantidad_nodos_consolidados
@@ -280,9 +247,7 @@ FROM vw_dist_stock_global;
 -- Resultado esperado:
 -- 4 nodos consolidados.
 
--- =====================================================
 -- 16. VALIDAR CANTIDAD DE PRODUCTOS POR NODO
--- =====================================================
 
 SELECT
     nodo,
@@ -298,9 +263,7 @@ ORDER BY
 -- Resultado esperado:
 -- 20 productos por cada nodo.
 
--- =====================================================
 -- 17. VALIDAR QUE NO EXISTAN STOCKS NEGATIVOS
--- =====================================================
 
 SELECT
     nodo,
@@ -313,9 +276,7 @@ WHERE stock_actual < 0;
 -- Resultado esperado:
 -- No debe devolver registros.
 
--- =====================================================
 -- 18. VALIDAR QUE TODOS LOS PRODUCTOS TENGAN CATEGORÍA
--- =====================================================
 
 SELECT
     nodo,
@@ -328,9 +289,7 @@ WHERE categoria IS NULL;
 -- Resultado esperado:
 -- No debe devolver registros.
 
--- =====================================================
 -- 19. VALIDAR VENTAS CONSOLIDADAS POR NODO
--- =====================================================
 
 SELECT
     nodo,
@@ -348,20 +307,23 @@ ORDER BY
 -- Objetivo:
 -- Confirmar que cada nodo aporta datos a la vista global.
 
--- =====================================================
 -- 20. RESUMEN EJECUTIVO DISTRIBUIDO
--- =====================================================
 
 SELECT
     (SELECT COUNT(DISTINCT nodo) FROM vw_dist_stock_global) AS nodos_consolidados,
     (SELECT COUNT(*) FROM vw_dist_stock_global) AS registros_stock_global,
     (SELECT SUM(cantidad_pedidos) FROM vw_dist_ventas_diarias_global) AS pedidos_validos_globales,
     (SELECT SUM(total_ventas) FROM vw_dist_ventas_diarias_global) AS ventas_globales,
-    (SELECT ROUND(AVG(ticket_promedio), 2) FROM vw_dist_ticket_promedio_global) AS ticket_promedio_general;
+    (
+        SELECT ROUND(
+            SUM(total_vendido) /
+            NULLIF(SUM(cantidad_pedidos_validos), 0),
+            2
+        )
+        FROM vw_dist_ticket_promedio_global
+    ) AS ticket_promedio_general;
 
 -- Objetivo:
 -- Mostrar un resumen general de la red distribuida de locales.
 
--- =====================================================
 -- FIN DEL SCRIPT 13_queries_tests_distributed.sql
--- =====================================================

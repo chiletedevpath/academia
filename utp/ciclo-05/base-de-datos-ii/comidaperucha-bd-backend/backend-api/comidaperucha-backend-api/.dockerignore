@@ -1,0 +1,33 @@
+# Archivos generados
+target/
+*.class
+
+# Control de versiones
+.git/
+.gitignore
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+
+# Configuración local
+.env
+.env.*
+*.local.properties
+*.local.sql
+
+# Respaldos y exportaciones
+backups/
+exports/
+*.backup
+*.dump
+
+# Archivos temporales
+*.log
+*.tmp
+.DS_Store
+Thumbs.db

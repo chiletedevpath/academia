@@ -12,7 +12,7 @@
     <artifactId>sunat-consulta</artifactId>
     <version>0.0.1-SNAPSHOT</version>
     <name>sunat-consulta</name>
-    <description>sunat-consulta</description>
+    <description>Servicio REST de consulta de contribuyentes por RUC</description>
     <url/>
     <licenses>
         <license/>

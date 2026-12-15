@@ -2,7 +2,8 @@ package pe.edu.utp.inventario.excepciones;
 
 public class DatoInvalidoException extends Exception {
 
-    // Representa errores de validación que el menú puede comunicar al usuario.
+    private static final long serialVersionUID = 1L;
+
     public DatoInvalidoException(String mensaje) {
         super(mensaje);
     }

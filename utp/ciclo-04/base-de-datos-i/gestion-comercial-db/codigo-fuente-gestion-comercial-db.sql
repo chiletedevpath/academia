@@ -1,18 +1,10 @@
-/********************************************************************************************
-    ARCHIVO: 00-create-database.sql
-********************************************************************************************/
-
-/********************************************************************************************
-    SISTEMA DE BASE DE DATOS: GESTIÓN COMERCIAL
-
-    AUTOR: ADRIAN PISCO SOTO
-********************************************************************************************/
-
-
-/********************************************************************************************
+﻿/********************************************************************************************
     0. CREACIÓN DE LA BASE DE DATOS
+    PROYECTO: GESTIÓN COMERCIAL DB
+    AUTOR: ADRIÁN PISCO SOTO
 ********************************************************************************************/
-IF DB_ID('GestionComercialDB') IS NULL
+
+IF DB_ID(N'GestionComercialDB') IS NULL
 BEGIN
     CREATE DATABASE GestionComercialDB;
 END;
@@ -22,26 +14,21 @@ USE GestionComercialDB;
 GO
 
 /********************************************************************************************
-    ARCHIVO: 01-usuarios.sql
-********************************************************************************************/
-
-/********************************************************************************************
-    1. MODULO DE USUARIOS Y AUDITORIA
-    INCLUYE:
-        • TABLAS DE CATALOGO PARA ROLES Y ESTADOS
-        • TABLA PRINCIPAL USUARIOS
-        • VALIDACION DE CORREO
-        • INDICES PARA OPTIMIZAR LOGIN
-        • TABLA DE AUDITORIA DE USUARIOS
-        • TRIGGER CORPORATIVO DE AUDITORIA
-        • PROCEDIMIENTO ALMACENADO PARA CREAR USUARIOS
-        • CARGA INICIAL DE CUENTAS
+    1. MÓDULO DE USUARIOS Y AUDITORÍA
+    OBJETIVO:
+        - ADMINISTRAR USUARIOS, ROLES Y ESTADOS.
+        - VALIDAR LOS DATOS DE REGISTRO.
+        - REGISTRAR OPERACIONES DE AUDITORÍA.
+        - CARGAR LAS CUENTAS INICIALES DE DEMOSTRACIÓN.
 ********************************************************************************************/
 
 
 /********************************************************************************************
-    1.1 TABLAS DE CATALOGO (ROLES Y ESTADOS)
+    1.1 TABLAS DE CATÁLOGO DE ROLES Y ESTADOS
 ********************************************************************************************/
+
+USE GestionComercialDB;
+GO
 
 IF NOT EXISTS (SELECT 1 FROM sys.tables WHERE name='Roles')
 BEGIN
@@ -71,7 +58,7 @@ GO
 
 
 /********************************************************************************************
-    1.2 TABLA PRINCIPAL: USUARIOS
+    1.2 TABLA PRINCIPAL DE USUARIOS
 ********************************************************************************************/
 IF NOT EXISTS (SELECT 1 FROM sys.tables WHERE name='Usuarios')
 BEGIN
@@ -92,7 +79,7 @@ GO
 
 
 /********************************************************************************************
-    1.3 VALIDACION DE CORREO
+    1.3 VALIDACIÓN DE CORREOS
 ********************************************************************************************/
 IF NOT EXISTS (SELECT 1 FROM sys.check_constraints WHERE name='CK_Usuarios_Correo_Valido')
 BEGIN
@@ -105,10 +92,8 @@ GO
 
 
 /********************************************************************************************
-    1.4 INDICES
+    1.4 ÍNDICES DE USUARIOS
 ********************************************************************************************/
-IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name='IX_Usuarios_Usuario')
-    CREATE INDEX IX_Usuarios_Usuario ON dbo.Usuarios(Usuario);
 
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name='IX_Usuarios_EstadoID')
     CREATE INDEX IX_Usuarios_EstadoID ON dbo.Usuarios(EstadoID);
@@ -117,7 +102,7 @@ GO
 
 
 /********************************************************************************************
-    1.5 AUDITORIA DE USUARIOS
+    1.5 TABLA DE AUDITORÍA DE USUARIOS
 ********************************************************************************************/
 
 IF NOT EXISTS (SELECT 1 FROM sys.tables WHERE name='AuditoriaUsuarios')
@@ -136,59 +121,54 @@ END
 GO
 
 
-
 /********************************************************************************************
-    1.6 TRIGGER DE AUDITORIA — VERSION CORREGIDA
+    1.6 TRIGGER DE AUDITORÍA DE USUARIOS
 ********************************************************************************************/
-
-CREATE OR ALTER TRIGGER TR_Usuarios_Acciones
+CREATE OR ALTER TRIGGER dbo.TR_Usuarios_Acciones
 ON dbo.Usuarios
-AFTER INSERT, UPDATE, DELETE
+AFTER INSERT, UPDATE
 AS
 BEGIN
     SET NOCOUNT ON;
 
-    DECLARE @AdminID INT = TRY_CAST(SESSION_CONTEXT(N'AdminID') AS INT);
-    DECLARE @IP NVARCHAR(50) = CONVERT(NVARCHAR(50), SESSION_CONTEXT(N'IP'));
-
-    -----------------------------------------------------------------
-    -- EVITAR ERRORES SI EL USUARIO YA NO EXISTE POR OPERACIONES MANUALES
-    -----------------------------------------------------------------
-    IF EXISTS (SELECT 1 FROM deleted) AND NOT EXISTS (SELECT 1 FROM dbo.Usuarios WHERE ID IN (SELECT ID FROM deleted))
-    BEGIN
+    IF TRIGGER_NESTLEVEL(
+        OBJECT_ID(N'dbo.TR_Usuarios_Acciones'),
+        'AFTER',
+        'DML'
+    ) > 1
         RETURN;
-    END
 
-    -- CREACION
-    IF EXISTS (SELECT 1 FROM inserted) AND NOT EXISTS (SELECT 1 FROM deleted)
+    DECLARE @AdminID INT =
+        TRY_CAST(SESSION_CONTEXT(N'AdminID') AS INT);
+
+    DECLARE @IP NVARCHAR(50) =
+        CONVERT(NVARCHAR(50), SESSION_CONTEXT(N'IP'));
+
+    -- CREACIÓN DE USUARIOS
+    IF EXISTS (SELECT 1 FROM inserted)
+       AND NOT EXISTS (SELECT 1 FROM deleted)
     BEGIN
-        INSERT INTO dbo.AuditoriaUsuarios (UsuarioID, UsuarioAdminID, Accion, IP)
+        INSERT INTO dbo.AuditoriaUsuarios
+            (UsuarioID, UsuarioAdminID, Accion, IP)
         SELECT ID, @AdminID, 'USUARIO CREADO', @IP
         FROM inserted;
-    END
+    END;
 
-    -- ELIMINACION
-    IF EXISTS (SELECT 1 FROM deleted) AND NOT EXISTS (SELECT 1 FROM inserted)
+    -- MODIFICACIÓN DE USUARIOS
+    IF EXISTS (SELECT 1 FROM inserted)
+       AND EXISTS (SELECT 1 FROM deleted)
     BEGIN
-        INSERT INTO dbo.AuditoriaUsuarios (UsuarioID, UsuarioAdminID, Accion, IP)
-        SELECT ID, @AdminID, 'USUARIO ELIMINADO', @IP
-        FROM deleted;
-    END
-
-    -- MODIFICACION
-    IF EXISTS (SELECT 1 FROM inserted) AND EXISTS (SELECT 1 FROM deleted)
-    BEGIN
-        INSERT INTO dbo.AuditoriaUsuarios (UsuarioID, UsuarioAdminID, Accion, IP)
+        INSERT INTO dbo.AuditoriaUsuarios
+            (UsuarioID, UsuarioAdminID, Accion, IP)
         SELECT ID, @AdminID, 'USUARIO MODIFICADO', @IP
         FROM inserted;
 
         UPDATE dbo.Usuarios
         SET FechaActualizacion = SYSDATETIMEOFFSET()
         WHERE ID IN (SELECT ID FROM inserted);
-    END
-END
+    END;
+END;
 GO
-
 
 
 /********************************************************************************************
@@ -204,7 +184,9 @@ CREATE OR ALTER PROCEDURE dbo.CrearUsuario
 )
 AS
 BEGIN
-    DECLARE @RolID INT = (SELECT ID FROM dbo.Roles WHERE Nombre=@Rol);
+    SET NOCOUNT ON;
+
+    DECLARE @RolID INT = (SELECT ID FROM dbo.Roles WHERE Nombre = @Rol);
     DECLARE @EstadoID INT = (SELECT ID FROM dbo.EstadosUsuario WHERE Nombre='Activo');
 
     IF @RolID IS NULL
@@ -225,87 +207,78 @@ BEGIN
 END
 GO
 
--- EJEMPLO DE USO DEL PROCEDIMIENTO
--- Usuario de demostracion. No usar estas credenciales en produccion.
-EXEC dbo.CrearUsuario 
-    @Usuario = 'usuario_demo',
-    @Contrasena = 'ClaveDemoUsuario2026!',
-    @Rol = 'Usuario',
-    @Correo = 'usuario.demo@gestioncomercial.test',
-    @NombreReal = 'Usuario Demo';
-    GO
-
--- VERIFICACION DEL REGISTRO CREADO
-SELECT * FROM dbo.Usuarios;
-GO
 
 /********************************************************************************************
-    1.8 USUARIOS INICIALES
+    1.8 USUARIOS INICIALES DE DEMOSTRACIÓN
 ********************************************************************************************/
-IF NOT EXISTS (SELECT 1 FROM dbo.Usuarios WHERE Usuario='Admin')
+
+-- CREDENCIALES EXCLUSIVAS DEL ENTORNO ACADÉMICO.
+
+IF NOT EXISTS (
+    SELECT 1 FROM dbo.Usuarios
+    WHERE Usuario = 'usuario_demo'
+)
 BEGIN
-    EXEC dbo.CrearUsuario 
+    EXEC dbo.CrearUsuario
+        @Usuario = 'usuario_demo',
+        @Contrasena = 'ClaveDemoUsuario2026!',
+        @Rol = 'Usuario',
+        @Correo = 'usuario.demo@gestioncomercial.test',
+        @NombreReal = N'Mariana Torres';
+END;
+
+IF NOT EXISTS (
+    SELECT 1 FROM dbo.Usuarios
+    WHERE Usuario = 'Admin'
+)
+BEGIN
+    EXEC dbo.CrearUsuario
         @Usuario = 'Admin',
         @Contrasena = 'ClaveDemoAdmin2026!',
         @Rol = 'Administrador',
         @Correo = 'admin.demo@gestioncomercial.test',
-        @NombreReal = 'Administrador del Sistema';
-END
+        @NombreReal = N'Lucía Salazar';
+END;
 
-IF NOT EXISTS (SELECT 1 FROM dbo.Usuarios WHERE Usuario='OperadorDemo')
+IF NOT EXISTS (
+    SELECT 1 FROM dbo.Usuarios
+    WHERE Usuario = 'OperadorDemo'
+)
 BEGIN
-    EXEC dbo.CrearUsuario 
+    EXEC dbo.CrearUsuario
         @Usuario = 'OperadorDemo',
         @Contrasena = 'ClaveDemoOperador2026!',
         @Rol = 'Usuario',
         @Correo = 'operador.demo@gestioncomercial.test',
-        @NombreReal = 'Operador Demo Soto';
-END
-GO
-
-/********************************************************************************************
-    1.9 CONSULTA GENERAL DE AUDITORIA
-********************************************************************************************/
-SELECT 
-    au.ID,
-    au.UsuarioID,
-    u.Usuario AS UsuarioAfectado,
-    u.NombreReal AS NombreAfectado,
-    au.Accion,
-    au.Fecha,
-    au.IP,
-    au.UsuarioAdminID,
-    admin.Usuario AS UsuarioAdministrador,
-    admin.NombreReal AS NombreAdministrador
-FROM dbo.AuditoriaUsuarios au
-LEFT JOIN dbo.Usuarios u     ON u.ID     = au.UsuarioID
-LEFT JOIN dbo.Usuarios admin ON admin.ID = au.UsuarioAdminID
-ORDER BY au.Fecha DESC;
+        @NombreReal = N'Diego Soto';
+END;
 GO
 
 
-SELECT * FROM dbo.AuditoriaUsuarios;
-GO
-
 /********************************************************************************************
-    ARCHIVO: 02-clientes.sql
-********************************************************************************************/
-
-/********************************************************************************************
-    2. MODULO CLIENTES (PERSONAS Y EMPRESAS)
+    2. MÓDULO DE CLIENTES
     OBJETIVO:
-        - ADMINISTRAR CLIENTES PARA BOLETAS Y FACTURAS
-        - USAR DNI COMO IDENTIFICADOR OBLIGATORIO
-        - PERMITIR RUC SOLO PARA EMPRESAS
-        - APLICAR VALIDACIONES DE FORMATO PARA DNI Y RUC
-        - PROCEDIMIENTO CONTROLADO DE REGISTRO
+        - ADMINISTRAR CLIENTES Y SUS DATOS DE IDENTIFICACIÓN.
+        - VALIDAR EL FORMATO Y LA UNICIDAD DEL DNI Y RUC.
+        - CONTROLAR EL REGISTRO MEDIANTE PROCEDIMIENTOS ALMACENADOS.
 ********************************************************************************************/
 
+USE GestionComercialDB;
+GO
+
+SET ANSI_NULLS ON;
+SET ANSI_PADDING ON;
+SET ANSI_WARNINGS ON;
+SET ARITHABORT ON;
+SET CONCAT_NULL_YIELDS_NULL ON;
+SET QUOTED_IDENTIFIER ON;
+SET NUMERIC_ROUNDABORT OFF;
+GO
 
 /********************************************************************************************
-    2.0 LIMPIEZA DE CONSTRAINTS DUPLICADOS
+    2.1 TABLA PRINCIPAL DE CLIENTES
 ********************************************************************************************/
-IF NOT EXISTS (SELECT 1 FROM sys.tables WHERE name = 'Clientes' AND schema_id = SCHEMA_ID('dbo'))
+IF OBJECT_ID(N'dbo.Clientes', N'U') IS NULL
 BEGIN
     CREATE TABLE dbo.Clientes (
         ID INT IDENTITY(1,1) PRIMARY KEY,
@@ -315,84 +288,82 @@ BEGIN
         Direccion NVARCHAR(300) NULL,
         RUC NVARCHAR(20) NULL,
         RazonSocial NVARCHAR(200) NULL,
-        FechaCreacion DATETIMEOFFSET NOT NULL DEFAULT(SYSDATETIMEOFFSET())
+        FechaCreacion DATETIMEOFFSET NOT NULL
+            DEFAULT(SYSDATETIMEOFFSET())
     );
 END;
 GO
 
-DECLARE @sql NVARCHAR(MAX) = N'';
-
-SELECT @sql = @sql + N'ALTER TABLE dbo.Clientes DROP CONSTRAINT ' + QUOTENAME(name) + N';'
-FROM sys.objects
-WHERE type = 'C' AND (
-    name LIKE 'CK_Clientes_DNI_%' OR
-    name LIKE 'CK_Clientes_RUC_%'
-);
-
-IF @sql <> N'' EXEC(@sql);
-
-IF EXISTS (SELECT 1 FROM sys.objects WHERE name = 'UQ_Clientes_DNI')
-    ALTER TABLE dbo.Clientes DROP CONSTRAINT UQ_Clientes_DNI;
-
-IF EXISTS (SELECT 1 FROM sys.objects WHERE name = 'UQ_Clientes_RUC')
-    ALTER TABLE dbo.Clientes DROP CONSTRAINT UQ_Clientes_RUC;
-GO
-
-
 /********************************************************************************************
-    2.1 REGLA DE DNI (OBLIGATORIO + UNICO)
+    2.2 RESTRICCIONES DE UNICIDAD
 ********************************************************************************************/
-ALTER TABLE Clientes
-ALTER COLUMN DNI NVARCHAR(15) NOT NULL;
+IF OBJECT_ID(N'dbo.UQ_Clientes_DNI', N'UQ') IS NULL
+BEGIN
+    ALTER TABLE dbo.Clientes
+    ADD CONSTRAINT UQ_Clientes_DNI UNIQUE (DNI);
+END;
 GO
 
-ALTER TABLE Clientes
-ADD CONSTRAINT UQ_Clientes_DNI UNIQUE (DNI);
-GO
-
-
-/********************************************************************************************
-    2.2 REGLA DE RUC (OPCIONAL + UNICO SI EXISTE)
-********************************************************************************************/
-IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name='IX_Clientes_RUC_NoNull')
+IF NOT EXISTS (
+    SELECT 1
+    FROM sys.indexes
+    WHERE name = 'IX_Clientes_RUC_NoNull'
+      AND object_id = OBJECT_ID(N'dbo.Clientes')
+)
 BEGIN
     CREATE UNIQUE NONCLUSTERED INDEX IX_Clientes_RUC_NoNull
-    ON Clientes(RUC)
+    ON dbo.Clientes(RUC)
     WHERE RUC IS NOT NULL;
+END;
+GO
+
+/********************************************************************************************
+    2.3 VALIDACIONES DE FORMATO DEL DNI Y RUC
+********************************************************************************************/
+IF OBJECT_ID(N'dbo.CK_Clientes_DNI_8Digitos', N'C') IS NULL
+BEGIN
+    ALTER TABLE dbo.Clientes
+    ADD CONSTRAINT CK_Clientes_DNI_8Digitos
+    CHECK (
+        LEN(DNI) = 8
+        AND DNI NOT LIKE '%[^0-9]%'
+    );
+END;
+GO
+
+IF OBJECT_ID(N'dbo.CK_Clientes_RUC_11Digitos', N'C') IS NULL
+BEGIN
+    ALTER TABLE dbo.Clientes
+    ADD CONSTRAINT CK_Clientes_RUC_11Digitos
+    CHECK (
+        RUC IS NULL
+        OR (
+            LEN(RUC) = 11
+            AND RUC NOT LIKE '%[^0-9]%'
+        )
+    );
+END;
+GO
+
+IF OBJECT_ID(N'dbo.CK_Clientes_RUC_Prefijo', N'C') IS NULL
+BEGIN
+    ALTER TABLE dbo.Clientes
+    ADD CONSTRAINT CK_Clientes_RUC_Prefijo
+    CHECK (
+        RUC IS NULL
+        OR LEFT(RUC, 2) IN (
+            '10', '20', '15', '17',
+            '16', '21', '22', '23'
+        )
+    );
 END;
 GO
 
 
 /********************************************************************************************
-    2.3 VALIDACIONES DE FORMATO (DNI Y RUC)
+    2.4 PROCEDIMIENTO PARA REGISTRAR CLIENTES
 ********************************************************************************************/
-ALTER TABLE Clientes
-ADD CONSTRAINT CK_Clientes_DNI_8Digitos
-CHECK (LEN(DNI) = 8 AND DNI NOT LIKE '%[^0-9]%');
-GO
-
-ALTER TABLE Clientes
-ADD CONSTRAINT CK_Clientes_RUC_11Digitos
-CHECK (RUC IS NULL OR (LEN(RUC) = 11 AND RUC NOT LIKE '%[^0-9]%'));
-GO
-
-ALTER TABLE Clientes
-ADD CONSTRAINT CK_Clientes_RUC_Prefijo
-CHECK (
-    RUC IS NULL OR 
-    LEFT(RUC, 2) IN ('10','20','15','17','16','21','22','23')
-);
-GO
-
-
-/********************************************************************************************
-    2.4 PROCEDIMIENTO ALMACENADO: CargarCliente
-********************************************************************************************/
-IF EXISTS (SELECT * FROM sys.objects WHERE name='CargarCliente' AND type='P')
-    DROP PROCEDURE CargarCliente;
-GO
-
-CREATE PROCEDURE dbo.CargarCliente
+CREATE OR ALTER PROCEDURE dbo.CargarCliente
 (
     @Nombres      NVARCHAR(150),
     @Apellidos    NVARCHAR(150),
@@ -403,13 +374,15 @@ CREATE PROCEDURE dbo.CargarCliente
 )
 AS
 BEGIN
-    IF EXISTS(SELECT 1 FROM Clientes WHERE DNI = @DNI)
-    BEGIN
-        RAISERROR('DNI YA EXISTE', 16, 1);
-        RETURN;
-    END
+    SET NOCOUNT ON;
 
-    IF @RUC IS NOT NULL AND EXISTS(SELECT 1 FROM Clientes WHERE RUC = @RUC)
+    IF EXISTS (SELECT 1 FROM dbo.Clientes WHERE DNI = @DNI)
+    BEGIN
+        RAISERROR(N'DNI YA EXISTE', 16, 1);
+        RETURN;
+    END;
+
+    IF @RUC IS NOT NULL AND EXISTS(SELECT 1 FROM dbo.Clientes WHERE RUC = @RUC)
     BEGIN
         RAISERROR('RUC YA EXISTE', 16, 1);
         RETURN;
@@ -421,47 +394,24 @@ BEGIN
         RETURN;
     END
 
-    INSERT INTO Clientes (Nombres,Apellidos,DNI,Direccion,RUC,RazonSocial)
+    INSERT INTO dbo.Clientes (Nombres,Apellidos,DNI,Direccion,RUC,RazonSocial)
     VALUES (@Nombres,@Apellidos,@DNI,@Direccion,@RUC,@RazonSocial);
 END;
 GO
 
-
 /********************************************************************************************
-    2.5 VERIFICACION FINAL DE LA ESTRUCTURA DEL MODULO
-********************************************************************************************/
-SELECT TOP 50 * FROM Clientes;
-GO
-
-SELECT name, type_desc
-FROM sys.objects
-WHERE name LIKE '%Clientes%';
-GO
-
-SELECT *
-FROM sys.indexes
-WHERE object_id = OBJECT_ID('Clientes');
-GO
-
-
-/********************************************************************************************
-    ARCHIVO: 03-clasificacion-productos.sql
-********************************************************************************************/
-
-/********************************************************************************************
-    3. MODULO DE CLASIFICACION DE PRODUCTOS
+    3. MÓDULO DE CLASIFICACIÓN DE PRODUCTOS
     OBJETIVO:
-        • DEFINIR FAMILIAS, GRUPOS, MARCAS, UNIDADES Y LINEAS
-        • EVITAR DUPLICADOS LOGICOS EN CATALOGOS
-        • MEJORAR RENDIMIENTO DE CONSULTAS Y JOINS
-        • PREPARAR LA BASE PARA CRECIMIENTO DEL INVENTARIO
+        - ADMINISTRAR FAMILIAS, GRUPOS, MARCAS, UNIDADES Y LÍNEAS.
+        - EVITAR DUPLICIDADES EN LOS CATÁLOGOS.
+        - MANTENER LA INTEGRIDAD DE LAS RELACIONES.
 ********************************************************************************************/
 
 USE GestionComercialDB;
 GO
 
 /********************************************************************************************
-    3.1 TABLAS PRINCIPALES DE CLASIFICACION (SI YA EXISTEN NO SE RECREAN)
+    3.1 TABLAS DE CLASIFICACIÓN
 ********************************************************************************************/
 
 -- TABLA FAMILIAS
@@ -534,7 +484,7 @@ GO
 
 
 /********************************************************************************************
-    3.2 UNICIDAD LOGICA – SE EVITAN DUPLICADOS
+    3.2 RESTRICCIONES DE UNICIDAD
 ********************************************************************************************/
 
 -- UNICIDAD EN UNIDADES DE MEDIDA (NOMBRE)
@@ -584,7 +534,7 @@ GO
 
 
 /********************************************************************************************
-    3.3 INDICES PARA MEJORAR RENDIMIENTO EN JOINS
+    3.3 ÍNDICES DE CLASIFICACIÓN
 ********************************************************************************************/
 
 -- INDICE EN GRUPOS POR FAMILIA
@@ -607,46 +557,40 @@ BEGIN
 END;
 GO
 
-
-
 /********************************************************************************************
-    3.4 CARGA INICIAL DE UNIDADES DE MEDIDA (SE AGREGA SOLO SI AUN NO EXISTEN)
+    3.4 CARGA INICIAL DE UNIDADES DE MEDIDA
 ********************************************************************************************/
-IF NOT EXISTS (SELECT 1 FROM dbo.UnidadesMedida WHERE Nombre = 'Unidad')
-BEGIN
-    INSERT INTO dbo.UnidadesMedida (Nombre, Abreviatura, Estado)
-    VALUES 
-        ('Unidad','UND','Activo'),
-        ('Galón','GLN','Activo'),
-        ('Juego','JGO','Activo'),
-        ('Kilogramo','KG','Activo'),
-        ('Par','PAR','Activo');
-END;
+INSERT INTO dbo.UnidadesMedida (
+    Nombre,
+    Abreviatura,
+    Estado
+)
+SELECT
+    datos.Nombre,
+    datos.Abreviatura,
+    N'Activo'
+FROM (
+    VALUES
+        (N'Unidad', N'UND'),
+        (N'Galón', N'GLN'),
+        (N'Juego', N'JGO'),
+        (N'Kilogramo', N'KG'),
+        (N'Par', N'PAR')
+) AS datos (Nombre, Abreviatura)
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM dbo.UnidadesMedida um
+    WHERE um.Nombre = datos.Nombre
+);
 GO
 
-
-
 /********************************************************************************************
-    3.5 VERIFICACION FINAL DEL MODULO
-********************************************************************************************/
-SELECT 'FAMILIAS' AS Tabla, COUNT(*) AS Registros FROM dbo.Familias
-UNION ALL SELECT 'GRUPOS', COUNT(*) FROM dbo.Grupos
-UNION ALL SELECT 'MARCAS', COUNT(*) FROM dbo.Marcas
-UNION ALL SELECT 'UNIDADESMEDIDA', COUNT(*) FROM dbo.UnidadesMedida
-UNION ALL SELECT 'LINEAS', COUNT(*) FROM dbo.Lineas;
-GO
-
-/********************************************************************************************
-    ARCHIVO: 04-productos.sql
-********************************************************************************************/
-
-/********************************************************************************************
-    4. MODULO DE PRODUCTOS E INVENTARIO DE ENTRADA
+    4. MÓDULO DE PRODUCTOS E INVENTARIO
     OBJETIVO:
-        - CREAR EL CATALOGO PRINCIPAL DE PRODUCTOS.
-        - RELACIONAR PRODUCTOS CON CATALOGOS DE CLASIFICACION.
+        - ADMINISTRAR EL CATÁLOGO DE PRODUCTOS.
+        - RELACIONAR PRODUCTOS CON LOS CATÁLOGOS DE CLASIFICACIÓN.
         - REGISTRAR ENTRADAS DE INVENTARIO POR LOTES.
-        - PREPARAR EL STOCK PARA EL CONSUMO PEPS EN VENTAS.
+        - CONTROLAR LAS EXISTENCIAS DISPONIBLES.
 ********************************************************************************************/
 USE GestionComercialDB;
 GO
@@ -667,7 +611,9 @@ BEGIN
         LineaID INT NULL,
         PrecioCompra DECIMAL(10,2) NULL,
         PrecioVenta DECIMAL(10,2) NULL,
-        StockMinimo INT NOT NULL DEFAULT 0,
+        StockMinimo INT NOT NULL DEFAULT 0
+            CONSTRAINT CK_Productos_StockMinimo
+            CHECK (StockMinimo >= 0),
         Estado NVARCHAR(20) NOT NULL DEFAULT 'Activo'
             CONSTRAINT CK_Productos_Estado CHECK (Estado IN ('Activo','Inactivo')),
         FechaCreacion DATETIMEOFFSET NOT NULL DEFAULT(SYSDATETIMEOFFSET()),
@@ -715,6 +661,22 @@ BEGIN
             END
         ),
         FechaCompra DATETIME NOT NULL DEFAULT(GETDATE()),
+
+        CONSTRAINT CK_EntradasInventario_Cantidad
+            CHECK (Cantidad > 0),
+
+        CONSTRAINT CK_EntradasInventario_Stock
+            CHECK (
+                StockDisponible >= 0
+                AND StockDisponible <= Cantidad
+            ),
+
+        CONSTRAINT CK_EntradasInventario_Precio
+            CHECK (PrecioCompra >= 0),
+
+        CONSTRAINT CK_EntradasInventario_TipoCambio
+            CHECK (TipoCambio > 0),
+
         CONSTRAINT FK_EntradasInventario_Producto
             FOREIGN KEY (ProductoID) REFERENCES dbo.Productos(ID)
     );
@@ -722,7 +684,7 @@ END;
 GO
 
 /********************************************************************************************
-    4.3 PROCEDIMIENTO PARA REGISTRAR ENTRADA DE INVENTARIO
+    4.3 PROCEDIMIENTO PARA REGISTRAR ENTRADAS DE INVENTARIO
 ********************************************************************************************/
 CREATE OR ALTER PROCEDURE dbo.RegistrarEntradaInventario
 (
@@ -736,34 +698,62 @@ AS
 BEGIN
     SET NOCOUNT ON;
 
-    IF NOT EXISTS (SELECT 1 FROM dbo.Productos WHERE ID = @ProductoID)
+    IF NOT EXISTS (
+        SELECT 1
+        FROM dbo.Productos
+        WHERE ID = @ProductoID
+    )
     BEGIN
-        RAISERROR('PRODUCTO NO ENCONTRADO', 16, 1);
+        RAISERROR(N'PRODUCTO NO ENCONTRADO', 16, 1);
         RETURN;
-    END
+    END;
 
-    IF @Cantidad <= 0
+    IF @Cantidad IS NULL OR @Cantidad <= 0
     BEGIN
-        RAISERROR('LA CANTIDAD DEBE SER MAYOR A CERO', 16, 1);
+        RAISERROR(
+            N'LA CANTIDAD DEBE SER MAYOR A CERO', 16, 1
+        );
         RETURN;
-    END
+    END;
 
-    IF @Moneda NOT IN ('PEN','USD')
+    IF @PrecioCompra IS NULL OR @PrecioCompra < 0
     BEGIN
-        RAISERROR('MONEDA INVALIDA. USE PEN O USD', 16, 1);
+        RAISERROR(
+            N'EL PRECIO DE COMPRA NO PUEDE SER NEGATIVO', 16, 1
+        );
         RETURN;
-    END
+    END;
 
-    IF @TipoCambio <= 0
+    IF @Moneda IS NULL OR @Moneda NOT IN ('PEN', 'USD')
     BEGIN
-        RAISERROR('TIPO DE CAMBIO INVALIDO', 16, 1);
+        RAISERROR(
+            N'MONEDA INVÁLIDA. USE PEN O USD', 16, 1
+        );
         RETURN;
-    END
+    END;
 
-    INSERT INTO dbo.EntradasInventario
-        (ProductoID, Cantidad, StockDisponible, PrecioCompra, Moneda, TipoCambio)
-    VALUES
-        (@ProductoID, @Cantidad, @Cantidad, @PrecioCompra, @Moneda, @TipoCambio);
+    IF @TipoCambio IS NULL OR @TipoCambio <= 0
+    BEGIN
+        RAISERROR(N'TIPO DE CAMBIO INVÁLIDO', 16, 1);
+        RETURN;
+    END;
+
+    INSERT INTO dbo.EntradasInventario (
+        ProductoID,
+        Cantidad,
+        StockDisponible,
+        PrecioCompra,
+        Moneda,
+        TipoCambio
+    )
+    VALUES (
+        @ProductoID,
+        @Cantidad,
+        @Cantidad,
+        @PrecioCompra,
+        @Moneda,
+        @TipoCambio
+    );
 END;
 GO
 
@@ -784,16 +774,12 @@ GO
 
 
 /********************************************************************************************
-    ARCHIVO: 05-ventas-detalle-auditoria.sql
-********************************************************************************************/
-
-﻿/********************************************************************************************
-    5. MODULO DE VENTAS, DETALLE Y AUDITORIA
+    5. MÓDULO DE VENTAS, DETALLE Y AUDITORÍA
     OBJETIVO:
-        • REGISTRAR VENTAS (BOLETA / FACTURA / NOTA DE VENTA)
-        • ADMINISTRAR DETALLES POR PRODUCTO
-        • SOPORTAR COSTO POR PEPS (FIFO) MEDIANTE PROCEDIMIENTOS
-        • AUDITAR CUALQUIER CAMBIO EN EL REGISTRO DE VENTAS
+        - REGISTRAR VENTAS Y SUS RESPECTIVOS DETALLES.
+        - CONTROLAR LAS SALIDAS DE INVENTARIO.
+        - CALCULAR LOS COSTOS DE VENTA MEDIANTE PEPS.
+        - AUDITAR LAS OPERACIONES SOBRE LAS VENTAS.
 ********************************************************************************************/
 USE GestionComercialDB;
 GO
@@ -843,7 +829,7 @@ GO
 
 
 /********************************************************************************************
-    5.2 TABLA DETALLEVENTAS
+    5.2 TABLA DE DETALLES DE VENTA
 ********************************************************************************************/
 IF NOT EXISTS (SELECT 1 FROM sys.tables WHERE name = 'DetalleVentas')
 BEGIN
@@ -853,8 +839,13 @@ CREATE TABLE dbo.DetalleVentas (
     VentaID    INT NOT NULL,
     ProductoID INT NOT NULL,
 
-    Cantidad INT NOT NULL,
-    PrecioUnitario DECIMAL(10,2) NOT NULL,
+    Cantidad INT NOT NULL
+    CONSTRAINT CK_DetalleVentas_Cantidad
+    CHECK (Cantidad > 0),
+
+    PrecioUnitario DECIMAL(10,2) NOT NULL
+    CONSTRAINT CK_DetalleVentas_Precio
+    CHECK (PrecioUnitario >= 0),
 
     Importe AS (Cantidad * PrecioUnitario) PERSISTED,
 
@@ -871,7 +862,7 @@ GO
 
 
 /********************************************************************************************
-    5.3 TABLA AUDITORIA DE VENTAS
+    5.3 TABLA DE AUDITORIA DE VENTAS
 ********************************************************************************************/
 IF NOT EXISTS (SELECT 1 FROM sys.tables WHERE name = 'AuditoriaVentas')
 BEGIN
@@ -889,30 +880,23 @@ CREATE TABLE dbo.AuditoriaVentas (
 END;
 GO
 
-DECLARE @fkAuditoriaVenta NVARCHAR(200);
-
-SELECT @fkAuditoriaVenta = fk.name
-FROM sys.foreign_keys fk
-WHERE fk.parent_object_id = OBJECT_ID('dbo.AuditoriaVentas')
-  AND fk.referenced_object_id = OBJECT_ID('dbo.Ventas');
-
-IF @fkAuditoriaVenta IS NOT NULL
-BEGIN
-    EXEC(N'ALTER TABLE dbo.AuditoriaVentas DROP CONSTRAINT ' + QUOTENAME(@fkAuditoriaVenta));
-END;
-GO
-
-
 
 /********************************************************************************************
-    5.4 TRIGGER DE AUDITORIA DE VENTAS
+    5.4 TRIGGER DE AUDITORÍA DE VENTAS
 ********************************************************************************************/
-CREATE OR ALTER TRIGGER TR_Ventas_Acciones
+CREATE OR ALTER TRIGGER dbo.TR_Ventas_Acciones
 ON dbo.Ventas
 AFTER INSERT, UPDATE, DELETE
 AS
 BEGIN
     SET NOCOUNT ON;
+
+    IF TRIGGER_NESTLEVEL(
+        OBJECT_ID(N'dbo.TR_Ventas_Acciones'),
+        'AFTER',
+        'DML'
+    ) > 1
+        RETURN;
 
     DECLARE @AdminID INT = TRY_CAST(SESSION_CONTEXT(N'AdminID') AS INT);
     DECLARE @IP NVARCHAR(50) = TRY_CAST(SESSION_CONTEXT(N'IP') AS NVARCHAR(50));
@@ -948,33 +932,12 @@ END;
 GO
 
 
-
 /********************************************************************************************
-    5.5 VERIFICACION DE COLUMNA UsuarioAdminID (SE AGREGA SOLO SI NO EXISTE)
+    5.5 VISTA DETALLADA DE VENTAS
+    INTEGRA LA CABECERA, LOS DATOS DEL CLIENTE Y LOS PRODUCTOS VENDIDOS.
 ********************************************************************************************/
-IF NOT EXISTS (
-    SELECT 1 FROM sys.columns 
-    WHERE Name = 'UsuarioAdminID' AND Object_ID = Object_ID('dbo.AuditoriaVentas')
-)
-BEGIN
-    ALTER TABLE dbo.AuditoriaVentas
-    ADD UsuarioAdminID INT NULL;
-
-    ALTER TABLE dbo.AuditoriaVentas
-    ADD CONSTRAINT FK_AuditoriaVentas_UsuarioAdminID
-        FOREIGN KEY (UsuarioAdminID) REFERENCES dbo.Usuarios(ID);
-END;
-GO
-
-
-/********************************************************************************************
-    5.6 VISTA DE CONSULTA DETALLADA DE VENTAS
-    OBJETIVO:
-        • MOSTRAR INFORMACION COMPLETA DE UNA VENTA
-        • INCLUYE CABECERA, CLIENTE Y DETALLE DE PRODUCTOS
-        • PREPARADO PARA REPORTES Y CONSULTAS DESDE JAVA
-********************************************************************************************/
-CREATE OR ALTER VIEW vwVentasDetalladas AS
+CREATE OR ALTER VIEW dbo.vwVentasDetalladas
+AS
 SELECT
     V.ID AS IDVenta,
     V.Nombres,
@@ -999,7 +962,7 @@ LEFT JOIN dbo.Productos P      ON P.ID       = DV.ProductoID;
 GO
 
 /********************************************************************************************
-    5.7 TABLA DE SALIDAS DE INVENTARIO
+    5.6 TABLA DE SALIDAS DE INVENTARIO
     VINCULA CADA DETALLE DE VENTA CON UNO O VARIOS LOTES APLICANDO PEPS.
 ********************************************************************************************/
 IF NOT EXISTS (SELECT 1 FROM sys.tables WHERE name = 'SalidasInventario' AND schema_id = SCHEMA_ID('dbo'))
@@ -1023,8 +986,9 @@ BEGIN
 END;
 GO
 
+
 /********************************************************************************************
-    5.8 PROCEDIMIENTO PARA APLICAR PEPS A UN DETALLE DE VENTA
+    5.7 PROCEDIMIENTO PARA APLICAR PEPS A UN DETALLE DE VENTA
 ********************************************************************************************/
 CREATE OR ALTER PROCEDURE dbo.AplicarPEPS_DetalleVenta
 (
@@ -1039,88 +1003,153 @@ BEGIN
         @CantidadPendiente INT,
         @CantidadConsumir INT,
         @LoteID INT,
-        @CostoUnitarioLote DECIMAL(10,2);
-
-    SELECT
-        @ProductoID = ProductoID,
-        @CantidadPendiente = Cantidad
-    FROM dbo.DetalleVentas
-    WHERE ID = @DetalleVentaID;
-
-    IF @ProductoID IS NULL
-    BEGIN
-        RAISERROR('DETALLE DE VENTA NO ENCONTRADO', 16, 1);
-        RETURN;
-    END
-
-    DELETE FROM dbo.SalidasInventario
-    WHERE DetalleVentaID = @DetalleVentaID;
-
-    DECLARE @StockTotalDisponible INT;
-
-    SELECT @StockTotalDisponible = ISNULL(SUM(StockDisponible), 0)
-    FROM dbo.EntradasInventario
-    WHERE ProductoID = @ProductoID;
-
-    IF @StockTotalDisponible < @CantidadPendiente
-    BEGIN
-        RAISERROR('STOCK INSUFICIENTE PARA APLICAR PEPS', 16, 1);
-        RETURN;
-    END
-
-    WHILE @CantidadPendiente > 0
-    BEGIN
-        SELECT TOP 1
-            @LoteID = ID,
-            @CostoUnitarioLote = CostoUnitarioEnSoles,
-            @CantidadConsumir =
-                CASE
-                    WHEN StockDisponible >= @CantidadPendiente THEN @CantidadPendiente
-                    ELSE StockDisponible
-                END
-        FROM dbo.EntradasInventario
-        WHERE ProductoID = @ProductoID
-          AND StockDisponible > 0
-        ORDER BY FechaCompra ASC, ID ASC;
-
-        IF @LoteID IS NULL
-        BEGIN
-            RAISERROR('NO SE ENCONTRO LOTE DISPONIBLE PARA PEPS', 16, 1);
-            RETURN;
-        END
-
-        INSERT INTO dbo.SalidasInventario
-            (DetalleVentaID, LoteID, ProductoID, Cantidad, CostoUnitarioEnSoles)
-        VALUES
-            (@DetalleVentaID, @LoteID, @ProductoID, @CantidadConsumir, @CostoUnitarioLote);
-
-        UPDATE dbo.EntradasInventario
-        SET StockDisponible = StockDisponible - @CantidadConsumir
-        WHERE ID = @LoteID;
-
-        SET @CantidadPendiente = @CantidadPendiente - @CantidadConsumir;
-    END
-
-    DECLARE
+        @CostoUnitarioLote DECIMAL(10,2),
+        @StockTotalDisponible BIGINT,
         @CostoTotal DECIMAL(18,2),
-        @CantidadTotal INT;
+        @CantidadTotal INT,
+        @TransaccionesIniciales INT = @@TRANCOUNT,
+        @PuntoGuardado BIT = 0;
 
-    SELECT
-        @CantidadTotal = SUM(Cantidad),
-        @CostoTotal = SUM(CostoTotalEnSoles)
-    FROM dbo.SalidasInventario
-    WHERE DetalleVentaID = @DetalleVentaID;
+    BEGIN TRY
 
-    UPDATE dbo.DetalleVentas
-    SET
-        CostoTotal = @CostoTotal,
-        CostoUnitario = @CostoTotal / NULLIF(@CantidadTotal, 0)
-    WHERE ID = @DetalleVentaID;
+        IF @TransaccionesIniciales = 0
+        BEGIN
+            BEGIN TRANSACTION;
+        END
+        ELSE
+        BEGIN
+            SAVE TRANSACTION PEPSDetalle;
+            SET @PuntoGuardado = 1;
+        END;
+
+        SELECT
+            @ProductoID = ProductoID,
+            @CantidadPendiente = Cantidad
+        FROM dbo.DetalleVentas WITH (UPDLOCK, HOLDLOCK)
+        WHERE ID = @DetalleVentaID;
+
+        IF @ProductoID IS NULL
+            THROW 51001,
+                N'DETALLE DE VENTA NO ENCONTRADO', 1;
+
+        IF @CantidadPendiente IS NULL
+           OR @CantidadPendiente <= 0
+            THROW 51002,
+                N'CANTIDAD DE VENTA INVÁLIDA', 1;
+
+        IF EXISTS (
+            SELECT 1
+            FROM dbo.SalidasInventario WITH (UPDLOCK, HOLDLOCK)
+            WHERE DetalleVentaID = @DetalleVentaID
+        )
+            THROW 51003,
+                N'EL DETALLE DE VENTA YA TIENE PEPS APLICADO', 1;
+
+        SELECT
+            @StockTotalDisponible =
+                ISNULL(SUM(CONVERT(BIGINT, StockDisponible)), 0)
+        FROM dbo.EntradasInventario WITH (UPDLOCK, HOLDLOCK)
+        WHERE ProductoID = @ProductoID;
+
+        IF @StockTotalDisponible < @CantidadPendiente
+            THROW 51004,
+                N'STOCK INSUFICIENTE PARA APLICAR PEPS', 1;
+
+        -- CONSUMO DE LOTES SEGÚN EL ORDEN DE ENTRADA
+        WHILE @CantidadPendiente > 0
+        BEGIN
+            SET @LoteID = NULL;
+            SET @CostoUnitarioLote = NULL;
+            SET @CantidadConsumir = NULL;
+
+            SELECT TOP 1
+                @LoteID = ID,
+                @CostoUnitarioLote = CostoUnitarioEnSoles,
+                @CantidadConsumir =
+                    CASE
+                        WHEN StockDisponible >= @CantidadPendiente
+                            THEN @CantidadPendiente
+                        ELSE StockDisponible
+                    END
+            FROM dbo.EntradasInventario WITH (UPDLOCK, HOLDLOCK)
+            WHERE ProductoID = @ProductoID
+              AND StockDisponible > 0
+            ORDER BY FechaCompra ASC, ID ASC;
+
+            IF @LoteID IS NULL
+               OR @CantidadConsumir IS NULL
+               OR @CantidadConsumir <= 0
+                THROW 51005,
+                    N'NO SE ENCONTRÓ UN LOTE DISPONIBLE', 1;
+
+            INSERT INTO dbo.SalidasInventario (
+                DetalleVentaID,
+                LoteID,
+                ProductoID,
+                Cantidad,
+                CostoUnitarioEnSoles
+            )
+            VALUES (
+                @DetalleVentaID,
+                @LoteID,
+                @ProductoID,
+                @CantidadConsumir,
+                @CostoUnitarioLote
+            );
+
+            UPDATE dbo.EntradasInventario
+            SET StockDisponible =
+                StockDisponible - @CantidadConsumir
+            WHERE ID = @LoteID
+              AND StockDisponible >= @CantidadConsumir;
+
+            IF @@ROWCOUNT <> 1
+                THROW 51006,
+                    N'NO SE PUDO ACTUALIZAR EL STOCK DEL LOTE', 1;
+
+            SET @CantidadPendiente =
+                @CantidadPendiente - @CantidadConsumir;
+        END;
+
+        -- CÁLCULO DEL COSTO DE VENTA
+        SELECT
+            @CantidadTotal = SUM(Cantidad),
+            @CostoTotal = SUM(CostoTotalEnSoles)
+        FROM dbo.SalidasInventario
+        WHERE DetalleVentaID = @DetalleVentaID;
+
+        UPDATE dbo.DetalleVentas
+        SET
+            CostoTotal = @CostoTotal,
+            CostoUnitario =
+                @CostoTotal / NULLIF(@CantidadTotal, 0)
+        WHERE ID = @DetalleVentaID;
+
+        IF @TransaccionesIniciales = 0
+            COMMIT TRANSACTION;
+
+    END TRY
+    BEGIN CATCH
+
+        IF @TransaccionesIniciales = 0
+        BEGIN
+            IF XACT_STATE() <> 0
+                ROLLBACK TRANSACTION;
+        END
+        ELSE IF @PuntoGuardado = 1 AND XACT_STATE() = 1
+        BEGIN
+            ROLLBACK TRANSACTION PEPSDetalle;
+        END;
+
+        THROW;
+
+    END CATCH;
 END;
 GO
 
+
 /********************************************************************************************
-    5.9 VISTA RESUMEN DE COSTO POR DETALLE DE VENTA
+    5.8 VISTA RESUMEN DE COSTOS DE VENTA
 ********************************************************************************************/
 CREATE OR ALTER VIEW dbo.vwDetalleVentasCostoPEPS
 AS
@@ -1134,30 +1163,30 @@ SELECT
     dv.Importe AS ImporteVenta,
     dv.CostoUnitario,
     dv.CostoTotal,
-    (dv.Importe - ISNULL(dv.CostoTotal, 0)) AS Margen
+    CASE
+        WHEN dv.CostoTotal IS NULL THEN NULL
+        ELSE dv.Importe - dv.CostoTotal
+    END AS Margen
 FROM dbo.DetalleVentas dv
 INNER JOIN dbo.Productos p ON p.ID = dv.ProductoID;
 GO
 
 
 /********************************************************************************************
-    ARCHIVO: 06-politicas-precios.sql
+    6. MÓDULO DE POLÍTICAS DE PRECIOS
+    OBJETIVO:
+        - DEFINIR POLÍTICAS SEGÚN RANGOS DE COSTO.
+        - ADMINISTRAR RECARGOS PORCENTUALES.
+        - ACTUALIZAR PRECIOS DE VENTA.
+        - CONTROLAR LA VIGENCIA DE LAS POLÍTICAS.
 ********************************************************************************************/
 
-/********************************************************************************************
-    6. MODULO DE POLITICAS DE PRECIOS (EMPRESARIAL)
-    OBJETIVO:
-        • PERMITIR QUE EL GERENTE MODIFIQUE MARGENES DESDE LA APLICACION JAVA
-        • EVITAR MODIFICACION DIRECTA DE SQL
-        • ELIMINAR LOGICA DE PRECIOS FIJA EN EL SISTEMA
-        • APLICAR PRECIOS DE VENTA A PARTIR DE POLITICAS ACTIVAS
-********************************************************************************************/
 USE GestionComercialDB;
 GO
 
 
 /********************************************************************************************
-    6.1 TABLA PRINCIPAL DE POLITICAS DE PRECIOS
+    6.1 TABLA DE POLÍTICAS DE PRECIOS
 ********************************************************************************************/
 IF NOT EXISTS (SELECT 1 FROM sys.tables WHERE name = 'PoliticaPrecios')
 BEGIN
@@ -1167,20 +1196,32 @@ BEGIN
         RangoMin DECIMAL(10,2) NOT NULL,
         RangoMax DECIMAL(10,2) NULL,              -- NULL = SIN LIMITE SUPERIOR
 
-        MargenPorcentaje DECIMAL(5,2) NOT NULL,   -- EJEMPLO: 60 = 60%
+        MargenPorcentaje DECIMAL(5,2) NOT NULL, -- RECARGO PORCENTUAL SOBRE EL COSTO
 
         Estado NVARCHAR(20) NOT NULL DEFAULT 'Activo'
             CONSTRAINT CK_PoliticaPrecios_Estado CHECK (Estado IN ('Activo','Inactivo')),
 
         FechaCreacion DATETIMEOFFSET NOT NULL DEFAULT SYSDATETIMEOFFSET(),
-        FechaActualizacion DATETIMEOFFSET NULL
+        FechaActualizacion DATETIMEOFFSET NULL,
+
+        CONSTRAINT CK_PoliticaPrecios_RangoMin
+            CHECK (RangoMin >= 0),
+
+        CONSTRAINT CK_PoliticaPrecios_Rango
+            CHECK (
+                RangoMax IS NULL
+                OR RangoMax > RangoMin
+            ),
+
+        CONSTRAINT CK_PoliticaPrecios_Margen
+            CHECK (MargenPorcentaje >= 0)
     );
 END;
 GO
 
 
 /********************************************************************************************
-    6.2 POLITICAS INICIALES (REEMPLAZAN LA LOGICA FIJA DEL SISTEMA)
+    6.2 CARGA INICIAL DE POLÍTICAS
 ********************************************************************************************/
 IF NOT EXISTS (SELECT 1 FROM dbo.PoliticaPrecios)
 BEGIN
@@ -1194,10 +1235,10 @@ GO
 
 
 /********************************************************************************************
-    6.3 VISTA PARA CONSULTA EN LA APLICACION JAVA
-    LA APLICACION SE ENCARGA DEL ORDENAMIENTO
+    6.3 VISTA DE POLÍTICAS DE PRECIOS
 ********************************************************************************************/
-CREATE OR ALTER VIEW vwPoliticaPrecios AS
+CREATE OR ALTER VIEW dbo.vwPoliticaPrecios
+AS
 SELECT
     ID,
     RangoMin,
@@ -1211,19 +1252,40 @@ GO
 
 
 /********************************************************************************************
-    6.4 PROCEDIMIENTO PARA APLICAR POLITICAS A PRODUCTOS
-    SE EJECUTA DESDE JAVA CUANDO SE DESEA ACTUALIZAR PRECIOS DE VENTA
+    6.4 PROCEDIMIENTO PARA APLICAR POLÍTICAS DE PRECIOS
 ********************************************************************************************/
 CREATE OR ALTER PROCEDURE dbo.AplicarPoliticasDePrecio
 AS
 BEGIN
     SET NOCOUNT ON;
 
+    -- VALIDACIÓN DE RANGOS ACTIVOS
+    IF EXISTS (
+        SELECT 1
+        FROM dbo.PoliticaPrecios p1
+        INNER JOIN dbo.PoliticaPrecios p2
+            ON p1.ID < p2.ID
+        WHERE p1.Estado = 'Activo'
+        AND p2.Estado = 'Activo'
+        AND (
+            p1.RangoMax IS NULL
+            OR p2.RangoMin < p1.RangoMax
+        )
+        AND (
+            p2.RangoMax IS NULL
+            OR p1.RangoMin < p2.RangoMax
+        )
+    )
+    BEGIN
+        THROW 51007,
+            N'EXISTEN POLÍTICAS ACTIVAS CON RANGOS SUPERPUESTOS', 1;
+    END;
+
     DECLARE @RangoMin DECIMAL(10,2),
             @RangoMax DECIMAL(10,2),
             @Margen DECIMAL(5,2);
 
-    DECLARE Politicas CURSOR FOR
+    DECLARE Politicas CURSOR LOCAL FAST_FORWARD FOR
         SELECT RangoMin, RangoMax, MargenPorcentaje
         FROM dbo.PoliticaPrecios
         WHERE Estado = 'Activo'
@@ -1254,7 +1316,7 @@ GO
 
 
 /********************************************************************************************
-    6.5 PROCEDIMIENTO PARA ACTUALIZAR POLITICAS DESDE LA APLICACION JAVA
+    6.5 PROCEDIMIENTO PARA ACTUALIZAR POLÍTICAS DE PRECIOS
 ********************************************************************************************/
 CREATE OR ALTER PROCEDURE dbo.ActualizarPoliticaPrecio
 (
@@ -1266,6 +1328,8 @@ CREATE OR ALTER PROCEDURE dbo.ActualizarPoliticaPrecio
 )
 AS
 BEGIN
+    SET NOCOUNT ON;
+
     UPDATE dbo.PoliticaPrecios
     SET 
         RangoMin = @RangoMin,
@@ -1279,7 +1343,7 @@ GO
 
 
 /********************************************************************************************
-    6.6 PROCEDIMIENTO PARA CREAR NUEVAS POLITICAS DESDE LA APLICACION JAVA
+    6.6 PROCEDIMIENTO PARA REGISTRAR POLÍTICAS DE PRECIOS
 ********************************************************************************************/
 CREATE OR ALTER PROCEDURE dbo.CrearPoliticaPrecio
 (
@@ -1289,6 +1353,8 @@ CREATE OR ALTER PROCEDURE dbo.CrearPoliticaPrecio
 )
 AS
 BEGIN
+    SET NOCOUNT ON;
+
     INSERT INTO dbo.PoliticaPrecios (RangoMin, RangoMax, MargenPorcentaje)
     VALUES (@RangoMin, @RangoMax, @MargenPorcentaje);
 END;
@@ -1296,8 +1362,7 @@ GO
 
 
 /********************************************************************************************
-    6.7 PROCEDIMIENTO PARA DESACTIVAR UNA POLITICA DE PRECIO
-    NO SE ELIMINA, SOLO CAMBIA A ESTADO INACTIVO
+    6.7 PROCEDIMIENTO PARA DESACTIVAR POLÍTICAS DE PRECIOS
 ********************************************************************************************/
 CREATE OR ALTER PROCEDURE dbo.DesactivarPoliticaPrecio
 (
@@ -1305,6 +1370,8 @@ CREATE OR ALTER PROCEDURE dbo.DesactivarPoliticaPrecio
 )
 AS
 BEGIN
+    SET NOCOUNT ON;
+
     UPDATE dbo.PoliticaPrecios
     SET Estado = 'Inactivo',
         FechaActualizacion = SYSDATETIMEOFFSET()
@@ -1313,26 +1380,23 @@ END;
 GO
 
 /********************************************************************************************
-    ARCHIVO: 07-consultas-validacion.sql
-********************************************************************************************/
-
-/********************************************************************************************
-    7. CONSULTAS DE VALIDACION DEL PROYECTO
+    7. CONSULTAS DE VALIDACIÓN
     OBJETIVO:
-        - REVISAR QUE LOS MODULOS PRINCIPALES EXISTAN.
-        - VALIDAR REGISTROS BASE Y RELACIONES PRINCIPALES.
-        - CONSULTAR INVENTARIO, VENTAS, AUDITORIA Y POLITICAS DE PRECIOS.
+        - COMPROBAR LOS REGISTROS DE LOS MÓDULOS.
+        - CONSULTAR LAS RELACIONES ENTRE ENTIDADES.
+        - VERIFICAR INVENTARIO, VENTAS, AUDITORÍA Y POLÍTICAS DE PRECIOS.
 ********************************************************************************************/
 
 USE GestionComercialDB;
 GO
 
 /********************************************************************************************
-    7.1 RESUMEN DE TABLAS PRINCIPALES
+    7.1 RESUMEN DE REGISTROS POR TABLA
 ********************************************************************************************/
 SELECT 'Roles' AS Tabla, COUNT(*) AS Registros FROM dbo.Roles
 UNION ALL SELECT 'EstadosUsuario', COUNT(*) FROM dbo.EstadosUsuario
 UNION ALL SELECT 'Usuarios', COUNT(*) FROM dbo.Usuarios
+UNION ALL SELECT 'AuditoriaUsuarios', COUNT(*) FROM dbo.AuditoriaUsuarios
 UNION ALL SELECT 'Clientes', COUNT(*) FROM dbo.Clientes
 UNION ALL SELECT 'Familias', COUNT(*) FROM dbo.Familias
 UNION ALL SELECT 'Grupos', COUNT(*) FROM dbo.Grupos
@@ -1344,11 +1408,12 @@ UNION ALL SELECT 'EntradasInventario', COUNT(*) FROM dbo.EntradasInventario
 UNION ALL SELECT 'SalidasInventario', COUNT(*) FROM dbo.SalidasInventario
 UNION ALL SELECT 'Ventas', COUNT(*) FROM dbo.Ventas
 UNION ALL SELECT 'DetalleVentas', COUNT(*) FROM dbo.DetalleVentas
+UNION ALL SELECT 'AuditoriaVentas', COUNT(*) FROM dbo.AuditoriaVentas
 UNION ALL SELECT 'PoliticaPrecios', COUNT(*) FROM dbo.PoliticaPrecios;
 GO
 
 /********************************************************************************************
-    7.2 USUARIOS Y AUDITORIA
+    7.2 USUARIOS Y AUDITORÍA
 ********************************************************************************************/
 SELECT
     u.ID,
@@ -1389,7 +1454,7 @@ ORDER BY ID;
 GO
 
 /********************************************************************************************
-    7.4 PRODUCTOS, CATALOGOS E INVENTARIO
+    7.4 PRODUCTOS, CATÁLOGOS E INVENTARIO
 ********************************************************************************************/
 SELECT TOP 20
     p.ID,
@@ -1414,17 +1479,16 @@ ORDER BY p.ID;
 GO
 
 SELECT
-    p.ID AS ProductoID,
-    p.Nombre AS Producto,
-    SUM(ei.StockDisponible) AS StockDisponible
-FROM dbo.Productos p
-LEFT JOIN dbo.EntradasInventario ei ON ei.ProductoID = p.ID
-GROUP BY p.ID, p.Nombre
-ORDER BY p.ID;
+    ProductoID,
+    Codigo,
+    Producto,
+    StockDisponible
+FROM dbo.vwStockDisponibleProductos
+ORDER BY ProductoID;
 GO
 
 /********************************************************************************************
-    7.5 VENTAS Y COSTO PEPS
+    7.5 VENTAS Y COSTOS PEPS
 ********************************************************************************************/
 SELECT TOP 30 *
 FROM dbo.vwVentasDetalladas
@@ -1446,7 +1510,7 @@ ORDER BY av.Fecha DESC;
 GO
 
 /********************************************************************************************
-    7.6 POLITICAS DE PRECIOS
+    7.6 POLÍTICAS DE PRECIOS
 ********************************************************************************************/
 SELECT *
 FROM dbo.vwPoliticaPrecios

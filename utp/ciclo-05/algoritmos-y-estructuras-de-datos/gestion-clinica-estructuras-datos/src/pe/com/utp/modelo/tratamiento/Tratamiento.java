@@ -23,9 +23,9 @@ public class Tratamiento {
 
     public void mostrarDatos() {
         System.out.println("----- DATOS DEL TRATAMIENTO -----");
-        System.out.println("Codigo: " + codigo);
-        System.out.println("Codigo de paciente: " + codigoPaciente);
-        System.out.println("Descripcion: " + descripcion);
+        System.out.println("Código: " + codigo);
+        System.out.println("Código de paciente: " + codigoPaciente);
+        System.out.println("Descripción: " + descripcion);
         System.out.println("Duracion en dias: " + duracionDias);
     }
 

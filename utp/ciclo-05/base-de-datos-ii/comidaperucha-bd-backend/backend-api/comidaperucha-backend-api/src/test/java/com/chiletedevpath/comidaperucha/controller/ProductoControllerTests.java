@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.dao.DataAccessResourceFailureException;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.transaction.CannotCreateTransactionException;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -16,6 +17,7 @@ import java.util.List;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -60,6 +62,15 @@ class ProductoControllerTests {
     }
 
     @Test
+    void responde400CuandoElIdentificadorNoEsValido() throws Exception {
+        mockMvc.perform(get("/api/productos/abc"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.message").value("El parámetro proporcionado no es válido."))
+                .andExpect(jsonPath("$.path").value("/api/productos/abc"));
+    }
+
+    @Test
     void responde503CuandoLaBaseNoEstaDisponible() throws Exception {
         when(service.listarProductos())
                 .thenThrow(new DataAccessResourceFailureException("sin conexión"));
@@ -68,5 +79,22 @@ class ProductoControllerTests {
                 .andExpect(status().isServiceUnavailable())
                 .andExpect(jsonPath("$.status").value(503))
                 .andExpect(jsonPath("$.message").value("La fuente de datos no está disponible temporalmente."));
+    }
+
+    @Test
+    void responde405CuandoElMetodoNoEstaPermitido() throws Exception {
+        mockMvc.perform(post("/api/productos"))
+                .andExpect(status().isMethodNotAllowed());
+    }
+
+    @Test
+    void responde503CuandoNoPuedeIniciarLaTransaccion() throws Exception {
+        when(service.listarProductos())
+                .thenThrow(new CannotCreateTransactionException(
+                        "No se pudo iniciar la transacción"));
+
+        mockMvc.perform(get("/api/productos"))
+                .andExpect(status().isServiceUnavailable())
+                .andExpect(jsonPath("$.status").value(503));
     }
 }

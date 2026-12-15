@@ -1,4 +1,3 @@
--- =====================================================
 -- PROYECTO: ComidaPerucha
 -- CURSO: Base de Datos II
 -- SCRIPT: 07_seed_nodos.sql
@@ -10,14 +9,12 @@
 --   comidaperucha_nodo_cocina_norte_db
 --   comidaperucha_nodo_cocina_sur_db
 --   comidaperucha_nodo_cocina_este_db
--- =====================================================
 
 -- IMPORTANTE:
 -- Este script debe ejecutarse en cada base de datos nodo/local.
 -- No debe ejecutarse en comidaperucha_central_db.
 --
 -- El script detecta automáticamente el nodo usando current_database().
--- =====================================================
 
 DO $$
 DECLARE
@@ -198,9 +195,7 @@ ON CONFLICT (local_id, producto_id) DO NOTHING;
     RAISE NOTICE 'Datos operativos cargados correctamente en nodo: %', v_nombre_nodo;
 END $$;
 
--- =====================================================
 -- 8. CONSULTAS DE VERIFICACIÓN
--- =====================================================
 
 SELECT 'inventario' AS tabla, COUNT(*) AS total FROM inventario
 UNION ALL
@@ -212,10 +207,8 @@ SELECT 'pagos', COUNT(*) FROM pagos
 UNION ALL
 SELECT 'movimientos_inventario', COUNT(*) FROM movimientos_inventario;
 
--- =====================================================
 -- FIN DEL SCRIPT 07_seed_nodos.sql
 --
 -- Después de ejecutar:
 -- 1. Verificar conteo de datos operativos en cada nodo.
 -- 2. Continuar con 08_views_kpi_nodos.sql
--- =====================================================

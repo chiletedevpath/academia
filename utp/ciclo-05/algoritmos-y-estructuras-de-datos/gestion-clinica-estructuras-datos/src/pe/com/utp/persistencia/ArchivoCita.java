@@ -2,43 +2,47 @@ package pe.com.utp.persistencia;
 
 import pe.com.utp.modelo.cita.Cita;
 
-import java.io.File;
-import java.io.FileWriter;
 import java.io.IOException;
 import java.io.PrintWriter;
+import java.nio.file.Files;
+import java.nio.file.Path;
 
 public class ArchivoCita {
 
-    // Guarda citas en un archivo CSV simple.
-    public void guardarCitas(String rutaArchivo, Cita[] citas, int totalCitas) {
-        crearCarpetaSiNoExiste(rutaArchivo);
+    public boolean guardarCitas(String rutaArchivo, Cita[] citas, int totalCitas) {
+        Path archivo = Path.of(rutaArchivo);
+        try {
+            if (archivo.getParent() != null) {
+                Files.createDirectories(archivo.getParent());
+            }
+        } catch (IOException e) {
+            System.out.println("No se pudo preparar la carpeta de citas: " + e.getMessage());
+            return false;
+        }
 
-        try (PrintWriter escritor = new PrintWriter(new FileWriter(rutaArchivo))) {
+        try (PrintWriter escritor = new PrintWriter(Files.newBufferedWriter(archivo))) {
             escritor.println("codigo,paciente,doctor,fecha,hora,estado,motivo");
 
             for (int i = 0; i < totalCitas; i++) {
                 Cita cita = citas[i];
-                escritor.println(
-                        cita.getCodigo() + "," +
-                                cita.getPaciente().getCodigo() + "," +
-                                cita.getDoctor().getCodigo() + "," +
-                                cita.getFecha() + "," +
-                                cita.getHora() + "," +
-                                cita.getEstado() + "," +
-                                cita.getMotivo()
-                );
+                escritor.println(String.join(",",
+                        Csv.campo(cita.getCodigo()),
+                        Csv.campo(cita.getPaciente().getCodigo()),
+                        Csv.campo(cita.getDoctor().getCodigo()),
+                        Csv.campo(cita.getFecha()),
+                        Csv.campo(cita.getHora()),
+                        Csv.campo(cita.getEstado()),
+                        Csv.campo(cita.getMotivo())
+                ));
             }
+            if (escritor.checkError()) {
+                System.out.println("No se pudo completar la escritura de citas.");
+                return false;
+            }
+            return true;
         } catch (IOException e) {
             System.out.println("Error al guardar citas: " + e.getMessage());
-        }
-    }
-
-    private void crearCarpetaSiNoExiste(String rutaArchivo) {
-        File archivo = new File(rutaArchivo);
-        File carpeta = archivo.getParentFile();
-
-        if (carpeta != null && !carpeta.exists()) {
-            carpeta.mkdirs();
+            return false;
         }
     }
 }

@@ -26,7 +26,7 @@ public class PacienteService implements Registrable<Paciente> {
     public void registrarPaciente(Paciente paciente) {
         // Si el arreglo esta lleno, no se puede registrar otro paciente.
         if (totalPacientes >= CAPACIDAD_MAXIMA_PACIENTES) {
-            System.out.println("No hay espacio disponible para registrar mas pacientes");
+            System.out.println("No hay espacio disponible para registrar más pacientes");
             return;
         }
 
@@ -36,7 +36,7 @@ public class PacienteService implements Registrable<Paciente> {
         // Luego del registro, aumenta la cantidad real de pacientes.
         totalPacientes++;
 
-        System.out.println("Paciente registrado correctamente");
+        System.out.println("Paciente registrado.");
     }
 
     @Override
@@ -85,7 +85,7 @@ public class PacienteService implements Registrable<Paciente> {
         pacienteEncontrado.setTelefono(nuevoTelefono);
         pacienteEncontrado.setCorreo(nuevoCorreo);
 
-        System.out.println("Paciente actualizado correctamente");
+        System.out.println("Paciente actualizado.");
     }
 
     // Elimina un paciente por DNI y compacta el arreglo mediante desplazamiento.
@@ -118,7 +118,7 @@ public class PacienteService implements Registrable<Paciente> {
         // Se reduce la cantidad real de pacientes registrados.
         totalPacientes--;
 
-        System.out.println("Paciente eliminado correctamente.");
+        System.out.println("Paciente eliminado.");
     }
 
     public Paciente[] getPacientes() {

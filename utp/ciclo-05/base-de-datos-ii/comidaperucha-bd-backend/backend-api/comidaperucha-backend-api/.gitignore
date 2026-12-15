@@ -13,7 +13,6 @@ backups/
 
 # Exportaciones locales
 exports/
-*.json
 *.jsonl
 
 # Maven / Spring Boot

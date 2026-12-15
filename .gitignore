@@ -37,3 +37,12 @@ Thumbs.db
 
 # Automatizaciones locales ajenas a la evidencia academica
 .github/modernize/
+
+# Fuentes Excel locales con datos personales y material de trabajo
+Proyectos Excel/
+
+# Copia local anterior al cambio de nombre a Rumbope
+/utp/ciclo-06/ruta-go/
+
+# Copias de trabajo previas a la integración académica
+/nuevosproyectos/

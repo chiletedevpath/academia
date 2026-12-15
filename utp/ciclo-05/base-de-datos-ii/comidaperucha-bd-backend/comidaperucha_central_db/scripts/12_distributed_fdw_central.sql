@@ -1,4 +1,3 @@
--- =====================================================
 -- PROYECTO: ComidaPerucha
 -- CURSO: Base de Datos II
 -- SCRIPT: 12_distributed_fdw_central.sql
@@ -7,7 +6,6 @@
 -- mediante postgres_fdw y crea vistas globales consolidadas.
 -- MOTOR: PostgreSQL
 -- BASE DE DATOS: comidaperucha_central_db
--- =====================================================
 
 -- IMPORTANTE:
 -- Este script debe ejecutarse conectado a la base:
@@ -22,21 +20,16 @@
 -- En la copia local reemplazar:
 -- REEMPLAZAR_SOLO_EN_LOCAL
 -- por la contraseña real de comidaperucha_fdw_user.
--- =====================================================
 
 BEGIN;
 
--- =====================================================
 -- 1. ACTIVAR EXTENSIÓN postgres_fdw
--- =====================================================
 
 CREATE EXTENSION IF NOT EXISTS postgres_fdw;
 
--- =====================================================
 -- 2. LIMPIAR CONFIGURACIÓN FDW PREVIA
 -- No borra datos reales de los nodos.
 -- Solo elimina referencias externas en la central.
--- =====================================================
 
 DROP SCHEMA IF EXISTS fdw_aula_central CASCADE;
 DROP SCHEMA IF EXISTS fdw_cocina_norte CASCADE;
@@ -48,18 +41,14 @@ DROP SERVER IF EXISTS srv_cocina_norte CASCADE;
 DROP SERVER IF EXISTS srv_cocina_sur CASCADE;
 DROP SERVER IF EXISTS srv_cocina_este CASCADE;
 
--- =====================================================
 -- 3. CREAR ESQUEMAS FDW EN LA CENTRAL
--- =====================================================
 
 CREATE SCHEMA fdw_aula_central;
 CREATE SCHEMA fdw_cocina_norte;
 CREATE SCHEMA fdw_cocina_sur;
 CREATE SCHEMA fdw_cocina_este;
 
--- =====================================================
 -- 4. CREAR SERVIDORES FDW HACIA CADA NODO
--- =====================================================
 
 CREATE SERVER srv_aula_central
 FOREIGN DATA WRAPPER postgres_fdw
@@ -93,10 +82,8 @@ OPTIONS (
     dbname 'comidaperucha_nodo_cocina_este_db'
 );
 
--- =====================================================
 -- 5. CREAR USER MAPPING CON USUARIO DEDICADO
 -- Reemplazar password solo en archivo .local.sql
--- =====================================================
 
 CREATE USER MAPPING FOR CURRENT_USER
 SERVER srv_aula_central
@@ -126,9 +113,7 @@ OPTIONS (
     password 'REEMPLAZAR_SOLO_EN_LOCAL'
 );
 
--- =====================================================
 -- 6. IMPORTAR VISTAS KPI DESDE CADA NODO
--- =====================================================
 
 IMPORT FOREIGN SCHEMA public
 LIMIT TO (
@@ -186,9 +171,7 @@ LIMIT TO (
 FROM SERVER srv_cocina_este
 INTO fdw_cocina_este;
 
--- =====================================================
 -- 7. VISTA GLOBAL: VENTAS DIARIAS
--- =====================================================
 
 CREATE OR REPLACE VIEW vw_dist_ventas_diarias_global AS
 SELECT
@@ -241,9 +224,7 @@ SELECT
 FROM fdw_cocina_este.vw_ventas_diarias_nodo v
 INNER JOIN locales l ON v.local_id = l.local_id;
 
--- =====================================================
 -- 8. VISTA GLOBAL: PEDIDOS POR ESTADO
--- =====================================================
 
 CREATE OR REPLACE VIEW vw_dist_pedidos_por_estado_global AS
 SELECT 'AULA_CENTRAL' AS nodo, l.nombre AS local, v.local_id, v.estado, v.cantidad_pedidos
@@ -268,9 +249,7 @@ SELECT 'COCINA_ESTE' AS nodo, l.nombre AS local, v.local_id, v.estado, v.cantida
 FROM fdw_cocina_este.vw_pedidos_por_estado_nodo v
 INNER JOIN locales l ON v.local_id = l.local_id;
 
--- =====================================================
 -- 9. VISTA GLOBAL: PRODUCTOS MÁS VENDIDOS
--- =====================================================
 
 CREATE OR REPLACE VIEW vw_dist_productos_mas_vendidos_global AS
 SELECT
@@ -295,9 +274,7 @@ INNER JOIN locales l ON datos.local_id = l.local_id
 INNER JOIN productos pr ON datos.producto_id = pr.producto_id
 INNER JOIN categorias c ON pr.categoria_id = c.categoria_id;
 
--- =====================================================
 -- 10. VISTA GLOBAL: STOCK POR PRODUCTO Y LOCAL
--- =====================================================
 
 CREATE OR REPLACE VIEW vw_dist_stock_global AS
 SELECT
@@ -324,9 +301,7 @@ INNER JOIN locales l ON datos.local_id = l.local_id
 INNER JOIN productos pr ON datos.producto_id = pr.producto_id
 INNER JOIN categorias c ON pr.categoria_id = c.categoria_id;
 
--- =====================================================
 -- 11. VISTA GLOBAL: RESUMEN DE PAGOS
--- =====================================================
 
 CREATE OR REPLACE VIEW vw_dist_resumen_pagos_global AS
 SELECT
@@ -349,9 +324,7 @@ FROM (
 INNER JOIN locales l ON datos.local_id = l.local_id
 INNER JOIN metodos_pago mp ON datos.metodo_pago_id = mp.metodo_pago_id;
 
--- =====================================================
 -- 12. VISTA GLOBAL: TICKET PROMEDIO POR LOCAL
--- =====================================================
 
 CREATE OR REPLACE VIEW vw_dist_ticket_promedio_global AS
 SELECT
@@ -374,9 +347,7 @@ INNER JOIN locales l ON datos.local_id = l.local_id;
 
 COMMIT;
 
--- =====================================================
 -- 13. CONSULTAS DE VERIFICACIÓN
--- =====================================================
 
 SELECT table_name
 FROM information_schema.views
@@ -384,10 +355,8 @@ WHERE table_schema = 'public'
   AND table_name LIKE 'vw_dist_%'
 ORDER BY table_name;
 
--- =====================================================
 -- FIN DEL SCRIPT 12_distributed_fdw_central.sql
 --
 -- Después de ejecutar:
 -- 1. Verificar que se crearon las vistas globales.
 -- 2. Probar SELECT sobre cada vista distribuida.
--- =====================================================

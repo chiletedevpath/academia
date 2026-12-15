@@ -1,4 +1,3 @@
--- =====================================================
 -- PROYECTO: ComidaPerucha
 -- CURSO: Base de Datos II
 -- SCRIPT: 03_indexes_central.sql
@@ -7,7 +6,6 @@
 -- de la base central.
 -- MOTOR: PostgreSQL
 -- BASE DE DATOS: comidaperucha_central_db
--- =====================================================
 
 -- IMPORTANTE:
 -- Este script debe ejecutarse después de:
@@ -16,10 +14,8 @@
 
 BEGIN;
 
--- =====================================================
 -- 1. ÍNDICES PARA USUARIOS
 -- Tabla: usuarios
--- =====================================================
 
 -- Búsqueda rápida de usuarios por rol.
 CREATE INDEX IF NOT EXISTS idx_usuarios_rol_id
@@ -29,10 +25,8 @@ ON usuarios (rol_id);
 CREATE INDEX IF NOT EXISTS idx_usuarios_estado
 ON usuarios (estado);
 
--- =====================================================
 -- 2. ÍNDICES PARA CLIENTES
 -- Tabla: clientes
--- =====================================================
 
 -- Búsqueda rápida por teléfono.
 -- Útil para ubicar clientes por canal de contacto.
@@ -47,10 +41,8 @@ ON clientes (correo);
 CREATE INDEX IF NOT EXISTS idx_clientes_estado
 ON clientes (estado);
 
--- =====================================================
 -- 3. ÍNDICES PARA PRODUCTOS
 -- Tabla: productos
--- =====================================================
 
 -- Permite listar productos por categoría.
 CREATE INDEX IF NOT EXISTS idx_productos_categoria_id
@@ -72,10 +64,8 @@ ON productos (nombre);
 CREATE INDEX IF NOT EXISTS idx_productos_categoria_estado
 ON productos (categoria_id, estado);
 
--- =====================================================
 -- 4. ÍNDICES PARA LOCALES / NODOS OPERATIVOS
 -- Tabla: locales
--- =====================================================
 
 -- Permite buscar locales por código de nodo.
 CREATE INDEX IF NOT EXISTS idx_locales_codigo_nodo
@@ -97,10 +87,8 @@ ON locales (tipo_nodo);
 CREATE INDEX IF NOT EXISTS idx_locales_nombre_base_datos
 ON locales (nombre_base_datos);
 
--- =====================================================
 -- 5. ÍNDICES PARA PROMOCIONES
 -- Tabla: promociones
--- =====================================================
 
 -- Permite listar promociones activas.
 CREATE INDEX IF NOT EXISTS idx_promociones_estado
@@ -114,10 +102,8 @@ ON promociones (fecha_inicio, fecha_fin);
 CREATE INDEX IF NOT EXISTS idx_promociones_estado_fechas
 ON promociones (estado, fecha_inicio, fecha_fin);
 
--- =====================================================
 -- 6. ÍNDICES PARA PROMOCION_PRODUCTO
 -- Tabla: promocion_producto
--- =====================================================
 
 -- Permite consultar productos asociados a una promoción.
 CREATE INDEX IF NOT EXISTS idx_promocion_producto_promocion_id
@@ -127,10 +113,8 @@ ON promocion_producto (promocion_id);
 CREATE INDEX IF NOT EXISTS idx_promocion_producto_producto_id
 ON promocion_producto (producto_id);
 
--- =====================================================
 -- 7. ÍNDICES PARA MÉTODOS DE PAGO
 -- Tabla: metodos_pago
--- =====================================================
 
 -- Permite listar métodos de pago activos.
 CREATE INDEX IF NOT EXISTS idx_metodos_pago_estado
@@ -138,10 +122,8 @@ ON metodos_pago (estado);
 
 COMMIT;
 
--- =====================================================
 -- FIN DEL SCRIPT 03_indexes_central.sql
 --
 -- Después de ejecutar:
 -- 1. Verificar que los índices de la central fueron creados.
 -- 2. Continuar con 04_schema_nodos.sql.
--- =====================================================

@@ -1,4 +1,3 @@
--- =====================================================
 -- PROYECTO: ComidaPerucha
 -- CURSO: Base de Datos II
 -- SCRIPT: 06_seed_central.sql
@@ -6,7 +5,6 @@
 -- Carga datos maestros en la base central.
 -- MOTOR: PostgreSQL
 -- BASE DE DATOS: comidaperucha_central_db
--- =====================================================
 
 -- IMPORTANTE:
 -- Este script debe ejecutarse conectado a la base de datos comidaperucha_central_db.
@@ -14,9 +12,7 @@
 
 BEGIN;
 
--- =====================================================
 -- 1. ROLES
--- =====================================================
 
 INSERT INTO roles (rol_id, nombre, descripcion, estado)
 VALUES
@@ -25,12 +21,10 @@ VALUES
     (3, 'ANALISTA', 'Usuario encargado de consultar reportes e indicadores.', TRUE)
 ON CONFLICT (nombre) DO NOTHING;
 
--- =====================================================
 -- 2. USUARIOS
 -- Nota:
 -- password_hash contiene valores referenciales para prototipo.
 -- En backend real, las contraseñas deberán cifrarse correctamente.
--- =====================================================
 
 INSERT INTO usuarios (usuario_id, rol_id, nombres, apellidos, correo, password_hash, estado)
 VALUES
@@ -41,10 +35,8 @@ VALUES
     (5, 3, 'Diego', 'Salazar Rojas', 'analista2@comidaperucha.test', '$2a$10$hash.analista2.demo', TRUE)
 ON CONFLICT (correo) DO NOTHING;
 
--- =====================================================
 -- 3. CLIENTES
 -- Datos referenciales para pruebas.
--- =====================================================
 
 INSERT INTO clientes (cliente_id, nombres, apellidos, documento, telefono, correo, estado)
 VALUES
@@ -80,9 +72,7 @@ VALUES
     (30, 'Andrea', 'Santos León', '70000030', '987100030', 'andrea.santos@email.com', TRUE)
 ON CONFLICT (documento) DO NOTHING;
 
--- =====================================================
 -- 4. CATEGORÍAS
--- =====================================================
 
 INSERT INTO categorias (categoria_id, nombre, descripcion, estado)
 VALUES
@@ -94,9 +84,7 @@ VALUES
     (6, 'PROMOCIONES', 'Categoría referencial para campañas comerciales.', TRUE)
 ON CONFLICT (nombre) DO NOTHING;
 
--- =====================================================
 -- 5. PRODUCTOS
--- =====================================================
 
 INSERT INTO productos (
     producto_id,
@@ -135,10 +123,8 @@ VALUES
     (20, 5, 'Mazamorra Morada', 'Postre peruano tradicional preparado con maíz morado.', 7.90, NULL, FALSE, TRUE)
 ON CONFLICT (categoria_id, nombre) DO NOTHING;
 
--- =====================================================
 -- 6. LOCALES / NODOS OPERATIVOS
 -- nombre_base_datos permite mapear cada local con su base nodo.
--- =====================================================
 
 INSERT INTO locales (
     local_id,
@@ -160,9 +146,7 @@ VALUES
     (5, 'NODO-CDM-005', 'Central Demo Académica', 'Punto de atención simulado 05', 'Zona Demo Central', '900000105', '06:00 a 18:00', 'comidaperucha_central_db', 'CENTRAL', TRUE)
 ON CONFLICT (codigo_nodo) DO NOTHING;
 
--- =====================================================
 -- 7. MÉTODOS DE PAGO
--- =====================================================
 
 INSERT INTO metodos_pago (metodo_pago_id, nombre, descripcion, estado)
 VALUES
@@ -173,9 +157,7 @@ VALUES
     (5, 'TRANSFERENCIA', 'Pago mediante transferencia bancaria.', TRUE)
 ON CONFLICT (nombre) DO NOTHING;
 
--- =====================================================
 -- 8. PROMOCIONES
--- =====================================================
 
 INSERT INTO promociones (
     promocion_id,
@@ -197,9 +179,7 @@ VALUES
     (7, 'Donde Comen 2 Comen 3', 'Combo para compartir con hamburguesa, papas y gaseosa.', 19.90, DATE '2026-01-01', DATE '2026-12-31', NULL, TRUE)
 ON CONFLICT (promocion_id) DO NOTHING;
 
--- =====================================================
 -- 9. RELACIÓN PROMOCIÓN - PRODUCTO
--- =====================================================
 
 INSERT INTO promocion_producto (promocion_producto_id, promocion_id, producto_id, cantidad)
 VALUES
@@ -229,9 +209,7 @@ VALUES
     (18, 7, 10, 1)
 ON CONFLICT (promocion_id, producto_id) DO NOTHING;
 
--- =====================================================
 -- 10. ACTUALIZACIÓN DE SECUENCIAS
--- =====================================================
 
 SELECT setval('roles_rol_id_seq', COALESCE((SELECT MAX(rol_id) FROM roles), 1), TRUE);
 SELECT setval('usuarios_usuario_id_seq', COALESCE((SELECT MAX(usuario_id) FROM usuarios), 1), TRUE);
@@ -245,9 +223,7 @@ SELECT setval('promocion_producto_promocion_producto_id_seq', COALESCE((SELECT M
 
 COMMIT;
 
--- =====================================================
 -- 11. CONSULTAS DE VERIFICACIÓN
--- =====================================================
 
 SELECT 'roles' AS tabla, COUNT(*) AS total FROM roles
 UNION ALL
@@ -267,10 +243,8 @@ SELECT 'promociones', COUNT(*) FROM promociones
 UNION ALL
 SELECT 'promocion_producto', COUNT(*) FROM promocion_producto;
 
--- =====================================================
 -- FIN DEL SCRIPT 06_seed_central.sql
 --
 -- Después de ejecutar:
 -- 1. Verificar conteo de datos maestros.
 -- 2. Continuar con 07_seed_nodos.sql.
--- =====================================================

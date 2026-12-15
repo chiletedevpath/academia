@@ -4,7 +4,6 @@ import java.util.Scanner;
 
 public class Consola implements AutoCloseable {
 
-    // Se usa una sola instancia para evitar conflictos al leer System.in.
     private final Scanner scanner = new Scanner(System.in);
 
     public String leerTexto(String mensaje) {
@@ -42,7 +41,6 @@ public class Consola implements AutoCloseable {
     }
 
     public char leerOpcion(String mensaje) {
-        // El menú trabaja con una sola letra en mayúscula.
         return Character.toUpperCase(leerTexto(mensaje).charAt(0));
     }
 

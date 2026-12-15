@@ -1,128 +1,140 @@
-# Integracion Big Data con Apache Spark
+# Análisis de ventas con Apache Spark
 
-## Objetivo
+Componente de procesamiento batch que analiza información de ventas consolidadas desde PostgreSQL mediante PySpark. Genera indicadores comerciales por local, fecha y total global.
 
-Integrar Apache Spark como herramienta Big Data para procesar datos historicos exportados desde PostgreSQL y generar KPIs batch del proyecto ComidaPerucha.
+Su ejecución es independiente de la API REST de ComidaPerucha.
 
-Esta integracion responde a la pauta del curso que solicita trabajar herramientas Big Data. Spark se ejecuta mediante Docker para evitar instalaciones locales complejas y asegurar un entorno reproducible.
+## Flujo de datos
 
-## Flujo tecnico
+```mermaid
+flowchart TD
+    DB[(PostgreSQL)]
+    VIEW[vw_dist_ventas_diarias_global]
+    CSV[Dataset CSV]
+    SPARK[Apache Spark 3.5.1]
+    JOB[comidaperucha_kpis_spark.py]
+    LOCAL[Ventas por local]
+    FECHA[Ventas por fecha]
+    KPI[Indicadores globales]
 
-```txt
-PostgreSQL
-    |
-Vista distribuida vw_dist_ventas_diarias_global
-    |
-CSV local en bigdata-spark/data/
-    |
-Apache Spark 3.5.1 en Docker
-    |
-Job PySpark comidaperucha_kpis_spark.py
-    |
-Resultados CSV en bigdata-spark/output/
+    DB --> VIEW
+    VIEW --> CSV
+    CSV --> SPARK
+    SPARK --> JOB
+    JOB --> LOCAL
+    JOB --> FECHA
+    JOB --> KPI
 ```
 
 ## Estructura
 
-```txt
-bigdata-spark/
-|-- README.md
-|-- data/
-|   `-- README.md
-|-- output/
-|   `-- README.md
-`-- scripts/
-    `-- comidaperucha_kpis_spark.py
-```
+| Componente                            | Responsabilidad                                       |
+| ------------------------------------- | ----------------------------------------------------- |
+| `data/`                               | Dataset CSV exportado desde PostgreSQL.               |
+| `scripts/comidaperucha_kpis_spark.py` | Procesamiento y agregación de datos mediante PySpark. |
+| `output/`                             | Resultados generados por el procesamiento batch.      |
 
-Los archivos CSV de `data/` y `output/` son generados localmente y no se versionan. Solo se versionan scripts y documentacion.
+Los datasets y resultados se generan localmente y se excluyen del control de versiones.
 
-## 1. Verificar Spark en Docker
+## Requisitos
+
+- PostgreSQL con la vista `vw_dist_ventas_diarias_global` disponible.
+- Cliente `psql`.
+- Docker en ejecución.
+- Imagen Docker `apache/spark:3.5.1`.
+
+## Ejecución
+
+Ejecutar los siguientes comandos en PowerShell desde la raíz de `comidaperucha-bd-backend/`.
+
+### 1. Verificar Apache Spark
 
 ```powershell
-# Verifica que la imagen Spark pueda ejecutar spark-submit.
 docker run --rm apache/spark:3.5.1 /opt/spark/bin/spark-submit --version
 ```
 
-Resultado esperado:
+La versión esperada es Apache Spark 3.5.1.
 
-```txt
-version 3.5.1
-```
-
-## 2. Exportar dataset desde PostgreSQL
-
-Ejecutar desde la raiz del proyecto:
+### 2. Exportar el dataset
 
 ```powershell
-# Exporta ventas diarias consolidadas desde PostgreSQL hacia CSV para Spark.
-# Cambiar -U, -h, -p y -d si el entorno PostgreSQL usa otros valores.
 psql -U postgres -h localhost -p 5432 -d comidaperucha_central_db -c "\copy (SELECT nodo, local, local_id, fecha_venta, cantidad_pedidos, total_ventas, ticket_promedio FROM vw_dist_ventas_diarias_global ORDER BY fecha_venta, local_id) TO 'bigdata-spark/data/ventas_diarias_global.csv' WITH (FORMAT csv, HEADER true, ENCODING 'UTF8')"
 ```
 
-Resultado validado:
+Ajustar los parámetros de conexión según la configuración local de PostgreSQL.
 
-```txt
-COPY 76
-```
-
-Validar el archivo:
+Comprobar el contenido del archivo generado:
 
 ```powershell
 Get-Content bigdata-spark/data/ventas_diarias_global.csv -TotalCount 5
 ```
 
-## 3. Ejecutar job Spark
+### 3. Ejecutar el procesamiento batch
 
 ```powershell
-# Ejecuta el job PySpark dentro de un contenedor Spark temporal.
-# ${PWD} monta la raiz del proyecto como /app dentro del contenedor.
 docker run --rm -v "${PWD}:/app" apache/spark:3.5.1 /opt/spark/bin/spark-submit /app/bigdata-spark/scripts/comidaperucha_kpis_spark.py
 ```
 
-Resultado esperado:
+El contenedor accede al dataset mediante el directorio montado en `/app`.
 
-```txt
+Al finalizar correctamente, el script muestra el siguiente mensaje:
+
+```text
 KPIs Big Data generados correctamente con Apache Spark.
 ```
 
-## 4. Revisar resultados
+### 4. Consultar los resultados
 
 ```powershell
 Get-Content (Get-ChildItem bigdata-spark/output/ventas_por_local/part-*.csv).FullName
+
 Get-Content (Get-ChildItem bigdata-spark/output/ventas_por_fecha/part-*.csv).FullName
+
 Get-Content (Get-ChildItem bigdata-spark/output/kpis_globales/part-*.csv).FullName
 ```
 
-Resultados validados en la ejecucion local:
+## Resultados generados
 
-```txt
-total_pedidos,total_ventas,ticket_promedio_global
-208,8168.0,39.27
-```
+| Directorio                 | Indicadores                                                   |
+| -------------------------- | ------------------------------------------------------------- |
+| `output/ventas_por_local/` | Total de pedidos e importe de ventas por local.               |
+| `output/ventas_por_fecha/` | Total de pedidos e importe de ventas por fecha.               |
+| `output/kpis_globales/`    | Total de pedidos, ventas acumuladas y ticket promedio global. |
 
-Ventas por fecha:
+El ticket promedio global se calcula dividiendo el importe total de ventas entre la cantidad total de pedidos.
 
-```txt
-fecha_venta,total_pedidos,total_ventas
-2026-05-08,8,429.6
-2026-05-09,12,544.0
-2026-05-10,8,293.6
-...
-```
+Los resultados se exportan en formato CSV con encabezados y se sobrescriben en cada ejecución.
 
-Ventas por local:
+## Validación
 
-```txt
-nodo,local,local_id,total_pedidos,total_ventas
-AULA_CENTRAL,Aula Demo Central,1,52,2042.0
-COCINA_NORTE,Nodo Cocina Norte,2,52,2042.0
-COCINA_SUR,Nodo Cocina Sur,3,52,2042.0
-COCINA_ESTE,Nodo Cocina Este,4,52,2042.0
-```
+Los resultados registrados durante la ejecución con el conjunto de datos ampliados fueron:
 
-## Interpretacion academica
+| Indicador                             |   Resultado |
+| ------------------------------------- | ----------: |
+| Registros exportados desde PostgreSQL |          76 |
+| Total de pedidos                      |         208 |
+| Ventas acumuladas                     | S/ 8 168,00 |
+| Ticket promedio global                |    S/ 39,27 |
 
-La integracion Spark demuestra procesamiento batch sobre datos consolidados desde PostgreSQL. En un entorno de mayor escala, el CSV podria reemplazarse por archivos particionados en un lago de datos, y Spark podria ejecutar el mismo tipo de agregaciones sobre volumenes historicos mayores.
+### Ventas por local
 
-En este prototipo academico, Spark cumple el rol de herramienta Big Data para calcular KPIs historicos y generar salidas analiticas separadas del motor transaccional.
+| Nodo         | Pedidos |          Ventas |
+| ------------ | ------: | --------------: |
+| Aula Central |      52 |     S/ 2 042,00 |
+| Cocina Norte |      52 |     S/ 2 042,00 |
+| Cocina Sur   |      52 |     S/ 2 042,00 |
+| Cocina Este  |      52 |     S/ 2 042,00 |
+| **Total**    | **208** | **S/ 8 168,00** |
+
+Los resultados dependen de los datos disponibles en la vista distribuida al momento de la exportación.
+
+## Limitaciones
+
+- El procesamiento se realiza por lotes mediante archivos CSV.
+- No existe sincronización automática con PostgreSQL.
+- El volumen de datos corresponde a una demostración académica, no a una evaluación de rendimiento a gran escala.
+
+## Documentación
+
+- [ComidaPerucha BD Backend](../README.md).
+- [Orden de ejecución de scripts PostgreSQL](../comidaperucha_central_db/docs/21_run_order_final.md).

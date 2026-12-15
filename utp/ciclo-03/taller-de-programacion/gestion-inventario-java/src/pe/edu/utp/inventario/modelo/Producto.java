@@ -4,7 +4,6 @@ import pe.edu.utp.inventario.excepciones.DatoInvalidoException;
 
 public class Producto {
 
-    // Los atributos privados protegen el estado interno del producto.
     private String codigo;
     private String nombre;
     private String categoria;
@@ -13,7 +12,6 @@ public class Producto {
 
     public Producto(String codigo, String nombre, String categoria, double precio, int stock)
             throws DatoInvalidoException {
-        // Los setters reutilizan las mismas validaciones del resto del sistema.
         setCodigo(codigo);
         setNombre(nombre);
         setCategoria(categoria);
@@ -50,8 +48,8 @@ public class Producto {
     }
 
     public void setPrecio(double precio) throws DatoInvalidoException {
-        if (precio <= 0) {
-            throw new DatoInvalidoException("El precio debe ser mayor que cero.");
+        if (!Double.isFinite(precio) || precio <= 0) {
+            throw new DatoInvalidoException("El precio debe ser un número finito mayor que cero.");
         }
         this.precio = precio;
     }
@@ -75,13 +73,11 @@ public class Producto {
             throw new DatoInvalidoException("No existe stock suficiente.");
         }
 
-        // La venta modifica el stock solo después de validar la cantidad.
         stock -= cantidad;
         return precio * cantidad;
     }
 
     private String validarTexto(String valor, String campo) throws DatoInvalidoException {
-        // isBlank también detecta cadenas formadas únicamente por espacios.
         if (valor == null || valor.isBlank()) {
             throw new DatoInvalidoException(campo + " no puede estar vacío.");
         }
@@ -90,7 +86,6 @@ public class Producto {
 
     @Override
     public String toString() {
-        // Los anchos fijos mantienen alineadas las columnas del reporte.
         return String.format(
                 "%-6s | %-24s | %-16s | S/ %8.2f | %4d",
                 codigo, nombre, categoria, precio, stock);

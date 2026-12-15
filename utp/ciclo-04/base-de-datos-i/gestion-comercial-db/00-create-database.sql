@@ -1,14 +1,10 @@
 /********************************************************************************************
-    SISTEMA DE BASE DE DATOS: GESTIÓN COMERCIAL
-
-    AUTOR: ADRIAN PISCO SOTO
-********************************************************************************************/
-
-
-/********************************************************************************************
     0. CREACIÓN DE LA BASE DE DATOS
+    PROYECTO: GESTIÓN COMERCIAL DB
+    AUTOR: ADRIÁN PISCO SOTO
 ********************************************************************************************/
-IF DB_ID('GestionComercialDB') IS NULL
+
+IF DB_ID(N'GestionComercialDB') IS NULL
 BEGIN
     CREATE DATABASE GestionComercialDB;
 END;

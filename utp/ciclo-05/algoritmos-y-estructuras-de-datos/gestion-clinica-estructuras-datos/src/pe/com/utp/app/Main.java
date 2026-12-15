@@ -57,7 +57,7 @@ public class Main {
         Scanner scanner = new Scanner(System.in);
         int opcion;
 
-        System.out.println("\nDatos base cargados correctamente.");
+        System.out.println("\nDatos ficticios de la clínica cargados.");
         do {
             mostrarMenu();
             opcion = leerOpcion(scanner);
@@ -68,24 +68,27 @@ public class Main {
     }
 
     private static void mostrarMenu() {
-        System.out.println("\n===== GESTION CLINICA - ESTRUCTURAS DE DATOS =====");
-        System.out.println("1. Presentacion del sistema y datos base");
-        System.out.println("2. Gestion de pacientes");
-        System.out.println("3. Gestion de citas y horarios");
+        System.out.println("\nGestión clínica");
+        System.out.println("1. Resumen de la clínica");
+        System.out.println("2. Gestión de pacientes");
+        System.out.println("3. Gestión de citas y horarios");
         System.out.println("4. Sala de espera de pacientes");
-        System.out.println("5. Historial reciente y seguimiento clinico");
-        System.out.println("6. Busquedas y ordenamientos");
-        System.out.println("7. Arbol binario de doctores");
+        System.out.println("5. Historial reciente y seguimiento clínico");
+        System.out.println("6. Búsquedas y ordenamientos");
+        System.out.println("7. Árbol binario de médicos");
         System.out.println("8. Tratamientos, recetas y pagos");
-        System.out.println("9. Persistencia, reportes y utilidades");
-        System.out.println("10. Demostracion completa AED");
+        System.out.println("9. Exportación CSV y reportes");
+        System.out.println("10. Demostración completa AED");
         System.out.println("0. Salir");
-        System.out.print("Seleccione una opcion: ");
+        System.out.print("Seleccione una opción: ");
     }
 
     private static int leerOpcion(Scanner scanner) {
+        if (!scanner.hasNextLine()) {
+            return 0;
+        }
         try {
-            return Integer.parseInt(scanner.nextLine());
+            return Integer.parseInt(scanner.nextLine().trim());
         } catch (NumberFormatException e) {
             return -1;
         }
@@ -132,10 +135,10 @@ public class Main {
                 ejecutarDemostracionCompleta(datos);
                 break;
             case 0:
-                System.out.println("\nSistema finalizado correctamente.");
+                System.out.println("\nFin de la sesión.");
                 break;
             default:
-                System.out.println("\nOpcion no valida.");
+                System.out.println("\nOpción no válida.");
                 break;
         }
     }
@@ -179,15 +182,15 @@ public class Main {
         // AED: se usa una copia temporal para demostrar eliminacion sin afectar el estado base del menu.
         PacienteService servicioTemporal = crearServicioTemporalPacientes(datos);
 
-        String dniABuscar = "00000001";
+        String dniABuscar = datos.paciente1.getDni();
         Paciente pacienteEncontrado = servicioTemporal.buscarPacientePorDni(dniABuscar);
 
         if (pacienteEncontrado != null) {
-            System.out.println("Paciente encontrado con exito");
+            System.out.println("Paciente encontrado.");
             pacienteEncontrado.mostrarDatos();
-            servicioTemporal.actualizarPaciente(dniABuscar, "900000099", "paciente.actualizado@chiletedevpath.test");
+            servicioTemporal.actualizarPaciente(dniABuscar, "900000099", "mariela.huaman.contacto@example.com");
         } else {
-            System.out.println("No se encontro ningun paciente con el DNI: " + dniABuscar);
+            System.out.println("No se encontró un paciente con ese DNI.");
         }
 
         servicioTemporal.eliminarPaciente(datos.paciente3.getDni());
@@ -263,10 +266,10 @@ public class Main {
         Doctor doctorEncontrado = busquedaDoctor.buscarPorCodigo(datos.doctores, datos.doctores.length, "DOC-002");
 
         if (doctorEncontrado != null) {
-            System.out.println("Doctor encontrado con exito");
+            System.out.println("Médico encontrado.");
             doctorEncontrado.mostrarDatos();
         } else {
-            System.out.println("Doctor no encontrado");
+            System.out.println("No se encontró al médico.");
         }
     }
 
@@ -291,7 +294,7 @@ public class Main {
             pacienteAtendido.mostrarDatos();
         }
 
-        System.out.println("\nCola despues de atender al primer paciente:");
+        System.out.println("\nCola después de atender al primer paciente:");
         colaTemporal.mostrarCola();
     }
 
@@ -301,7 +304,7 @@ public class Main {
 
         PilaHistorialCitas pilaTemporal = crearPilaTemporalCitas(datos);
 
-        System.out.println("\nCitas apiladas desde la mas reciente:");
+        System.out.println("\nCitas apiladas desde la más reciente:");
         pilaTemporal.mostrarPila();
 
         System.out.println("\nCita ubicada en la cima:");
@@ -316,7 +319,7 @@ public class Main {
             citaRetirada.mostrarDatos();
         }
 
-        System.out.println("\nPila despues de retirar la cita mas reciente:");
+        System.out.println("\nPila después de retirar la cita más reciente:");
         pilaTemporal.mostrarPila();
     }
 
@@ -330,7 +333,7 @@ public class Main {
         BubbleSortPacientes ordenamiento = new BubbleSortPacientes();
         ordenamiento.ordenarPorApellido(datos.pacienteService.getPacientes(), datos.pacienteService.getTotalPacientes());
 
-        System.out.println("\nPacientes despues de ordenar por apellido:");
+        System.out.println("\nPacientes después de ordenar por apellido:");
         datos.pacienteService.mostrarPacientes();
     }
 
@@ -347,7 +350,7 @@ public class Main {
         System.out.println("\nRecorrido postorden:");
         datos.arbolDoctores.recorrerPostOrden();
 
-        System.out.println("\nBusqueda en arbol por codigo:");
+        System.out.println("\nBúsqueda en arbol por codigo:");
         Doctor doctorEncontrado = datos.arbolDoctores.buscarDoctorPorCodigo("DOC-002");
         if (doctorEncontrado != null) {
             doctorEncontrado.mostrarDatos();
@@ -356,7 +359,7 @@ public class Main {
         System.out.println("\nEliminacion demostrativa en arbol temporal:");
         ArbolDoctoresBusqueda arbolTemporal = crearArbolTemporalDoctores(datos);
         arbolTemporal.eliminarDoctorPorCodigo("DOC-002");
-        System.out.println("Recorrido inorden despues de eliminar DOC-002:");
+        System.out.println("Recorrido inorden después de eliminar DOC-002:");
         arbolTemporal.recorrerInOrden();
     }
 
@@ -413,15 +416,15 @@ public class Main {
 
         ReporteRecursivo reporteRecursivo = new ReporteRecursivo();
 
-        System.out.println("\nPacientes mostrados con recursion:");
+        System.out.println("\nPacientes mostrados con recursión:");
         reporteRecursivo.mostrarPacientes(datos.pacienteService.getPacientes(), 0, datos.pacienteService.getTotalPacientes());
 
-        System.out.println("\nCitas mostradas con recursion:");
+        System.out.println("\nCitas mostradas con recursión:");
         reporteRecursivo.mostrarCitas(datos.citaService.getCitas(), 0, datos.citaService.getTotalCitas());
 
-        System.out.println("\nTotal de pacientes contado con recursion: "
+        System.out.println("\nTotal de pacientes contado con recursión: "
                 + reporteRecursivo.contarElementos(0, datos.pacienteService.getTotalPacientes()));
-        System.out.println("Total de citas contado con recursion: "
+        System.out.println("Total de citas contado con recursión: "
                 + reporteRecursivo.contarElementos(0, datos.citaService.getTotalCitas()));
     }
 
@@ -449,7 +452,7 @@ public class Main {
                 (citaActual, citaPivote) -> citaActual.getCodigo().compareToIgnoreCase(citaPivote.getCodigo())
         );
 
-        System.out.println("\nCitas despues de ordenar por codigo:");
+        System.out.println("\nCitas después de ordenar por codigo:");
         mostrarCodigosCitas(citasParaOrdenar);
     }
 
@@ -480,7 +483,7 @@ public class Main {
         // AED: MergeSort divide el arreglo de pagos y fusiona tramos ordenados por monto.
         mergeSortPagos.ordenarPorMonto(datos.pagoService.getPagos(), 0, datos.pagoService.getTotalPagos() - 1);
 
-        System.out.println("\nPagos despues de ordenar por monto:");
+        System.out.println("\nPagos después de ordenar por monto:");
         datos.pagoService.mostrarPagos();
     }
 
@@ -492,11 +495,16 @@ public class Main {
         ArchivoCita archivoCita = new ArchivoCita();
         ArchivoPago archivoPago = new ArchivoPago();
 
-        archivoPaciente.guardarPacientes("out/pacientes.csv", datos.pacienteService.getPacientes(), datos.pacienteService.getTotalPacientes());
-        archivoCita.guardarCitas("out/citas.csv", datos.citaService.getCitas(), datos.citaService.getTotalCitas());
-        archivoPago.guardarPagos("out/pagos.csv", datos.pagoService.getPagos(), datos.pagoService.getTotalPagos());
+        boolean pacientesExportados = archivoPaciente.guardarPacientes(
+                "out/pacientes.csv", datos.pacienteService.getPacientes(), datos.pacienteService.getTotalPacientes());
+        boolean citasExportadas = archivoCita.guardarCitas(
+                "out/citas.csv", datos.citaService.getCitas(), datos.citaService.getTotalCitas());
+        boolean pagosExportados = archivoPago.guardarPagos(
+                "out/pagos.csv", datos.pagoService.getPagos(), datos.pagoService.getTotalPagos());
 
-        System.out.println("Archivos CSV generados en la carpeta out");
+        if (pacientesExportados && citasExportadas && pagosExportados) {
+            System.out.println("Pacientes, citas y pagos exportados a out.");
+        }
 
         ReporteService reporteService = new ReporteService();
         // POO: Reportable permite generar reportes mediante una interfaz comun.
@@ -520,7 +528,7 @@ public class Main {
         System.out.println("DNI valido: " + validador.esDniValido(datos.paciente2.getDni()));
         System.out.println("Monto valido: " + validador.esMontoValido(datos.pago1.getMonto()));
         System.out.println("Texto valido: " + validador.esTextoValido(datos.paciente2.getNombres()));
-        System.out.println("Codigo generado: " + generadorCodigo.generar("PAC", 6));
+        System.out.println("Código generado: " + generadorCodigo.generar("PAC", 6));
         System.out.println("Fecha formateada: " + utilidadesFecha.formatearFecha(LocalDate.now()));
         System.out.println();
         datos.administrador.mostrarDatos();
@@ -553,34 +561,36 @@ public class Main {
 
         private final Consola consola = new Consola();
 
-        private final Paciente paciente1 = new Paciente("PAC-001", "00000001", "Paciente", "DevPath Uno", "900000001", "paciente.uno@chiletedevpath.test", 28);
-        private final Paciente paciente2 = new Paciente("PAC-002", "00000002", "Paciente", "DevPath Dos", "900000002", "paciente.dos@chiletedevpath.test", 20);
-        private final Paciente paciente3 = new Paciente("PAC-003", "00000003", "Paciente", "DevPath Tres", "900000003", "paciente.tres@chiletedevpath.test", 17);
-        private final Paciente paciente4 = new Paciente("PAC-004", "00000004", "Paciente", "DevPath Cuatro", "900000004", "paciente.cuatro@chiletedevpath.test", 21);
-        private final Paciente paciente5 = new Paciente("PAC-005", "00000005", "Paciente", "DevPath Cinco", "900000005", "paciente.cinco@chiletedevpath.test", 35);
+        private final Paciente paciente1 = new Paciente("PAC-001", "00000001", "Mariela", "Huamán", "900000001", "mariela.huaman@example.com", 28);
+        private final Paciente paciente2 = new Paciente("PAC-002", "00000002", "Diego", "Quispe", "900000002", "diego.quispe@example.com", 20);
+        private final Paciente paciente3 = new Paciente("PAC-003", "00000003", "Luciana", "Rojas", "900000003", "luciana.rojas@example.com", 17);
+        private final Paciente paciente4 = new Paciente("PAC-004", "00000004", "Mateo", "Salazar", "900000004", "mateo.salazar@example.com", 21);
+        private final Paciente paciente5 = new Paciente("PAC-005", "00000005", "Rosa", "Paredes", "900000005", "rosa.paredes@example.com", 35);
 
-        private final Doctor doctor1 = new Doctor("DOC-001", "10000001", "Doctor", "DevPath Uno", "910000001", "000555", "doctor.uno@chiletedevpath.test", Especialidad.MEDICINA_GENERAL, TurnoConsultaAmbulatoria.MANANA);
-        private final Doctor doctor2 = new Doctor("DOC-002", "10000002", "Doctor", "DevPath Dos", "910000002", "000556", "doctor.dos@chiletedevpath.test", Especialidad.DERMATOLOGIA, TurnoConsultaAmbulatoria.TARDE);
-        private final Doctor doctor3 = new Doctor("DOC-003", "10000003", "Doctor", "DevPath Tres", "910000003", "000557", "doctor.tres@chiletedevpath.test", Especialidad.TRAUMATOLOGIA, TurnoConsultaAmbulatoria.MANANA);
+        private final Doctor doctor1 = new Doctor("DOC-001", "10000001", "Elena", "Torres", "910000001", "000555", "elena.torres@example.com", Especialidad.MEDICINA_GENERAL, TurnoConsultaAmbulatoria.MANANA);
+        private final Doctor doctor2 = new Doctor("DOC-002", "10000002", "Andrés", "Vargas", "910000002", "000556", "andres.vargas@example.com", Especialidad.DERMATOLOGIA, TurnoConsultaAmbulatoria.TARDE);
+        private final Doctor doctor3 = new Doctor("DOC-003", "10000003", "Carmen", "Flores", "910000003", "000557", "carmen.flores@example.com", Especialidad.TRAUMATOLOGIA, TurnoConsultaAmbulatoria.MANANA);
         private final Doctor[] doctores = {doctor1, doctor2, doctor3};
 
-        private final Administrador administrador = new Administrador("ADM-001", "20000001", "Administrador", "DevPath", "920000001", "admin@chiletedevpath.test", "Coordinadora de admision");
+        private final Administrador administrador = new Administrador("ADM-001", "20000001", "Natalia", "Campos", "920000001", "natalia.campos@example.com", "Coordinadora de admisión");
 
-        private final Cita cita1 = new Cita("CIT-001", paciente2, doctor1, LocalDate.now(), LocalTime.now(), EstadoCita.PROGRAMADA, "Dolor de cuello");
-        private final Cita cita2 = new Cita("CIT-002", paciente2, doctor2, LocalDate.now(), LocalTime.now(), EstadoCita.PROGRAMADA, "Presencia de fiebre");
-        private final Cita cita3 = new Cita("CIT-003", paciente3, doctor3, LocalDate.now(), LocalTime.now(), EstadoCita.PROGRAMADA, "Control medico");
-        private final Cita cita4 = new Cita("CIT-004", paciente4, doctor2, LocalDate.now(), LocalTime.now(), EstadoCita.PROGRAMADA, "Control medico");
-        private final Cita cita5 = new Cita("CIT-005", paciente5, doctor1, LocalDate.now(), LocalTime.now(), EstadoCita.PROGRAMADA, "Control medico");
+        private final LocalDate lunesConsulta = LocalDate.of(2026, 6, 8);
 
-        private final Pago pago1 = new Boleta("PAG-001", cita1.getCodigo(), 120.00, TipoPago.EFECTIVO, LocalDate.now(), cita1.getPaciente().getDni());
-        private final Pago pago2 = new Factura("PAG-002", cita2.getCodigo(), 85.50, TipoPago.TARJETA, LocalDate.now(), "20111111111");
-        private final Pago pago3 = new Pago("PAG-003", cita3.getCodigo(), 160.00, TipoPago.TRANSFERENCIA, LocalDate.now());
-        private final Pago pago4 = new Boleta("PAG-004", cita4.getCodigo(), 70.00, TipoPago.EFECTIVO, LocalDate.now(), paciente4.getDni());
-        private final Pago pago5 = new Factura("PAG-005", cita5.getCodigo(), 140.00, TipoPago.TARJETA, LocalDate.now(), "20222222222");
+        private final Cita cita1 = new Cita("CIT-001", paciente2, doctor1, lunesConsulta, LocalTime.of(9, 0), EstadoCita.ATENDIDA, "Dolor de cuello");
+        private final Cita cita2 = new Cita("CIT-002", paciente2, doctor2, lunesConsulta.plusDays(4), LocalTime.of(15, 0), EstadoCita.ATENDIDA, "Erupción en el antebrazo");
+        private final Cita cita3 = new Cita("CIT-003", paciente3, doctor3, lunesConsulta, LocalTime.of(10, 30), EstadoCita.ATENDIDA, "Control por esguince de tobillo");
+        private final Cita cita4 = new Cita("CIT-004", paciente4, doctor2, lunesConsulta.plusDays(1), LocalTime.of(16, 0), EstadoCita.ATENDIDA, "Control de dermatitis");
+        private final Cita cita5 = new Cita("CIT-005", paciente5, doctor1, lunesConsulta.plusDays(2), LocalTime.of(11, 0), EstadoCita.ATENDIDA, "Consulta por tos persistente");
 
-        private final Tratamiento tratamiento1 = new Tratamiento("TRA-001", paciente2.getCodigo(), "Reposo y control por fiebre", 3);
-        private final Receta receta1 = new Receta("REC-001", tratamiento1.getCodigo(), "Paracetamol 500 mg", "Tomar cada 8 horas por 3 dias");
-        private final HistorialCita historialCita1 = new HistorialCita("HIS-001", paciente2.getCodigo(), "Paciente atendido por fiebre y derivado a tratamiento ambulatorio.");
+        private final Pago pago1 = new Boleta("PAG-001", cita1.getCodigo(), 120.00, TipoPago.EFECTIVO, cita1.getFecha(), cita1.getPaciente().getDni());
+        private final Pago pago2 = new Factura("PAG-002", cita2.getCodigo(), 85.50, TipoPago.TARJETA, cita2.getFecha(), "20111111111");
+        private final Pago pago3 = new Pago("PAG-003", cita3.getCodigo(), 160.00, TipoPago.TRANSFERENCIA, cita3.getFecha());
+        private final Pago pago4 = new Boleta("PAG-004", cita4.getCodigo(), 70.00, TipoPago.EFECTIVO, cita4.getFecha(), paciente4.getDni());
+        private final Pago pago5 = new Factura("PAG-005", cita5.getCodigo(), 140.00, TipoPago.TARJETA, cita5.getFecha(), "20222222222");
+
+        private final Tratamiento tratamiento1 = new Tratamiento("TRA-001", paciente2.getCodigo(), "Reposo y control por dolor cervical", 3);
+        private final Receta receta1 = new Receta("REC-001", tratamiento1.getCodigo(), "Paracetamol 500 mg", "Tomar cada 8 horas por 3 días");
+        private final HistorialCita historialCita1 = new HistorialCita("HIS-001", paciente2.getCodigo(), "Consulta por dolor cervical. Se indicó control ambulatorio.");
 
         private final PacienteService pacienteService = new PacienteService();
         private final MatrizHorarios matrizHorarios = new MatrizHorarios(doctor1, doctor2, doctor3);
@@ -589,8 +599,6 @@ public class Main {
 
         private final ListaPacientes listaPacientes = new ListaPacientes();
         private final ListaCitas listaCitas = new ListaCitas();
-        private final ColaPacientes colaPacientes = new ColaPacientes();
-        private final PilaHistorialCitas pilaHistorialCitas = new PilaHistorialCitas();
         private final ArbolDoctoresBusqueda arbolDoctores = new ArbolDoctoresBusqueda();
 
         private DatosSistema() {
@@ -610,11 +618,9 @@ public class Main {
         }
 
         private void cargarCitas() {
-            citaService.registrarCita(cita1, 1);
-            citaService.registrarCita(cita2, 5);
-            citaService.registrarCita(cita3, 1);
-            citaService.registrarCita(cita4, 2);
-            citaService.registrarCita(cita5, 3);
+            for (Cita cita : new Cita[]{cita1, cita2, cita3, cita4, cita5}) {
+                citaService.registrarCita(cita, cita.getFecha().getDayOfWeek().getValue());
+            }
         }
 
         private void cargarPagos() {
@@ -639,12 +645,6 @@ public class Main {
             listaCitas.insertarCita(cita4);
             listaCitas.insertarCita(cita5);
 
-            colaPacientes.encolar(paciente2);
-            colaPacientes.encolar(paciente3);
-
-            pilaHistorialCitas.apilar(cita1);
-            pilaHistorialCitas.apilar(cita2);
-            pilaHistorialCitas.apilar(cita3);
 
             arbolDoctores.insertarDoctor(doctor2);
             arbolDoctores.insertarDoctor(doctor1);

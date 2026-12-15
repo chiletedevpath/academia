@@ -1,7 +1,17 @@
+
+# Archivos compilados
 bin/
 out/
 *.class
+
+# Eclipse
 .classpath
 .project
 .settings/
 
+# IntelliJ IDEA
+.idea/
+*.iml
+
+# Visual Studio Code
+.vscode/
