@@ -1,4 +1,3 @@
--- =====================================================
 -- PROYECTO: ComidaPerucha
 -- CURSO: Base de Datos II
 -- SCRIPT: 25_seed_volume_nodos.sql
@@ -11,7 +10,6 @@
 --   comidaperucha_nodo_cocina_norte_db
 --   comidaperucha_nodo_cocina_sur_db
 --   comidaperucha_nodo_cocina_este_db
--- =====================================================
 
 -- IMPORTANTE:
 -- Este script es opcional y debe ejecutarse despues de:
@@ -19,7 +17,6 @@
 -- 24_seed_volume_central.sql
 --
 -- Debe ejecutarse en cada base nodo/local, no en la central.
--- =====================================================
 
 DO $$
 DECLARE
@@ -216,9 +213,7 @@ BEGIN
     RAISE NOTICE 'Datos de volumen cargados correctamente en nodo: %', v_nombre_nodo;
 END $$;
 
--- =====================================================
 -- 8. CONSULTAS DE VERIFICACION
--- =====================================================
 
 SELECT 'inventario' AS tabla, COUNT(*) AS total FROM inventario
 UNION ALL
@@ -230,7 +225,6 @@ SELECT 'pagos', COUNT(*) FROM pagos
 UNION ALL
 SELECT 'movimientos_inventario', COUNT(*) FROM movimientos_inventario;
 
--- =====================================================
 -- FIN DEL SCRIPT 25_seed_volume_nodos.sql
 --
 -- Resultado esperado despues de ejecutar en cada nodo:
@@ -242,4 +236,3 @@ SELECT 'movimientos_inventario', COUNT(*) FROM movimientos_inventario;
 --
 -- Luego refrescar o volver a validar vistas distribuidas,
 -- exportaciones MongoDB y job Spark.
--- =====================================================

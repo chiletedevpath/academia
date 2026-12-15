@@ -11,21 +11,8 @@
     <groupId>com.chiletedevpath</groupId>
     <artifactId>comidaperucha-backend-api</artifactId>
     <version>0.0.1-SNAPSHOT</version>
-    <name>comidaperucha-backend-api</name>
-    <description>comidaperucha-backend-api</description>
-    <url/>
-    <licenses>
-        <license/>
-    </licenses>
-    <developers>
-        <developer/>
-    </developers>
-    <scm>
-        <connection/>
-        <developerConnection/>
-        <tag/>
-        <url/>
-    </scm>
+    <name>ComidaPerucha Backend API</name>
+    <description>API REST de consulta de catálogos y reportes distribuidos de ComidaPerucha.</description>
     <properties>
         <java.version>17</java.version>
     </properties>

@@ -1,10 +1,7 @@
-// =====================================================
-// DEMO DE SUSTENTACION MONGODB
-// Proyecto: ComidaPerucha - Base de Datos II
-// Motor: MongoDB instalado localmente
-// Ejecutar desde la raiz del proyecto:
+// Consultas de sustentación. Importa las seis colecciones antes de ejecutar
+// el guion: getIndexes() requiere que existan en la base documental.
+// Desde la raíz del proyecto:
 // mongosh "mongodb://localhost:27017" mongodb/scripts/demo_sustentacion_mongodb.js
-// =====================================================
 
 const dbx = db.getSiblingDB("comidaperucha_nosql_db");
 

@@ -36,7 +36,7 @@ public class CitaService {
 
         // Si el doctor no esta en la matriz, la cita no se registra.
         if (filaDoctor == -1) {
-            System.out.println("\nMedico no asignado");
+            System.out.println("\nEl médico no figura en la agenda.");
             return;
         }
 
@@ -49,12 +49,12 @@ public class CitaService {
 
                 // La matriz cuenta la cita en la fila del doctor y columna del dia.
                 matrizHorarios.registrarCitaEnMatriz(filaDoctor, columnaDia - 1);
-                System.out.println("\nCita registrada correctamente");
+                System.out.println("\nCita registrada.");
             } else {
-                System.out.println("\nPosicion incorrecta");
+                System.out.println("\nEl día está fuera del rango de la agenda.");
             }
         } else {
-            System.out.println("\nNo hay espacio para mas citas");
+            System.out.println("\nNo hay espacio para más citas");
         }
     }
 

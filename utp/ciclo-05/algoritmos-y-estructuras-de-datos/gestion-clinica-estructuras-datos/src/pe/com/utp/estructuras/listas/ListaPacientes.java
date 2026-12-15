@@ -83,7 +83,7 @@ public class ListaPacientes implements TADListaPacientes {
         if (inicio.getPaciente().getDni().equals(dni)) {
             inicio = inicio.getSiguiente();
             tamanioListaPacientes--;
-            System.out.println("Paciente eliminado correctamente");
+            System.out.println("Paciente eliminado");
             return;
         }
 
@@ -106,7 +106,7 @@ public class ListaPacientes implements TADListaPacientes {
         // anterior salta al nodo eliminado y apunta al siguiente.
         anterior.setSiguiente(actual.getSiguiente());
         tamanioListaPacientes--;
-        System.out.println("Paciente eliminado correctamente");
+        System.out.println("Paciente eliminado");
     }
 
     @Override

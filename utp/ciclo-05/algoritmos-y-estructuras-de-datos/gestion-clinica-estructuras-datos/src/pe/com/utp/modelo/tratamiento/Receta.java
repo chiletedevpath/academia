@@ -23,10 +23,10 @@ public class Receta {
 
     public void mostrarDatos() {
         System.out.println("----- DATOS DE LA RECETA -----");
-        System.out.println("Codigo: " + codigo);
-        System.out.println("Codigo de tratamiento: " + codigoTratamiento);
+        System.out.println("Código: " + codigo);
+        System.out.println("Código de tratamiento: " + codigoTratamiento);
         System.out.println("Medicamento: " + medicamento);
-        System.out.println("Indicacion: " + indicacion);
+        System.out.println("Indicación: " + indicacion);
     }
 
     public String getCodigo() {

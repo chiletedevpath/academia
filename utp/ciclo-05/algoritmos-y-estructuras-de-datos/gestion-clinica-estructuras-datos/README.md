@@ -1,150 +1,198 @@
+<!-- Plantilla: CDP-R03 | Versión: 1.2.0 -->
+
 # Gestión Clínica con Estructuras de Datos
 
-Sistema académico en Java para simular la gestión básica de una clínica y demostrar la aplicación de estructuras de datos, algoritmos y Programación Orientada a Objetos.
+Aplicación de consola desarrollada en Java que representa procesos de gestión clínica mediante algoritmos, estructuras de datos y programación orientada a objetos. Permite ejecutar escenarios demostrativos relacionados con pacientes, citas médicas, salas de espera, tratamientos y pagos.
 
-El proyecto corresponde al curso **Algoritmos y Estructuras de Datos** de la UTP. Está desarrollado como aplicación de consola orientada a sustentación académica.
+Forma parte de la colección de proyectos UTP de Chilete DevPath.
 
-## Aviso de publicación
+## Funcionalidades
 
-Este proyecto documenta una práctica académica desarrollada por Adrián Pisco como parte de su proceso formativo. No representa una publicación oficial de la universidad ni de una institución de salud.
+- Registro, consulta, búsqueda, actualización y eliminación de pacientes mediante escenarios precargados.
+- Registro de citas y contabilización de citas por médico y día.
+- Simulación de salas de espera mediante colas FIFO.
+- Consulta del historial reciente de citas mediante pilas LIFO.
+- Organización, búsqueda y eliminación de médicos mediante un árbol binario de búsqueda.
+- Ordenamiento de pacientes, citas y pagos.
+- Representación de tratamientos, recetas e historiales clínicos.
+- Procesamiento de pagos y representación de boletas y facturas.
+- Generación de reportes y exportación de información a archivos CSV.
 
-Los datos usados son ficticios y existen solo para demostrar estructuras, algoritmos y organización de código. No deben interpretarse como información clínica real.
+## Arquitectura del sistema
 
-## Contexto académico
+La aplicación utiliza una organización modular por responsabilidades. La clase `Main` coordina el menú y los escenarios demostrativos, mientras que los servicios administran las operaciones sobre las entidades del dominio clínico.
 
-| Dato | Detalle |
-|---|---|
-| Institución | Universidad Tecnológica del Perú |
-| Curso | Algoritmos y Estructuras de Datos |
-| Ciclo | V |
-| Tipo | Proyecto final académico |
-| Caso de estudio | Gestión clínica académica |
-| Lenguaje | Java |
-| Interfaz | Consola |
+Las estructuras de datos y los algoritmos cuentan con implementaciones independientes. Las interfaces establecen contratos para las operaciones de registro, procesamiento de pagos, generación de reportes y tipos abstractos de datos.
 
-## Objetivo
+La información se administra en memoria y puede exportarse mediante clases destinadas al manejo de archivos CSV.
 
-Representar procesos clínicos y administrativos mediante estructuras de datos vistas en el curso. El sistema trabaja con pacientes, doctores, citas, horarios, sala de espera, historial reciente, pagos, tratamientos, reportes y exportación CSV.
+## Estructura del proyecto
 
-El objetivo no es reemplazar un sistema clínico real, sino demostrar criterio técnico al elegir estructuras de datos para un caso práctico.
+El código fuente se encuentra organizado bajo el paquete `pe.com.utp`.
 
-## Alcance funcional
+| Paquete        | Responsabilidad                                                  |
+| -------------- | ---------------------------------------------------------------- |
+| `app`          | Punto de entrada y coordinación de los escenarios.               |
+| `algoritmos`   | Búsqueda, ordenamiento y recursividad.                           |
+| `estructuras`  | Listas enlazadas, colas, pilas, matrices y árboles.              |
+| `interfaces`   | Contratos de operaciones y tipos abstractos de datos.            |
+| `modelo`       | Entidades del dominio clínico y enumeraciones.                   |
+| `persistencia` | Exportación de pacientes, citas y pagos.                         |
+| `servicios`    | Operaciones de registro, consulta y generación de reportes.      |
+| `util`         | Funciones auxiliares de consola, fechas, códigos y validaciones. |
 
-| Módulo | Responsabilidad |
-|---|---|
-| Pacientes | Registrar, mostrar, buscar, actualizar y eliminar pacientes. |
-| Citas y horarios | Registrar citas y contabilizar horarios por doctor y día. |
-| Sala de espera | Simular atención de pacientes mediante una cola FIFO. |
-| Historial reciente | Registrar seguimiento de citas mediante una pila LIFO. |
-| Doctores | Organizar doctores mediante un árbol binario de búsqueda. |
-| Búsquedas | Aplicar búsqueda lineal sobre datos del dominio. |
-| Ordenamientos | Aplicar Bubble Sort, QuickSort y MergeSort. |
-| Tratamientos y pagos | Modelar recetas, tratamientos, boletas y facturas. |
-| Reportes | Mostrar información consolidada para sustentación. |
-| Persistencia | Exportar pacientes, citas y pagos a archivos CSV. |
+### Estructuras de datos
 
-## Conceptos aplicados
+| Estructura | Implementación | Aplicación |
+| --- | --- | --- |
+| Arreglo unidimensional | `PacienteService`, `CitaService`, `PagoService` | Almacenamiento de pacientes, citas y pagos. |
+| Matriz | `MatrizHorarios` | Conteo de citas por médico y día laboral. |
+| Lista enlazada simple | `ListaPacientes`, `ListaCitas` | Organización y recorrido de pacientes y citas. |
+| Cola FIFO | `ColaPacientes` | Simulación del orden de atención. |
+| Pila LIFO | `PilaHistorialCitas` | Consulta y retiro de citas recientes. |
+| Árbol binario de búsqueda | `ArbolDoctoresBusqueda` | Organización de médicos por código. |
 
-- Programación Orientada a Objetos.
-- Encapsulamiento, herencia, abstracción, interfaces y polimorfismo.
-- Arreglos y matrices.
-- Tipos abstractos de datos.
-- Listas enlazadas.
-- Colas FIFO.
-- Pilas LIFO.
-- Árbol binario de búsqueda.
-- Búsqueda lineal.
-- Recursividad.
-- Bubble Sort, QuickSort y MergeSort.
-- Persistencia simple mediante CSV.
+El árbol binario de búsqueda permite insertar, buscar y eliminar médicos, además de efectuar recorridos en preorden, inorden y postorden.
 
-Para estudiar los conceptos desde el enfoque de Chilete DevPath, revisar el [glosario técnico](GLOSARIO.md).
+### Algoritmos implementados
 
-## Arquitectura
+| Algoritmo | Implementación | Aplicación | Complejidad temporal |
+| --- | --- | --- | --- |
+| Búsqueda lineal | `BusquedaPaciente`, `BusquedaDoctor` | Localización por DNI o código. | O(n), peor caso |
+| Bubble Sort | `BubbleSortPacientes` | Ordenamiento por apellido. | O(n²) |
+| QuickSort | `QuickSort` | Ordenamiento de citas por código mediante `Comparator`. | O(n log n) promedio; O(n²) peor caso |
+| MergeSort | `MergeSortPagos` | Ordenamiento de pagos por monto. | O(n log n) |
+| Recursividad | `ReporteRecursivo` | Recorrido y conteo de pacientes y citas. | O(n) |
 
-```txt
-gestion-clinica-estructuras-datos/
-|-- src/pe/com/utp/
-|   |-- app/              # Punto de entrada y menú de sustentación
-|   |-- algoritmos/       # Búsqueda, ordenamiento y recursividad
-|   |-- estructuras/      # Listas, colas, pilas, matrices y árboles
-|   |-- interfaces/       # Contratos y TAD usados por las estructuras
-|   |-- modelo/           # Entidades del dominio clínico
-|   |-- persistencia/     # Exportación simple a CSV
-|   |-- servicios/        # Lógica de aplicación
-|   `-- util/             # Apoyo para consola, fechas, códigos y validaciones
-|-- GLOSARIO.md
-|-- README.md
-`-- .gitignore
-```
+Las complejidades indicadas corresponden al análisis teórico de los algoritmos implementados, no a mediciones de rendimiento.
 
-## Componentes principales
+## Tecnologías y recursos
 
-| Componente | Responsabilidad técnica |
-|---|---|
-| `Main` | Coordina el menú por consola y la demostración completa del sistema. |
-| `PacienteService` | Administra pacientes y operaciones principales sobre el arreglo base. |
-| `CitaService` | Gestiona citas usando almacenamiento en memoria. |
-| `MatrizHorarios` | Representa disponibilidad o carga de citas por doctor y día. |
-| `ListaPacientes` / `ListaCitas` | Implementan listas enlazadas simples para datos del dominio. |
-| `ColaPacientes` | Implementa la sala de espera con comportamiento FIFO. |
-| `PilaHistorialCitas` | Implementa seguimiento reciente con comportamiento LIFO. |
-| `ArbolDoctoresBusqueda` | Implementa inserción, búsqueda, eliminación y recorridos de doctores. |
-| `QuickSort`, `BubbleSortPacientes`, `MergeSortPagos` | Ordenan datos del dominio para sustentar algoritmos. |
-| `ArchivoPaciente`, `ArchivoCita`, `ArchivoPago` | Exportan datos del sistema a archivos CSV. |
+| Tecnología o recurso | Versión o referencia | Responsabilidad |
+| --- | --- | --- |
+| Java | Compatibilidad de compilación con Java 17 | Lenguaje de programación. |
+| Java Standard Library | Java SE | Consola, fechas, archivos y comparadores. |
+| OpenJDK | 21, entorno verificado | Compilación y ejecución. |
+| CSV | UTF-8 | Exportación de información. |
 
-## Menú de sustentación
+El proyecto aplica encapsulamiento, herencia, abstracción, polimorfismo, interfaces, genéricos y tipos abstractos de datos.
 
-El punto de entrada es:
+Las estructuras y los algoritmos principales están implementados directamente en Java, sin bibliotecas externas.
 
-```txt
-src/pe/com/utp/app/Main.java
-```
+## Modelo de datos
 
-La opción principal para revisar el flujo completo es:
+El dominio está representado mediante clases y relaciones entre objetos.
 
-```txt
-10. Demostración completa AED
-```
+| Entidad             | Responsabilidad                                                  |
+| ------------------- | ---------------------------------------------------------------- |
+| `Persona`           | Clase abstracta que reúne los atributos comunes de las personas. |
+| `Paciente`          | Información personal y edad.                                     |
+| `Doctor`            | Especialidad, código profesional y turno de atención.            |
+| `Administrador`     | Representación del personal administrativo.                      |
+| `Cita`              | Relación entre paciente y médico, fecha, hora, motivo y estado.  |
+| `HistorialCita`     | Registro descriptivo de observaciones clínicas.                  |
+| `Tratamiento`       | Descripción y duración de un tratamiento asociado al paciente.   |
+| `Receta`            | Medicamento e indicaciones asociadas al tratamiento.             |
+| `Pago`              | Información económica asociada a una cita.                       |
+| `Boleta`, `Factura` | Especializaciones de la clase `Pago`.                            |
 
-## Ejecución local
+Los servicios almacenan hasta 100 pacientes, 20 citas y 50 pagos mediante arreglos de capacidad fija.
 
-Desde la raíz del proyecto:
+La matriz de horarios representa tres médicos y cinco días laborales.
+
+### Exportación de datos
+
+La aplicación genera los siguientes archivos:
+
+| Archivo             | Contenido                                  |
+| ------------------- | ------------------------------------------ |
+| `out/pacientes.csv` | Información de pacientes.                  |
+| `out/citas.csv`     | Citas y referencias a pacientes y médicos. |
+| `out/pagos.csv`     | Pagos asociados a citas.                   |
+
+Los archivos se generan en UTF-8 y se sobrescriben al ejecutar nuevamente la exportación. No existe un mecanismo de importación de estos datos.
+
+## Requisitos
+
+- JDK 17 o posterior.
+- Terminal con acceso a los comandos `java` y `javac`.
+
+No requiere gestores de dependencias, bases de datos ni conexión a Internet.
+
+## Compilación y ejecución
+
+Desde la raíz del proyecto, ejecutar en PowerShell:
 
 ```powershell
-javac -encoding UTF-8 -d out (Get-ChildItem -Recurse -Filter *.java).FullName
-java -cp out pe.com.utp.app.Main
+$fuentes = Get-ChildItem -Path src -Recurse -File -Filter *.java |
+    Select-Object -ExpandProperty FullName
+
+javac --release 17 -encoding UTF-8 -d out $fuentes
+
+if ($LASTEXITCODE -eq 0) {
+    java -cp out pe.com.utp.app.Main
+}
 ```
 
-## Estado actual
+La aplicación inicia con cinco pacientes, tres médicos, cinco citas y cinco pagos de ejemplo.
 
-Proyecto terminado como entrega académica.
+### Menú principal
 
-| Punto | Estado |
-|---|---|
-| Modelos principales | Implementado |
-| Servicios de pacientes, citas, pagos y reportes | Implementado |
-| Menú por consola | Implementado |
-| Estructuras de datos | Implementado |
-| Búsquedas y ordenamientos | Implementado |
-| Exportación CSV | Implementado |
-| Validación manual por menú | Implementado |
+| Opción | Operación                                                   |
+| ------ | ----------------------------------------------------------- |
+| 1      | Resumen de la clínica.                                      |
+| 2      | Gestión de pacientes.                                       |
+| 3      | Gestión de citas y horarios.                                |
+| 4      | Sala de espera de pacientes.                                |
+| 5      | Historial reciente y seguimiento clínico.                   |
+| 6      | Búsquedas y ordenamientos.                                  |
+| 7      | Árbol binario de médicos.                                   |
+| 8      | Tratamientos, recetas y pagos.                              |
+| 9      | Exportación CSV y reportes.                                 |
+| 10     | Demostración completa de algoritmos y estructuras de datos. |
+| 0      | Finalizar la sesión.                                        |
 
-## Fuera de alcance
+Las opciones ejecutan escenarios definidos en el código. No requieren introducir información clínica adicional.
 
-Este proyecto no incluye base de datos, interfaz gráfica, autenticación de usuarios ni persistencia completa con lectura desde archivos. Trabaja principalmente en memoria y usa exportación CSV como evidencia académica.
+## Validación
 
-No debe usarse para registrar, procesar o almacenar información real de pacientes, doctores, pagos o atenciones médicas.
+La aplicación fue compilada con compatibilidad para Java 17 y ejecutada mediante OpenJDK 21.
 
-## Mejoras futuras
+Las pruebas funcionales por consola comprobaron los siguientes escenarios:
 
-- Agregar pruebas automatizadas si el alcance del curso lo permite.
-- Permitir carga inicial desde archivos CSV.
-- Fortalecer validaciones de entrada.
-- Separar mejor ejecución de demostración y operación interactiva.
+| Comprobación                                              | Resultado |
+| --------------------------------------------------------- | --------- |
+| Compilación del código fuente                             | Correcto  |
+| Ejecución de las diez opciones del menú                   | Correcto  |
+| Búsqueda de pacientes y médicos                           | Correcto  |
+| Conteo de citas mediante la matriz de horarios            | Correcto  |
+| Atención mediante cola FIFO                               | Correcto  |
+| Retiro de citas mediante pila LIFO                        | Correcto  |
+| Recorrido y eliminación demostrativa en el árbol binario  | Correcto  |
+| Ordenamiento mediante Bubble Sort, QuickSort y MergeSort  | Correcto  |
+| Conteo recursivo de pacientes y citas                     | Correcto  |
+| Exportación de pacientes, citas y pagos                   | Correcto  |
+| Manejo de opciones no válidas y finalización de la sesión | Correcto  |
 
-## Relación con Chilete DevPath
+La exportación generó tres archivos CSV con cinco registros de datos cada uno.
 
-Este proyecto forma parte de `academia` porque conserva evidencia de aprendizaje aplicada a Java, POO, algoritmos y estructuras de datos.
+## Limitaciones
 
-La progresión didáctica relacionada se encuentra en [Estructuras de datos](https://github.com/chiletedevpath/aprendizaje/tree/main/04-estructuras-datos) y [Algoritmos](https://github.com/chiletedevpath/aprendizaje/tree/main/05-algoritmos).
+- La aplicación ejecuta escenarios académicos precargados y no dispone de formularios de registro libre.
+- Los servicios principales utilizan arreglos de capacidad fija.
+- La matriz de horarios contabiliza citas, pero no constituye un sistema completo de disponibilidad médica.
+- La información se administra en memoria y no se recupera desde los archivos CSV.
+- No incorpora una interfaz gráfica, base de datos, autenticación ni autorización de usuarios.
+- Las boletas y facturas representan entidades del modelo y no constituyen comprobantes tributarios oficiales.
+
+## Documentación
+
+- [Glosario técnico](GLOSARIO.md).
+- [Estructuras de datos](https://github.com/chiletedevpath/aprendizaje/tree/main/04-estructuras-datos).
+- [Algoritmos](https://github.com/chiletedevpath/aprendizaje/tree/main/05-algoritmos).
+
+## Procedencia
+
+Proyecto académico desarrollado por Adrián Pisco Soto durante el quinto ciclo de Ingeniería de Sistemas e Informática de la Universidad Tecnológica del Perú (UTP), en el curso Algoritmos y Estructuras de Datos.
+
+Los datos utilizados son ficticios.

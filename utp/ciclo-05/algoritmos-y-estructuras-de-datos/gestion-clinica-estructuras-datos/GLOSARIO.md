@@ -1,56 +1,83 @@
-# Glosario técnico | Gestión Clínica con Estructuras de Datos
+<!-- Plantilla: CDP-G01 | Versión: 1.0.0 -->
 
-Este glosario explica los conceptos usados en **Gestión Clínica con Estructuras de Datos** con lenguaje claro y relación directa con el código.
+# Glosario — Gestión Clínica con Estructuras de Datos
 
-No busca repetir teoría de memoria. Su objetivo es ayudar a responder tres preguntas durante la revisión o sustentación: qué significa el concepto, dónde aparece y qué problema ayuda a resolver.
+Referencia de los términos técnicos utilizados en el proyecto, sus definiciones y su aplicación en la implementación.
 
-## Cómo usar este glosario
+## Programación orientada a objetos
 
-- Para estudiar: lee la explicación y luego ubica la clase relacionada.
-- Para sustentar: usa la aplicación como puente entre teoría y código.
-- Para revisar el proyecto: confirma que cada concepto tenga una implementación visible.
-- Para practicar: intenta explicar cada término con tus propias palabras antes de leer la aplicación.
-
-## Programación Orientada a Objetos
-
-| Concepto | Explicación | Aplicación en el proyecto |
-|---|---|---|
-| Clase | Molde que define datos y comportamientos de una entidad. | `Paciente`, `Doctor`, `Cita`, `Pago`, `Tratamiento`. |
-| Objeto | Elemento concreto creado a partir de una clase. | Cada paciente, cita, doctor o pago usado durante la ejecución. |
-| Encapsulamiento | Protege los datos internos y controla el acceso mediante métodos. | Modelos con atributos privados y métodos de acceso. |
-| Herencia | Reutiliza atributos y comportamientos comunes desde una clase base. | `Paciente`, `Doctor` y `Administrador` heredan de `Persona`. |
-| Abstracción | Representa lo esencial de una entidad sin cargar detalles innecesarios. | `Persona` concentra datos comunes de personas del sistema. |
-| Polimorfismo | Permite manejar objetos relacionados mediante comportamientos compatibles. | `Boleta` y `Factura` especializan el comportamiento de `Pago`. |
-| Interfaz | Contrato que define operaciones que una clase debe cumplir. | `Registrable`, `Pagable`, `Reportable` y los TAD del proyecto. |
+| Término | Definición | Aplicación en el proyecto | Fuente |
+| --- | --- | --- | --- |
+| Abstracción | Representación de las características esenciales de una entidad. | La clase abstracta `Persona` reúne características comunes de pacientes, médicos y administradores. | [1] |
+| Encapsulamiento | Control del acceso al estado interno de un objeto mediante operaciones definidas. | Atributos privados y métodos de acceso de las clases del modelo. | [1] |
+| Genéricos | Mecanismo que permite parametrizar tipos y métodos, favoreciendo la reutilización y la seguridad de tipos. | Interfaz `Registrable<T>` y métodos genéricos de `QuickSort`. | [1] |
+| Herencia | Mecanismo que permite especializar una clase a partir de otra. | `Paciente`, `Doctor` y `Administrador` heredan de `Persona`; `Boleta` y `Factura` heredan de `Pago`. | [1] |
+| Interfaz | Contrato que define operaciones que pueden implementar diferentes clases. | Interfaces `Registrable`, `Pagable`, `Reportable` y los tipos abstractos de datos. | [1] |
+| Polimorfismo | Capacidad de ejecutar comportamientos diferentes mediante un tipo común. | Sobrescritura del método `mostrarDatos()` en las clases derivadas. | [1] |
 
 ## Estructuras de datos
 
-| Concepto | Explicación | Aplicación en el proyecto |
-|---|---|---|
-| Arreglo | Estructura de tamaño fijo que guarda elementos por posición. | Base de pacientes, citas y pagos en los servicios principales. |
-| Matriz | Arreglo bidimensional organizado en filas y columnas. | `MatrizHorarios` relaciona doctores con días de atención. |
-| Nodo | Unidad que guarda un dato y una referencia hacia otro elemento. | `NodoPaciente`, `NodoCita` y `NodoDoctor`. |
-| Lista enlazada | Estructura dinámica formada por nodos conectados. | `ListaPacientes` y `ListaCitas`. |
-| Cola | Estructura FIFO: atiende primero al dato que ingresó primero. | `ColaPacientes` simula la sala de espera. |
-| Pila | Estructura LIFO: atiende primero al dato que ingresó último. | `PilaHistorialCitas` gestiona citas recientes. |
-| Árbol binario de búsqueda | Estructura no lineal que organiza datos para insertar, buscar y recorrer con criterio. | `ArbolDoctoresBusqueda` organiza doctores. |
-| TAD | Tipo Abstracto de Datos que define operaciones sin depender de una implementación única. | Interfaces `TADListaPacientes`, `TADListaCitas`, `TADColaPacientes`, `TADPilaHistorialCitas` y `TADArbolDoctores`. |
+| Término | Definición | Aplicación en el proyecto | Fuente |
+| --- | --- | --- | --- |
+| Árbol binario de búsqueda (ABB) | Árbol binario que mantiene una relación de orden entre las claves de sus nodos. | `ArbolDoctoresBusqueda` permite insertar, buscar, eliminar y recorrer médicos por código. | [2] |
+| Arreglo | Estructura de longitud fija cuyos elementos son accesibles mediante índices. | Almacenamiento de registros en `PacienteService`, `CitaService` y `PagoService`. | [1] |
+| Cola (FIFO) | Estructura que retira los elementos en el mismo orden en que ingresaron. | `ColaPacientes` representa el orden de atención en la sala de espera. | [2] |
+| Lista enlazada simple | Secuencia de nodos con referencias hacia el siguiente elemento. | `ListaPacientes` y `ListaCitas` permiten almacenar, buscar y recorrer registros. | [2] |
+| Matriz | Estructura bidimensional organizada en filas y columnas. | `MatrizHorarios` utiliza un arreglo `int[][]` para contabilizar citas por médico y día laboral. | [1] |
+| Pila (LIFO) | Estructura que retira primero el último elemento incorporado. | `PilaHistorialCitas` administra las citas recientes mediante operaciones de apilamiento y desapilamiento. | [2] |
+| Tipo abstracto de datos (TAD) | Especificación de datos y operaciones independiente de su implementación. | Interfaces que definen las operaciones de listas, colas, pilas y árboles. | [2] |
 
-## Algoritmos
+## Algoritmos y complejidad computacional
 
-| Concepto | Explicación | Aplicación en el proyecto |
-|---|---|---|
-| Búsqueda lineal | Recorre elementos uno por uno hasta encontrar una coincidencia. | Búsqueda de pacientes y doctores. |
-| Recursividad | Resuelve una tarea dividiéndola en llamadas más pequeñas del mismo método. | `ReporteRecursivo` recorre y cuenta elementos. |
-| Bubble Sort | Ordena comparando elementos vecinos e intercambiándolos si corresponde. | `BubbleSortPacientes` ordena pacientes. |
-| QuickSort | Ordena usando un pivote y dividiendo el problema en partes menores. | `QuickSort` ordena datos usando `Comparator`. |
-| MergeSort | Ordena dividiendo, resolviendo y fusionando subconjuntos. | `MergeSortPagos` ordena pagos por monto. |
-| Comparator | Interfaz de Java que define cómo comparar dos objetos. | Permite ordenar objetos por atributos específicos. |
+| Término | Definición | Aplicación en el proyecto | Fuente |
+| --- | --- | --- | --- |
+| Bubble Sort | Ordenamiento mediante comparaciones e intercambios de elementos adyacentes. | `BubbleSortPacientes` ordena pacientes por apellido. | [2], [3] |
+| Búsqueda lineal | Búsqueda que examina secuencialmente los elementos de una colección. | `BusquedaPaciente` y `BusquedaDoctor` localizan registros por DNI o código. | [2] |
+| Comparador | Mecanismo que establece un criterio de ordenamiento entre objetos. | `QuickSort` utiliza la interfaz `Comparator<T>` para ordenar citas por código. | [4] |
+| Complejidad espacial | Crecimiento de la memoria requerida respecto del tamaño de entrada. | Análisis de los arreglos auxiliares de MergeSort y las llamadas recursivas. | [2], [3] |
+| Complejidad temporal | Crecimiento del costo computacional respecto del tamaño de entrada. | Análisis de búsquedas, ordenamientos y recorridos. | [2], [3] |
+| Divide y vencerás | Estrategia que resuelve un problema mediante subproblemas menores. | Implementaciones de QuickSort y MergeSort. | [2] |
+| Estabilidad | Propiedad de conservar el orden relativo de elementos con claves equivalentes. | Implementaciones de `BubbleSortPacientes` y `MergeSortPagos`. | [2], [3] |
+| MergeSort | Ordenamiento basado en la división y fusión de segmentos ordenados. | `MergeSortPagos` organiza los pagos de menor a mayor monto. | [2], [3] |
+| Notación Big O | Cota superior asintótica del crecimiento de una función. | Representación de la complejidad de los algoritmos y estructuras de datos. | [2], [3] |
+| QuickSort | Ordenamiento basado en la partición de elementos respecto de un pivote. | `QuickSort` ordena citas utilizando el último elemento del segmento como pivote. | [2], [3] |
+| Recursividad | Técnica que resuelve problemas mediante llamadas a la misma función o método sobre instancias menores. | `ReporteRecursivo`, `QuickSort`, `MergeSortPagos` y `ArbolDoctoresBusqueda`. | [2] |
 
-## Preguntas para sustentación
+### Complejidad de las implementaciones
 
-- ¿Por qué una cola sirve para representar una sala de espera?
-- ¿Qué diferencia práctica hay entre lista enlazada y arreglo?
-- ¿Por qué un árbol binario de búsqueda ayuda a organizar doctores?
-- ¿Qué algoritmo de ordenamiento sería más fácil de explicar y cuál sería más eficiente?
-- ¿Qué ventaja tiene separar una interfaz TAD de su implementación?
+| Algoritmo u operación | Complejidad temporal | Espacio auxiliar |
+| --- | --- | --- |
+| Búsqueda lineal | O(n), peor caso | O(1) |
+| Bubble Sort | Θ(n²) | O(1) |
+| QuickSort | O(n log n), promedio; O(n²), peor caso | O(log n), promedio; O(n), peor caso |
+| MergeSort | O(n log n) | O(n) |
+| Inserción y retiro en cola | O(1) | O(1) |
+| Inserción y retiro en pila | O(1) | O(1) |
+| Búsqueda en lista enlazada | O(n), peor caso | O(1) |
+| Inserción, búsqueda y eliminación en ABB | O(h) | O(h) |
+| Recorrido completo de un ABB | O(n) | O(h) |
+| Conteo recursivo de elementos | O(n) | O(n) |
+
+Donde `n` representa la cantidad de elementos y `h` la altura del árbol.
+
+Las complejidades corresponden al análisis teórico de las implementaciones, considerando constante el costo de las operaciones elementales [2], [3].
+
+La implementación de Bubble Sort no incorpora terminación anticipada. El rendimiento promedio de QuickSort presupone una distribución aleatoria de claves distintas. El árbol binario de búsqueda no dispone de balanceo automático, por lo que su altura puede crecer linealmente.
+
+## Almacenamiento y exportación de datos
+
+| Término | Definición | Aplicación en el proyecto | Fuente |
+| --- | --- | --- | --- |
+| CSV (Comma-Separated Values) | Formato textual que representa registros tabulares mediante campos separados por comas. | `ArchivoPaciente`, `ArchivoCita` y `ArchivoPago` permiten exportar los registros de cada entidad. | [5] |
+
+## Referencias
+
+1. Oracle. (s. f.). _The Java Tutorials: Learning the Java Language_. https://docs.oracle.com/javase/tutorial/java/
+2. National Institute of Standards and Technology (NIST). (s. f.). _Dictionary of Algorithms and Data Structures_. https://xlinux.nist.gov/dads/
+3. Sedgewick, R., y Wayne, K. (s. f.). _Algorithms and Data Structures Cheatsheet_. Princeton University. https://algs4.cs.princeton.edu/cheatsheet/
+4. Oracle. (s. f.). _Interface Comparator<T>_. Java SE 17 API Specification. https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Comparator.html
+5. Shafranovich, Y. (2005). _Common Format and MIME Type for Comma-Separated Values (CSV) Files_ (RFC 4180). RFC Editor. https://www.rfc-editor.org/rfc/rfc4180.html
+
+## Documentación
+
+- [Gestión Clínica con Estructuras de Datos](README.md).

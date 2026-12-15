@@ -17,10 +17,6 @@ public class LocalController {
 
     private final LocalService localService;
 
-    /**
-     * Endpoint:
-     * GET http://localhost:8080/api/locales
-     */
     @GetMapping
     public List<Local> listarLocales() {
         return localService.listarLocales();

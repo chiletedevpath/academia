@@ -1,11 +1,9 @@
--- =====================================================
 -- QUERY 26 - DEMO DE SUSTENTACION POSTGRESQL
 -- Proyecto: ComidaPerucha - Base de Datos II
 -- Motor: PostgreSQL
 -- Ejecutar en: comidaperucha_central_db
 -- Comando:
 -- psql -U postgres -h localhost -p 5432 -d comidaperucha_central_db -f "comidaperucha_central_db/scripts/26_demo_sustentacion_postgresql.sql"
--- =====================================================
 
 \echo NULL
 \echo '====================================================='
@@ -151,7 +149,14 @@ SELECT
     (SELECT COUNT(*) FROM vw_dist_stock_global) AS registros_stock_global,
     (SELECT SUM(cantidad_pedidos) FROM vw_dist_ventas_diarias_global) AS pedidos_globales,
     (SELECT ROUND(SUM(total_ventas), 2) FROM vw_dist_ventas_diarias_global) AS ventas_globales,
-    (SELECT ROUND(AVG(ticket_promedio), 2) FROM vw_dist_ticket_promedio_global) AS ticket_promedio_general;
+    (
+        SELECT ROUND(
+            SUM(total_vendido) /
+            NULLIF(SUM(cantidad_pedidos_validos), 0),
+            2
+        )
+        FROM vw_dist_ticket_promedio_global
+    ) AS ticket_promedio_general;
 
 \echo NULL
 \echo '====================================================='

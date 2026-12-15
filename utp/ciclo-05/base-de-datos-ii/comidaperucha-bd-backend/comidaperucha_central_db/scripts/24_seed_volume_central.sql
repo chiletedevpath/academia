@@ -1,4 +1,3 @@
--- =====================================================
 -- PROYECTO: ComidaPerucha
 -- CURSO: Base de Datos II
 -- SCRIPT: 24_seed_volume_central.sql
@@ -6,7 +5,6 @@
 -- Amplia datos maestros para pruebas de mayor volumen.
 -- MOTOR: PostgreSQL
 -- BASE DE DATOS: comidaperucha_central_db
--- =====================================================
 
 -- IMPORTANTE:
 -- Este script es opcional y debe ejecutarse despues de
@@ -15,14 +13,11 @@
 -- Objetivo academico:
 -- Pasar de un dataset base a un dataset ampliado para probar
 -- consultas, vistas distribuidas, exportacion NoSQL y Spark.
--- =====================================================
 
 BEGIN;
 
--- =====================================================
 -- 1. CLIENTES DE VOLUMEN
 -- Lleva el total esperado de clientes de 30 a 120.
--- =====================================================
 
 INSERT INTO clientes (
     cliente_id,
@@ -44,11 +39,9 @@ SELECT
 FROM generate_series(31, 120) AS gs
 ON CONFLICT DO NOTHING;
 
--- =====================================================
 -- 2. PRODUCTOS DE VOLUMEN
 -- Lleva el total esperado de productos de 20 a 120.
 -- Las categorias se distribuyen de forma ciclica entre 1 y 6.
--- =====================================================
 
 INSERT INTO productos (
     producto_id,
@@ -72,24 +65,19 @@ SELECT
 FROM generate_series(21, 120) AS gs
 ON CONFLICT DO NOTHING;
 
--- =====================================================
 -- 3. ACTUALIZACION DE SECUENCIAS
--- =====================================================
 
 SELECT setval('clientes_cliente_id_seq', COALESCE((SELECT MAX(cliente_id) FROM clientes), 1), TRUE);
 SELECT setval('productos_producto_id_seq', COALESCE((SELECT MAX(producto_id) FROM productos), 1), TRUE);
 
 COMMIT;
 
--- =====================================================
 -- 4. CONSULTAS DE VERIFICACION
--- =====================================================
 
 SELECT 'clientes' AS tabla, COUNT(*) AS total FROM clientes
 UNION ALL
 SELECT 'productos', COUNT(*) FROM productos;
 
--- =====================================================
 -- FIN DEL SCRIPT 24_seed_volume_central.sql
 --
 -- Resultado esperado despues de ejecutar:
@@ -97,4 +85,3 @@ SELECT 'productos', COUNT(*) FROM productos;
 -- productos = 120
 --
 -- Luego ejecutar 25_seed_volume_nodos.sql en cada base nodo/local.
--- =====================================================

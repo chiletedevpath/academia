@@ -1,4 +1,3 @@
--- =====================================================
 -- PROYECTO: ComidaPerucha
 -- CURSO: Base de Datos II
 -- SCRIPT: 18_mongodb_export_preparation.sql
@@ -7,7 +6,6 @@
 -- migración o demostración en MongoDB.
 -- MOTOR: PostgreSQL
 -- BASE DE DATOS: comidaperucha_central_db
--- =====================================================
 
 -- IMPORTANTE:
 -- Este script debe ejecutarse conectado a:
@@ -20,15 +18,12 @@
 --
 -- Este script NO crea MongoDB.
 -- Este script prepara documentos JSON compatibles con una futura migración NoSQL.
--- =====================================================
 
 BEGIN;
 
--- =====================================================
 -- 1. VISTA JSON: CATÁLOGO DE PRODUCTOS
 -- Colección futura sugerida en MongoDB:
 -- productos_catalogo
--- =====================================================
 
 CREATE OR REPLACE VIEW vw_mongo_productos_catalogo AS
 SELECT
@@ -51,11 +46,9 @@ INNER JOIN categorias c
     ON p.categoria_id = c.categoria_id
 ORDER BY p.producto_id;
 
--- =====================================================
 -- 2. VISTA JSON: INVENTARIO DISTRIBUIDO
 -- Colección futura sugerida en MongoDB:
 -- inventario_distribuido
--- =====================================================
 
 CREATE OR REPLACE VIEW vw_mongo_inventario_distribuido AS
 SELECT
@@ -82,11 +75,9 @@ ORDER BY
     s.local,
     s.producto;
 
--- =====================================================
 -- 3. VISTA JSON: VENTAS POR LOCAL
 -- Colección futura sugerida en MongoDB:
 -- ventas_por_local
--- =====================================================
 
 CREATE OR REPLACE VIEW vw_mongo_ventas_por_local AS
 SELECT
@@ -118,11 +109,9 @@ GROUP BY
     v.local
 ORDER BY v.local;
 
--- =====================================================
 -- 4. VISTA JSON: PRODUCTOS MÁS VENDIDOS
 -- Colección futura sugerida en MongoDB:
 -- productos_mas_vendidos
--- =====================================================
 
 CREATE OR REPLACE VIEW vw_mongo_productos_mas_vendidos AS
 SELECT
@@ -156,11 +145,9 @@ ORDER BY
     SUM(cantidad_vendida) DESC,
     SUM(total_generado) DESC;
 
--- =====================================================
 -- 5. VISTA JSON: RESUMEN DE PAGOS
 -- Colección futura sugerida en MongoDB:
 -- resumen_pagos
--- =====================================================
 
 CREATE OR REPLACE VIEW vw_mongo_resumen_pagos AS
 SELECT
@@ -190,11 +177,9 @@ ORDER BY
     estado_pago,
     SUM(monto_total) DESC;
 
--- =====================================================
 -- 6. VISTA JSON: RESUMEN EJECUTIVO DISTRIBUIDO
 -- Colección futura sugerida en MongoDB:
 -- resumen_ejecutivo_distribuido
--- =====================================================
 
 CREATE OR REPLACE VIEW vw_mongo_resumen_ejecutivo_distribuido AS
 SELECT
@@ -223,7 +208,11 @@ SELECT
                 FROM vw_dist_ventas_diarias_global
             ),
             'ticket_promedio_general', (
-                SELECT ROUND(AVG(ticket_promedio), 2)
+                SELECT ROUND(
+                    SUM(total_vendido) /
+                    NULLIF(SUM(cantidad_pedidos_validos), 0),
+                    2
+                )
                 FROM vw_dist_ticket_promedio_global
             )
         ),
@@ -249,9 +238,7 @@ SELECT
 
 COMMIT;
 
--- =====================================================
 -- 7. CONSULTAS DE VERIFICACIÓN
--- =====================================================
 
 SELECT
     table_name
@@ -260,11 +247,9 @@ WHERE table_schema = 'public'
   AND table_name LIKE 'vw_mongo_%'
 ORDER BY table_name;
 
--- =====================================================
 -- FIN DEL SCRIPT 18_mongodb_export_preparation.sql
 --
 -- Después de ejecutar:
 -- 1. Verificar que se crearon las vistas vw_mongo_%.
 -- 2. Probar SELECT documento sobre cada vista.
 -- 3. Continuar con 19_mongodb_export_tests.sql.
--- =====================================================

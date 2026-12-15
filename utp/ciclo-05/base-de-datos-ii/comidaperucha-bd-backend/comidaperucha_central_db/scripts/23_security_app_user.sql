@@ -1,4 +1,3 @@
--- =====================================================
 -- PROYECTO: ComidaPerucha
 -- CURSO: Base de Datos II
 -- SCRIPT: 23_security_app_user.sql
@@ -6,7 +5,6 @@
 -- Crea un usuario dedicado para la API Spring Boot.
 -- MOTOR: PostgreSQL
 -- BASE DE EJECUCION: comidaperucha_central_db
--- =====================================================
 
 -- IMPORTANTE:
 -- Este script formaliza el principio de minimo privilegio para el backend.
@@ -20,12 +18,9 @@
 -- Para ejecucion local, crear una copia:
 -- 23_security_app_user.local.sql
 -- y reemplazar REEMPLAZAR_SOLO_EN_LOCAL por la contrasena real.
--- =====================================================
 
--- =====================================================
 -- 1. CREAR USUARIO DEDICADO PARA EL BACKEND
 -- Ejecutar conectado a: comidaperucha_central_db
--- =====================================================
 
 DO $$
 BEGIN
@@ -47,10 +42,8 @@ END $$;
 
 GRANT CONNECT ON DATABASE comidaperucha_central_db TO comidaperucha_app_user;
 
--- =====================================================
 -- 2. OTORGAR PERMISOS DE LECTURA A LA API
 -- Ejecutar conectado a: comidaperucha_central_db
--- =====================================================
 
 GRANT USAGE ON SCHEMA public TO comidaperucha_app_user;
 
@@ -58,13 +51,12 @@ GRANT SELECT ON TABLE
     categorias,
     productos,
     locales,
-    metodos_pago,
-    promociones,
-    promocion_producto,
-    clientes,
-    roles,
-    usuarios
+    promociones
 TO comidaperucha_app_user;
+
+-- Retira permisos de instalaciones anteriores que la API no necesita.
+REVOKE SELECT ON TABLE metodos_pago, promocion_producto, clientes, roles, usuarios
+FROM comidaperucha_app_user;
 
 GRANT SELECT ON TABLE
     vw_dist_ventas_diarias_global,
@@ -84,9 +76,7 @@ GRANT SELECT ON TABLE
     vw_mongo_resumen_ejecutivo_distribuido
 TO comidaperucha_app_user;
 
--- =====================================================
 -- 3. VALIDACION DEL USUARIO DE APLICACION
--- =====================================================
 
 SELECT
     rolname,
@@ -107,11 +97,9 @@ WHERE grantee = 'comidaperucha_app_user'
   AND table_schema = 'public'
 ORDER BY table_name, privilege_type;
 
--- =====================================================
 -- FIN DEL SCRIPT 23_security_app_user.sql
 --
 -- Despues de ejecutar:
 -- 1. Configurar el backend con DB_USERNAME=comidaperucha_app_user.
 -- 2. Configurar DB_PASSWORD solo en entorno local.
 -- 3. Verificar GET /api/health, /api/productos y /api/reportes/*.
--- =====================================================

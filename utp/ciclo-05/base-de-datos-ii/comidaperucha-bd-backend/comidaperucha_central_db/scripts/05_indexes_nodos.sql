@@ -1,4 +1,3 @@
--- =====================================================
 -- PROYECTO: ComidaPerucha
 -- CURSO: Base de Datos II
 -- SCRIPT: 05_indexes_nodos.sql
@@ -11,7 +10,6 @@
 --   comidaperucha_nodo_cocina_norte_db
 --   comidaperucha_nodo_cocina_sur_db
 --   comidaperucha_nodo_cocina_este_db
--- =====================================================
 
 -- IMPORTANTE:
 -- Este script debe ejecutarse después de:
@@ -22,9 +20,7 @@
 
 BEGIN;
 
--- =====================================================
 -- 1. ÍNDICES PARA INVENTARIO
--- =====================================================
 
 -- Permite consultar inventario por local/nodo.
 CREATE INDEX IF NOT EXISTS idx_inventario_local_id
@@ -48,9 +44,7 @@ ON inventario (stock_actual);
 CREATE INDEX IF NOT EXISTS idx_inventario_stock_minimo
 ON inventario (stock_minimo);
 
--- =====================================================
 -- 2. ÍNDICES PARA PEDIDOS
--- =====================================================
 
 -- Permite consultar pedidos por cliente.
 -- cliente_id es referencia lógica hacia la base central.
@@ -83,9 +77,7 @@ ON pedidos (local_id, fecha_pedido);
 CREATE INDEX IF NOT EXISTS idx_pedidos_estado_fecha
 ON pedidos (estado, fecha_pedido);
 
--- =====================================================
 -- 3. ÍNDICES PARA PEDIDO_DETALLE
--- =====================================================
 
 -- Permite consultar todos los productos de un pedido.
 CREATE INDEX IF NOT EXISTS idx_pedido_detalle_pedido_id
@@ -100,9 +92,7 @@ ON pedido_detalle (producto_id);
 CREATE INDEX IF NOT EXISTS idx_pedido_detalle_producto_pedido
 ON pedido_detalle (producto_id, pedido_id);
 
--- =====================================================
 -- 4. ÍNDICES PARA PAGOS
--- =====================================================
 
 -- Permite consultar pagos asociados a un pedido.
 CREATE INDEX IF NOT EXISTS idx_pagos_pedido_id
@@ -125,9 +115,7 @@ ON pagos (fecha_pago);
 CREATE INDEX IF NOT EXISTS idx_pagos_estado_fecha
 ON pagos (estado_pago, fecha_pago);
 
--- =====================================================
 -- 5. ÍNDICES PARA MOVIMIENTOS DE INVENTARIO
--- =====================================================
 
 -- Permite consultar movimientos por inventario.
 CREATE INDEX IF NOT EXISTS idx_movimientos_inventario_id
@@ -163,7 +151,6 @@ ON movimientos_inventario (producto_id, fecha_movimiento);
 
 COMMIT;
 
--- =====================================================
 -- FIN DEL SCRIPT 05_indexes_nodos.sql
 --
 -- Después de ejecutar:
@@ -175,4 +162,3 @@ WHERE schemaname = 'public'
 ORDER BY tablename, indexname;
 
 -- 2. Continuar con 06_seed_central.sql.
--- =====================================================

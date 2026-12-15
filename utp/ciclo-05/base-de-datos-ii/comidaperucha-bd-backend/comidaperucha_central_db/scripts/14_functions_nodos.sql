@@ -1,4 +1,3 @@
--- =====================================================
 -- PROYECTO: ComidaPerucha
 -- CURSO: Base de Datos II
 -- SCRIPT: 14_functions_nodos.sql
@@ -10,7 +9,6 @@
 --   comidaperucha_nodo_cocina_norte_db
 --   comidaperucha_nodo_cocina_sur_db
 --   comidaperucha_nodo_cocina_este_db
--- =====================================================
 
 -- IMPORTANTE:
 -- Este script debe ejecutarse en cada base nodo/local.
@@ -18,16 +16,13 @@
 --
 -- Los IDs de cliente, producto, local, usuario y método de pago
 -- son referencias lógicas hacia la base central.
--- =====================================================
 
 BEGIN;
 
--- =====================================================
 -- 1. FUNCIÓN: validar_stock
 -- Propósito:
 -- Verifica si existe stock suficiente para un producto
 -- dentro del nodo/local actual.
--- =====================================================
 
 CREATE OR REPLACE FUNCTION validar_stock(
     p_local_id BIGINT,
@@ -54,11 +49,9 @@ BEGIN
 END;
 $$;
 
--- =====================================================
 -- 2. FUNCIÓN: registrar_movimiento_inventario
 -- Propósito:
 -- Registra entradas, salidas o ajustes de inventario.
--- =====================================================
 
 CREATE OR REPLACE FUNCTION registrar_movimiento_inventario(
     p_inventario_id BIGINT,
@@ -109,13 +102,11 @@ BEGIN
 END;
 $$;
 
--- =====================================================
 -- 3. FUNCIÓN: registrar_pedido_simple
 -- Propósito:
 -- Registra un pedido de un solo producto dentro del nodo.
 -- Valida stock, inserta cabecera, inserta detalle,
 -- descuenta inventario y registra movimiento de salida.
--- =====================================================
 
 CREATE OR REPLACE FUNCTION registrar_pedido_simple(
     p_cliente_id BIGINT,
@@ -216,11 +207,9 @@ BEGIN
 END;
 $$;
 
--- =====================================================
 -- 4. FUNCIÓN: actualizar_estado_pedido
 -- Propósito:
 -- Actualiza el estado de un pedido existente.
--- =====================================================
 
 CREATE OR REPLACE FUNCTION actualizar_estado_pedido(
     p_pedido_id BIGINT,
@@ -246,12 +235,10 @@ BEGIN
 END;
 $$;
 
--- =====================================================
 -- 5. FUNCIÓN: registrar_pago
 -- Propósito:
 -- Registra un pago asociado a un pedido del nodo.
 -- Si el pago es aprobado, actualiza el pedido a PAGADO.
--- =====================================================
 
 CREATE OR REPLACE FUNCTION registrar_pago(
     p_pedido_id BIGINT,
@@ -306,9 +293,7 @@ $$;
 
 COMMIT;
 
--- =====================================================
 -- 6. VERIFICACIÓN DE FUNCIONES CREADAS
--- =====================================================
 
 SELECT
     routine_name,
@@ -324,10 +309,8 @@ WHERE routine_schema = 'public'
   )
 ORDER BY routine_name;
 
--- =====================================================
 -- FIN DEL SCRIPT 14_functions_nodos.sql
 --
 -- Después de ejecutar:
 -- 1. Verificar que existan las 5 funciones.
 -- 2. Continuar con 15_queries_tests_functions_nodos.sql.
--- =====================================================

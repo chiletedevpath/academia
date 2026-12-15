@@ -19,9 +19,9 @@ public class HistorialCita {
 
     public void mostrarDatos() {
         System.out.println("----- HISTORIAL DE CITA -----");
-        System.out.println("Codigo: " + codigo);
-        System.out.println("Codigo de paciente: " + codigoPaciente);
-        System.out.println("Observacion: " + observacion);
+        System.out.println("Código: " + codigo);
+        System.out.println("Código de paciente: " + codigoPaciente);
+        System.out.println("Observación: " + observacion);
     }
 
     public String getCodigo() {

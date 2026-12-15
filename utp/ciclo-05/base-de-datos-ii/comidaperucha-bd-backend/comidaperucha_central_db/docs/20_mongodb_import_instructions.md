@@ -134,9 +134,11 @@ docker pull mongo:7
 ```powershell
 # Crea y levanta un contenedor MongoDB para el proyecto.
 # Cambiar --name si se desea otro nombre de contenedor.
-# Cambiar -p HOST:CONTENEDOR si el puerto local 27017 esta ocupado.
-docker run -d --name comidaperucha_mongo -p 27017:27017 mongo:7
+# Si el puerto 27017 está ocupado, cambia el puerto del host y conserva 127.0.0.1.
+docker run -d --name comidaperucha_mongo -p 127.0.0.1:27017:27017 mongo:7
 ```
+
+El puerto publicado solo escucha en el equipo local. El contenedor no requiere autenticación y se usa únicamente para la demostración.
 
 ### 4.5 Probar consola MongoDB en Docker
 
@@ -190,51 +192,45 @@ mkdir exports
 La carpeta correcta debe quedar en:
 
 ```txt
-utp-comidaperucha-bd-backend/exports/
-```
-
-No usar accidentalmente:
-
-```txt
-C:\Users\Adria\exports
+comidaperucha-bd-backend/exports/
 ```
 
 ---
 
 ## 7. Exportar JSONL desde PostgreSQL
 
-Se recomienda usar `\copy` de `psql`, no una tuberia PowerShell, para evitar problemas de codificacion con tildes y caracteres especiales.
+Ejecutar desde la raíz del proyecto. `psql` escribe un documento JSON por línea en UTF-8, sin aplicar el escape adicional del formato de texto de `COPY`.
 
 Los comandos no incluyen password en linea. Si PostgreSQL solicita contrasena, ingresarla de forma interactiva.
 
 ```powershell
-# Exporta catalogo de productos.
-psql -U postgres -h localhost -p 5432 -d comidaperucha_central_db -c "\copy (SELECT documento::TEXT FROM vw_mongo_productos_catalogo) TO 'exports/productos_catalogo.jsonl' WITH (FORMAT text, ENCODING 'UTF8')"
-```
+$env:PGCLIENTENCODING = "UTF8"
 
-```powershell
-# Exporta inventario distribuido.
-psql -U postgres -h localhost -p 5432 -d comidaperucha_central_db -c "\copy (SELECT documento::TEXT FROM vw_mongo_inventario_distribuido) TO 'exports/inventario_distribuido.jsonl' WITH (FORMAT text, ENCODING 'UTF8')"
-```
+New-Item -ItemType Directory -Force -Path exports | Out-Null
 
-```powershell
-# Exporta ventas por local.
-psql -U postgres -h localhost -p 5432 -d comidaperucha_central_db -c "\copy (SELECT documento::TEXT FROM vw_mongo_ventas_por_local) TO 'exports/ventas_por_local.jsonl' WITH (FORMAT text, ENCODING 'UTF8')"
-```
+$colecciones = @(
+    "productos_catalogo",
+    "inventario_distribuido",
+    "ventas_por_local",
+    "productos_mas_vendidos",
+    "resumen_pagos",
+    "resumen_ejecutivo_distribuido"
+)
 
-```powershell
-# Exporta productos mas vendidos.
-psql -U postgres -h localhost -p 5432 -d comidaperucha_central_db -c "\copy (SELECT documento::TEXT FROM vw_mongo_productos_mas_vendidos) TO 'exports/productos_mas_vendidos.jsonl' WITH (FORMAT text, ENCODING 'UTF8')"
-```
+foreach ($coleccion in $colecciones) {
+    psql -X -qAt `
+        -v ON_ERROR_STOP=1 `
+        -U postgres `
+        -h localhost `
+        -p 5432 `
+        -d comidaperucha_central_db `
+        -c "SELECT documento::text FROM vw_mongo_$coleccion" `
+        -o "exports/$coleccion.jsonl"
 
-```powershell
-# Exporta resumen de pagos.
-psql -U postgres -h localhost -p 5432 -d comidaperucha_central_db -c "\copy (SELECT documento::TEXT FROM vw_mongo_resumen_pagos) TO 'exports/resumen_pagos.jsonl' WITH (FORMAT text, ENCODING 'UTF8')"
-```
-
-```powershell
-# Exporta resumen ejecutivo distribuido.
-psql -U postgres -h localhost -p 5432 -d comidaperucha_central_db -c "\copy (SELECT documento::TEXT FROM vw_mongo_resumen_ejecutivo_distribuido) TO 'exports/resumen_ejecutivo_distribuido.jsonl' WITH (FORMAT text, ENCODING 'UTF8')"
+    if ($LASTEXITCODE -ne 0) {
+        throw "Error al exportar $coleccion"
+    }
+}
 ```
 
 Validar archivos generados:
@@ -257,25 +253,29 @@ ventas_por_local.jsonl
 
 ---
 
-## 8. Validar codificacion UTF-8
+## 8. Validar UTF-8 y JSONL
 
 Validar un archivo por contenido real:
 
 ```powershell
-# Cambiar la ruta si el proyecto esta en otra carpeta.
-$ruta = "C:\Users\Adria\Repositorio Local ChileteDevPath\utp-comidaperucha-bd-backend\exports\productos_catalogo.jsonl"
-$bytes = [System.IO.File]::ReadAllBytes($ruta)
-$textoUtf8 = [System.Text.Encoding]::UTF8.GetString($bytes)
-$textoUtf8.Contains("producto_id")
+$ruta = Join-Path (Get-Location) "exports/productos_catalogo.jsonl"
+$utf8 = [System.Text.UTF8Encoding]::new($false, $true)
+$lineas = [System.IO.File]::ReadAllLines($ruta, $utf8)
+
+foreach ($linea in $lineas) {
+    $null = ConvertFrom-Json -InputObject $linea -ErrorAction Stop
+}
+
+"Documentos JSON válidos: $($lineas.Count)"
 ```
 
-Para validar una palabra con tilde, usar el texto exacto esperado del entorno local.
-
-Nota tecnica: si PowerShell muestra caracteres raros en consola, no concluir de inmediato que el archivo esta corrupto. Validar por bytes o por comparacion directa antes de corregir datos.
+Repite la comprobación con los demás archivos antes de importarlos.
 
 ---
 
 ## 9. Importar colecciones en MongoDB local
+
+> La opción `--drop` elimina la colección existente antes de importar los documentos. Utilizar únicamente en el entorno académico de prueba.
 
 Nombre de la base NoSQL:
 
@@ -329,6 +329,8 @@ Successfully copied ...
 
 ## 11. Importar colecciones en MongoDB Docker
 
+> La opción `--drop` elimina la colección existente antes de importar los documentos. Utilizar únicamente en el entorno académico de prueba.
+
 Nombre de la base NoSQL:
 
 ```txt
@@ -364,6 +366,8 @@ En la ejecucion validada del proyecto se obtuvieron estos conteos de importacion
 ---
 
 ## 12. Limpiar e importar de nuevo una coleccion
+
+> La opción `--drop` elimina la colección existente antes de importar los documentos. Utilizar únicamente en el entorno académico de prueba.
 
 Si se necesita repetir una importacion sin duplicar datos:
 

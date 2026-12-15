@@ -1,4 +1,3 @@
--- =====================================================
 -- PROYECTO: ComidaPerucha
 -- CURSO: Base de Datos II
 -- SCRIPT: 01_create_database.sql
@@ -6,18 +5,14 @@
 -- Crea la base central y las bases nodo/local del proyecto.
 -- MOTOR: PostgreSQL
 -- BASE DE EJECUCIÓN: postgres
--- =====================================================
 
 -- IMPORTANTE:
 -- Este script debe ejecutarse desde una conexión administrativa,
 -- por ejemplo desde la base postgres en pgAdmin o DBeaver.
 --
 -- No debe ejecutarse desde ninguna de las bases que se crearán.
--- =====================================================
 
--- =====================================================
 -- 1. CREACIÓN DE BASE CENTRAL
--- =====================================================
 
 CREATE DATABASE comidaperucha_central_db
     WITH
@@ -26,9 +21,7 @@ CREATE DATABASE comidaperucha_central_db
     TEMPLATE = template0
     CONNECTION LIMIT = -1;
 
--- =====================================================
 -- 2. CREACIÓN DE BASES NODO / LOCAL
--- =====================================================
 
 CREATE DATABASE comidaperucha_nodo_aula_central_db
     WITH
@@ -58,7 +51,6 @@ CREATE DATABASE comidaperucha_nodo_cocina_este_db
     TEMPLATE = template0
     CONNECTION LIMIT = -1;
 
--- =====================================================
 -- FIN DEL SCRIPT 01_create_database.sql
 --
 -- Después de ejecutar:
@@ -71,4 +63,3 @@ CREATE DATABASE comidaperucha_nodo_cocina_este_db
 --    - comidaperucha_nodo_cocina_este_db
 -- 3. Conectarse a comidaperucha_central_db.
 -- 4. Ejecutar 02_schema_central.sql.
--- =====================================================

@@ -1,4 +1,3 @@
--- =====================================================
 -- PROYECTO: ComidaPerucha
 -- CURSO: Base de Datos II
 -- SCRIPT: 15_queries_tests_functions_nodos.sql
@@ -10,7 +9,6 @@
 --   comidaperucha_nodo_cocina_norte_db
 --   comidaperucha_nodo_cocina_sur_db
 --   comidaperucha_nodo_cocina_este_db
--- =====================================================
 
 -- IMPORTANTE:
 -- Este script debe ejecutarse en cada base nodo/local.
@@ -19,17 +17,12 @@
 -- Las pruebas insertan datos reales de prueba en el nodo.
 -- Se usan IDs lógicos de la central:
 -- cliente_id, local_id, usuario_id, producto_id y metodo_pago_id.
--- =====================================================
 
--- =====================================================
 -- 1. IDENTIFICAR BASE ACTUAL
--- =====================================================
 
 SELECT current_database() AS base_actual;
 
--- =====================================================
 -- 2. VALIDAR STOCK EXISTENTE
--- =====================================================
 
 SELECT validar_stock(1, 1, 1) AS stock_producto_1_local_1;
 
@@ -43,9 +36,7 @@ SELECT validar_stock(1, 1, 1) AS stock_producto_1_local_1;
 -- Nodo Cocina Sur = 3
 -- Nodo Cocina Este  = 4
 
--- =====================================================
 -- 3. VALIDAR STOCK SEGÚN BASE ACTUAL
--- =====================================================
 
 DO $$
 DECLARE
@@ -69,9 +60,7 @@ BEGIN
         v_resultado;
 END $$;
 
--- =====================================================
 -- 4. REGISTRAR PEDIDO SIMPLE DE PRUEBA
--- =====================================================
 
 DO $$
 DECLARE
@@ -102,9 +91,7 @@ BEGIN
         v_nuevo_pedido_id;
 END $$;
 
--- =====================================================
 -- 5. VERIFICAR ÚLTIMO PEDIDO INSERTADO
--- =====================================================
 
 SELECT
     pedido_id,
@@ -121,9 +108,7 @@ FROM pedidos
 ORDER BY pedido_id DESC
 LIMIT 1;
 
--- =====================================================
 -- 6. VERIFICAR DETALLE DEL ÚLTIMO PEDIDO
--- =====================================================
 
 SELECT
     pd.pedido_detalle_id,
@@ -138,9 +123,7 @@ WHERE pd.pedido_id = (
 )
 ORDER BY pd.pedido_detalle_id;
 
--- =====================================================
 -- 7. VERIFICAR MOVIMIENTO DE INVENTARIO DEL ÚLTIMO PEDIDO
--- =====================================================
 
 SELECT
     movimiento_id,
@@ -158,9 +141,7 @@ WHERE pedido_id = (
 )
 ORDER BY movimiento_id;
 
--- =====================================================
 -- 8. VERIFICAR DESCUENTO DE STOCK DEL PRODUCTO 1
--- =====================================================
 
 DO $$
 DECLARE
@@ -189,9 +170,7 @@ FROM inventario
 WHERE producto_id = 1
 ORDER BY local_id;
 
--- =====================================================
 -- 9. REGISTRAR PAGO DEL ÚLTIMO PEDIDO
--- =====================================================
 
 SELECT registrar_pago(
     (SELECT MAX(pedido_id) FROM pedidos),
@@ -201,9 +180,7 @@ SELECT registrar_pago(
     'TEST-PAGO-' || current_database() || '-' || (SELECT MAX(pedido_id) FROM pedidos)
 ) AS nuevo_pago_id;
 
--- =====================================================
 -- 10. VERIFICAR QUE EL PEDIDO PASÓ A PAGADO
--- =====================================================
 
 SELECT
     pedido_id,
@@ -214,9 +191,7 @@ WHERE pedido_id = (
     SELECT MAX(pedido_id) FROM pedidos
 );
 
--- =====================================================
 -- 11. VERIFICAR PAGO REGISTRADO
--- =====================================================
 
 SELECT
     pago_id,
@@ -232,9 +207,7 @@ WHERE pedido_id = (
 )
 ORDER BY pago_id DESC;
 
--- =====================================================
 -- 12. VALIDAR CONSISTENCIA DEL ÚLTIMO PEDIDO
--- =====================================================
 
 SELECT
     p.pedido_id,
@@ -254,6 +227,4 @@ GROUP BY
 -- Resultado esperado:
 -- diferencia = 0.00
 
--- =====================================================
 -- FIN DEL SCRIPT 15_queries_tests_functions_nodos.sql
--- =====================================================

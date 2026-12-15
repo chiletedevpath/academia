@@ -1,5 +1,6 @@
 package com.chiletedevpath.comidaperucha.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -32,6 +33,7 @@ public class Local {
     @Column(name = "codigo_nodo")
     private String codigoNodo;
 
+    @JsonIgnore
     @Column(name = "nombre_base_datos")
     private String nombreBaseDatos;
 
