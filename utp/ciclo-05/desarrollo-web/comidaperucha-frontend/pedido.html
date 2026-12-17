@@ -91,15 +91,15 @@
               </p>
             </div>
 
-            <input type="hidden" id="origen-pedido" name="origenPedido" />
-            <input type="hidden" id="tipo-pedido" name="tipoPedido" value="producto" />
-            <input type="hidden" id="cantidad" name="cantidad" value="1" />
-            <input type="hidden" id="item-pedido" name="itemPedido" />
+            <input type="hidden" id="origen-pedido" />
+            <input type="hidden" id="tipo-pedido" value="producto" />
+            <input type="hidden" id="cantidad" value="1" />
+            <input type="hidden" id="item-pedido" />
 
             <div class="pedido-form__grid">
               <div class="form-grupo">
                 <label for="modalidad-pedido">¿Cómo deseas recibir tu pedido?</label>
-                <select id="modalidad-pedido" name="modalidadPedido" required>
+                <select id="modalidad-pedido" required>
                   <option value="">Selecciona una opción</option>
                   <option value="recojo">Recojo en tienda</option>
                   <option value="delivery">Delivery</option>
@@ -108,7 +108,7 @@
 
               <div class="form-grupo">
                 <label for="metodo-pago">Método de pago preferido</label>
-                <select id="metodo-pago" name="metodoPago" required>
+                <select id="metodo-pago" required>
                   <option value="">Selecciona una opción</option>
                   <option value="yape">Yape</option>
                   <option value="plin">Plin</option>
@@ -119,12 +119,12 @@
 
               <div class="form-grupo" id="grupo-local-recojo" hidden>
                 <label for="local-recojo">Tienda para recojo</label>
-                <select id="local-recojo" name="localRecojo">
+                <select id="local-recojo">
                   <option value="">Selecciona una tienda</option>
-                  <option value="Aula Demo Central">Aula Demo Central</option>
-                  <option value="Nodo Cocina Norte">Nodo Cocina Norte</option>
-                  <option value="Nodo Cocina Sur">Nodo Cocina Sur</option>
-                  <option value="Nodo Cocina Este">Nodo Cocina Este</option>
+                  <option value="Aula Demo Central">Cocina del Centro</option>
+                  <option value="Nodo Cocina Norte">Cocina del Norte</option>
+                  <option value="Nodo Cocina Sur">Cocina del Sur</option>
+                  <option value="Nodo Cocina Este">Cocina del Este</option>
                 </select>
               </div>
 
@@ -134,7 +134,6 @@
                 <input
                   type="time"
                   id="hora-recojo"
-                  name="horaRecojo"
                   min="08:00"
                   max="22:00"
                   aria-describedby="hora-recojo-error"
@@ -149,7 +148,6 @@
                 <input
                   type="text"
                   id="direccion-delivery"
-                  name="direccionDelivery"
                   placeholder="Ej: referencia de entrega para la demo"
                 />
               </div>
@@ -161,7 +159,6 @@
                 <input
                   type="text"
                   id="nombre"
-                  name="nombre"
                   autocomplete="name"
                   minlength="3"
                   placeholder="Ej: Juan Pérez"
@@ -174,7 +171,6 @@
                 <input
                   type="tel"
                   id="telefono"
-                  name="telefono"
                   autocomplete="tel"
                   inputmode="numeric"
                   maxlength="9"
@@ -191,9 +187,8 @@
                 <input
                   type="email"
                   id="correo"
-                  name="correo"
                   autocomplete="email"
-                  placeholder="Ej: juan@correo.com"
+                  placeholder="Ej.: juan.perez@example.com"
                   aria-describedby="correo-error"
                   required
                 />
@@ -204,7 +199,6 @@
                 <label for="producto-pedido">Productos seleccionados</label>
                 <textarea
                   id="producto-pedido"
-                  name="productoPedido"
                   rows="4"
                   placeholder="Agrega productos desde la carta"
                   readonly
@@ -216,7 +210,6 @@
                 <label for="mensaje">Notas para tu pedido</label>
                 <textarea
                   id="mensaje"
-                  name="mensaje"
                   rows="4"
                   placeholder="Ej: Sin cebolla, poco ají, referencia de entrega o rango de horario."
                 ></textarea>
@@ -235,7 +228,9 @@
               Demostración académica: la solicitud se valida en el frontend y no se envía a un backend de pedidos.
             </small>
 
-            <button type="submit" class="pedido-btn">Validar solicitud</button>
+            <button type="submit" class="pedido-btn" disabled>
+              Validar solicitud
+            </button>
           </form>
         </div>
       </section>

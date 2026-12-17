@@ -1,7 +1,11 @@
-param([switch]$Browser)
+﻿param([switch]$Browser)
 $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path -Parent $PSScriptRoot
 $output = Join-Path $projectRoot 'exports/verificacion-mysql'
+if ($env:JEQUETECH_EVIDENCE_RUN) {
+    if ($env:JEQUETECH_EVIDENCE_RUN -notmatch '^[a-zA-Z0-9_-]+$') { throw 'Nombre de ejecución inválido.' }
+    $output = Join-Path $output $env:JEQUETECH_EVIDENCE_RUN
+}
 New-Item -ItemType Directory -Force -Path $output | Out-Null
 @{ result='RUNNING'; profile='mysql' } | ConvertTo-Json | Set-Content (Join-Path $output 'resultado.json')
 $image = (Select-String -LiteralPath (Join-Path $projectRoot 'compose.yaml') -Pattern '^\s+image:\s+(.+)$').Matches[0].Groups[1].Value.Trim()
@@ -34,28 +38,37 @@ function Docker-Checked {
     return $result
 }
 
+function Invoke-TestSql {
+    param(
+        [Parameter(Mandatory)][string]$Sql,
+        [string]$MySqlClient = $client
+    )
+    $result = $Sql | & docker exec -i $name sh -c $MySqlClient
+    if ($LASTEXITCODE -ne 0) { throw "Falló la consulta de prueba (código $LASTEXITCODE)." }
+    return $result
+}
+
 function Wait-Database {
-    for ($i = 0; $i -lt 90; $i++) {
-        $previousErrorAction = $ErrorActionPreference
-        $ErrorActionPreference = 'Continue'
-
+    $lastMessage = ''
+    for ($attempt = 0; $attempt -lt 90; $attempt++) {
+        $previous = $ErrorActionPreference
         try {
-            & docker exec $name sh -c ($client + ' -e "SELECT 1"') 2>$null | Out-Null
-            $exitCode = $LASTEXITCODE
+            $ErrorActionPreference = 'Continue'
+            $reply = 'SELECT 1;' | & docker exec -i $name sh -c $client 2>&1
+            $status = $LASTEXITCODE
+        } finally {
+            $ErrorActionPreference = $previous
         }
-        finally {
-            $ErrorActionPreference = $previousErrorAction
+        $lastMessage = ($reply | Out-String).Trim()
+        if ($status -eq 0 -and $lastMessage -eq '1') { return }
+        if ($lastMessage -notmatch 'ERROR 2003|ERROR 2013|ERROR 2006') {
+            throw "Falló la comprobación de MySQL (código $status). $lastMessage"
         }
-
-        if ($exitCode -eq 0) {
-            return
-        }
-
         Start-Sleep -Seconds 2
     }
-
-    throw 'MySQL no está disponible.'
+    throw "MySQL no quedó disponible dentro del plazo. $lastMessage"
 }
+
 function Start-App {
     param([string]$Phase, [switch]$ExpectFailure)
     $jar = Join-Path $projectRoot 'target/jequetech-0.1.0.jar'
@@ -137,8 +150,11 @@ try {
     $env:MYSQL_URL = "jdbc:mysql://127.0.0.1:${port}/jequetech?allowPublicKeyRetrieval=true&sslMode=DISABLED"
     Push-Location $projectRoot
     try {
-        & .\mvnw.cmd -B clean verify '-Dspring.profiles.active=mysql' > (Join-Path $output 'maven.log') 2>&1
-        if ($LASTEXITCODE -ne 0) { throw 'Fallaron las pruebas: consultar exports/verificacion-mysql/maven.log' }
+        $mavenLog = Join-Path $output 'maven.log'
+        # CMD conserva ambos flujos sin convertir stderr en errores de PowerShell 5.1.
+        & $env:ComSpec /d /c ".\mvnw.cmd -B clean verify -Dspring.profiles.active=mysql > `"$mavenLog`" 2>&1"
+        $mavenExit = $LASTEXITCODE
+        if ($mavenExit -ne 0) { throw "Maven terminó con código ${mavenExit}: $mavenLog" }
     } finally { Pop-Location }
     $suites = @(Get-ChildItem (Join-Path $projectRoot 'target/surefire-reports/TEST-*.xml') | ForEach-Object {
         ([xml](Get-Content -Raw -LiteralPath $_.FullName)).testsuite
@@ -156,7 +172,7 @@ try {
     $env:BASE_URL = "http://127.0.0.1:$appPort"
     $env:EVIDENCE_DIR = Join-Path $output 'navegador'
     # Base independiente para comprobar el JAR sin las cuentas de src/test.
-    Docker-Checked @('exec', $name, 'sh', '-c', ($client + ' -e "CREATE DATABASE jequetech_first_start; GRANT ALL PRIVILEGES ON jequetech_first_start.* TO jequetech;"')) | Out-Null
+    Invoke-TestSql -Sql 'CREATE DATABASE jequetech_first_start; GRANT ALL PRIVILEGES ON jequetech_first_start.* TO jequetech;' | Out-Null
     $firstClient = $client.Replace('jequetech', 'jequetech_first_start')
     Docker-Checked @('exec', $name, 'sh', '-c', ($firstClient + ' < /tmp/schema.sql')) | Out-Null
     $env:MYSQL_URL = "jdbc:mysql://127.0.0.1:${port}/jequetech_first_start?allowPublicKeyRetrieval=true&sslMode=DISABLED"
@@ -176,12 +192,12 @@ try {
     $failureLog = Get-Content -Raw -Encoding UTF8 (Join-Path $output 'primer-arranque-clave-invalida.log')
     if (-not $failureLog.Contains('entre 12 y 128 caracteres')) { throw 'La contraseña inicial inválida no se rechazó como se esperaba.' }
     Stop-App
-    $count = Docker-Checked @('exec', $name, 'sh', '-c', ($firstClient + ' -e "SELECT COUNT(*) FROM usuario"'))
+    $count = Invoke-TestSql -Sql 'SELECT COUNT(*) FROM usuario' -MySqlClient $firstClient
     if ([int]($count | Select-Object -Last 1) -ne 0) { throw 'Un arranque inválido dejó una cuenta creada.' }
     $env:JEQUETECH_ADMIN_PASSWORD = $initialPassword
     Start-App 'primer-arranque'
     Assert-InitialLogin -Email $initialEmail -Password $initialPassword
-    $counts = Docker-Checked @('exec', $name, 'sh', '-c', ($firstClient + ' -e "SELECT COUNT(*) FROM usuario; SELECT (SELECT COUNT(*) FROM cliente)+(SELECT COUNT(*) FROM equipo)+(SELECT COUNT(*) FROM tecnico)+(SELECT COUNT(*) FROM orden_servicio)+(SELECT COUNT(*) FROM diagnostico)+(SELECT COUNT(*) FROM trabajo_realizado)+(SELECT COUNT(*) FROM evento_orden);"'))
+    $counts = Invoke-TestSql -Sql 'SELECT COUNT(*) FROM usuario; SELECT (SELECT COUNT(*) FROM cliente)+(SELECT COUNT(*) FROM equipo)+(SELECT COUNT(*) FROM tecnico)+(SELECT COUNT(*) FROM orden_servicio)+(SELECT COUNT(*) FROM diagnostico)+(SELECT COUNT(*) FROM trabajo_realizado)+(SELECT COUNT(*) FROM evento_orden);' -MySqlClient $firstClient
     if (@($counts).Count -ne 2 -or [int]$counts[0] -ne 1 -or [int]$counts[1] -ne 0) { throw 'El primer arranque generó registros adicionales.' }
     $initialSnapshot = Snapshot -Database 'jequetech_first_start'
     Stop-App

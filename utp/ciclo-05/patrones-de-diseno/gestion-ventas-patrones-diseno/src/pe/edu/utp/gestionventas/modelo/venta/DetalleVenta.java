@@ -18,27 +18,27 @@ public class DetalleVenta {
             throw new IllegalArgumentException("La cantidad debe ser mayor a cero.");
         }
 
+        if (!Double.isFinite(producto.obtenerPrecio() * cantidad)) {
+            throw new IllegalArgumentException("El subtotal del detalle excede el rango permitido.");
+        }
+
         this.producto = producto;
         this.cantidad = cantidad;
         this.precioUnitario = producto.obtenerPrecio();
     }
 
-    // Calcula el importe parcial de una sola linea del comprobante.
     public double calcularSubtotal() {
         return this.cantidad * this.precioUnitario;
     }
 
-    // Devuelve el producto asociado al detalle.
     public Producto obtenerProducto() {
         return this.producto;
     }
 
-    // Devuelve la cantidad vendida del producto.
     public int obtenerCantidad() {
         return this.cantidad;
     }
 
-    // Devuelve el precio congelado al registrar la linea de venta.
     public double obtenerPrecioUnitario() {
         return this.precioUnitario;
     }

@@ -21,7 +21,7 @@ public class Capacitacion {
     }
 
     public Capacitacion(int idCapacitacion, LocalDate fecha, LocalTime horaInicio, LocalTime horaFin, String modalidad,
-                        String estado, Curso curso) {
+            String estado, Curso curso) {
         this.idCapacitacion = idCapacitacion;
         this.fecha = fecha;
         this.horaInicio = horaInicio;
@@ -71,7 +71,7 @@ public class Capacitacion {
         Validador.requerido(fecha, "Fecha");
         Validador.requerido(horaInicio, "Hora de inicio");
         Validador.requerido(horaFin, "Hora de fin");
-        Validador.texto(modalidad, "Modalidad");
+        Validador.texto(modalidad, "Modalidad", 60);
         if (!horaFin.isAfter(horaInicio)) {
             throw new IllegalArgumentException("La hora de fin debe ser posterior al inicio.");
         }
@@ -85,8 +85,10 @@ public class Capacitacion {
     void agregarParticipacion(Participacion participacion) {
         exigirProgramada();
         if (participaciones.stream().anyMatch(
-                p -> (p.getTrabajador().getIdTrabajador() > 0 && p.getTrabajador().getIdTrabajador() == participacion.getTrabajador().getIdTrabajador()) || p.getTrabajador().getDni().equals(
-                        participacion.getTrabajador().getDni()))) {
+                p -> (p.getTrabajador().getIdTrabajador() > 0
+                        && p.getTrabajador().getIdTrabajador() == participacion.getTrabajador().getIdTrabajador())
+                        || p.getTrabajador().getDni().equals(
+                                participacion.getTrabajador().getDni()))) {
             throw new IllegalArgumentException("El trabajador ya está asignado a esta capacitación.");
         }
         participaciones.add(participacion);
@@ -97,24 +99,28 @@ public class Capacitacion {
     }
 
     /**
-     * Reconstruye la composición desde registros persistidos, sin volver a asignarlos.
+     * Reconstruye la composición desde registros persistidos, sin volver a
+     * asignarlos.
      */
     public void restaurarParticipaciones(List<Participacion> registros) {
-        if (!participaciones.isEmpty()) throw new IllegalStateException("Las participaciones ya fueron cargadas.");
+        if (!participaciones.isEmpty())
+            throw new IllegalStateException("Las participaciones ya fueron cargadas.");
         java.util.Set<Integer> trabajadores = new java.util.HashSet<>();
         for (Participacion p : registros) {
-            if (p.getCapacitacion() == null || p.getCapacitacion().getIdCapacitacion() != idCapacitacion || p.getTrabajador() == null || p.getIdParticipacion() <= 0 || !trabajadores.add(
-                    p.getTrabajador().getIdTrabajador())) {
+            if (p.getCapacitacion() == null || p.getCapacitacion().getIdCapacitacion() != idCapacitacion
+                    || p.getTrabajador() == null || p.getIdParticipacion() <= 0 || !trabajadores.add(
+                            p.getTrabajador().getIdTrabajador())) {
                 throw new IllegalArgumentException("Participación persistida inconsistente.");
             }
         }
-        for (Participacion p : registros) participaciones.add(p.copiaPara(this));
+        for (Participacion p : registros)
+            participaciones.add(p.copiaPara(this));
     }
 
     public Capacitacion copia() {
         Capacitacion copia = new Capacitacion(
                 idCapacitacion, fecha, horaInicio, horaFin, modalidad, estado,
-                                              curso == null ? null : curso.copia());
+                curso == null ? null : curso.copia());
         for (Participacion p : participaciones) {
             copia.participaciones.add(p.copiaPara(copia));
         }

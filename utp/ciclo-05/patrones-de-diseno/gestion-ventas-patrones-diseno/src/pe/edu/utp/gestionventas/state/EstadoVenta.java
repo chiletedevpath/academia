@@ -16,6 +16,5 @@ public interface EstadoVenta {
     // Indica si el estado permite exportar la venta a facturacion.
     boolean permiteExportar();
 
-    // Devuelve el nombre tecnico del estado para reportes y consola.
     String obtenerNombre();
 }

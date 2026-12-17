@@ -84,6 +84,7 @@ public class CatalogoService {
       }
     }
     String doc = texto(f.getDocumento(), "Documento", 20);
+    exigir(doc.matches(DOCUMENTO), "Documento inválido.");
     exigir(
         clientes().stream()
             .noneMatch(

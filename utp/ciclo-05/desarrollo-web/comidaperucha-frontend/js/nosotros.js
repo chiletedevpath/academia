@@ -251,7 +251,7 @@ function MisionVision() {
                 setSeleccionado(item);
               }
             },
-            e("span", { className: "mv-tab__icono" }, item.icono),
+            e("span", { className: "mv-tab__icono", "aria-hidden": "true" }, item.icono),
             e("span", null, item.titulo)
           );
         })
@@ -264,7 +264,7 @@ function MisionVision() {
         e(
           "div",
           { className: "mv-visual" },
-          e("div", { className: "mv-orbita" }, seleccionado.icono),
+          e("div", { className: "mv-orbita", "aria-hidden": "true" }, seleccionado.icono),
           e("div", { className: "mv-mini mv-mini--one" }, "UI"),
           e("div", { className: "mv-mini mv-mini--two" }, "Datos"),
           e("div", { className: "mv-mini mv-mini--three" }, "Demo")
@@ -323,7 +323,7 @@ function Valores() {
               }
             },
 
-            e("div", { className: "valor-card__icono" }, valor.icono),
+            e("div", { className: "valor-card__icono", "aria-hidden": "true" }, valor.icono),
             e("h3", { className: "valor-card__titulo" }, valor.titulo),
             e("p", { className: "valor-card__texto" }, valor.texto)
           );

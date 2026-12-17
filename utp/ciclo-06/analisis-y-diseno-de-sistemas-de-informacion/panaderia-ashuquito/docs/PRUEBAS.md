@@ -1,62 +1,163 @@
 # Pruebas del sistema
 
+## Entorno de validación
+
+Las pruebas se realizaron sobre la versión `0.0.1-SNAPSHOT` del sistema.
+
+| Componente                    | Pruebas de integración | Pruebas de servicios              |
+| ----------------------------- | ---------------------- | --------------------------------- |
+| Fecha                         | 13/12/2026             | 15/12/2026                        |
+| Java                          | JDK 25.0.1             | OpenJDK 21.0.12.1                 |
+| Compatibilidad de compilación | Java 17                | Java 17                           |
+| Spring Boot                   | 4.1.2                  | 4.1.2                             |
+| Persistencia                  | H2 2.4.240             | Repositorios simulados en memoria |
+| Herramienta                   | Maven y JUnit          | Java y javac                      |
+
 ## Pruebas de integración
 
-`FlujosIntegradosTest` ejecuta los servicios con Spring Boot, repositorios JPA y una base H2 en memoria. El perfil `test` mantiene esta base separada de MySQL.
+La clase `FlujosIntegradosTest` verifica las operaciones de abastecimiento, producción, ventas y pedidos mediante Spring Boot, Spring Data JPA y una base H2 en memoria.
+
+### Resultados de ejecución
+
+| Indicador          | Resultado |
+| ------------------ | --------: |
+| Pruebas ejecutadas |         3 |
+| Pruebas aprobadas  |         3 |
+| Fallos             |         0 |
+| Errores            |         0 |
+| Pruebas omitidas   |         0 |
+| Tiempo total       |  11,231 s |
+
+### Resultados por escenario
+
+| Prueba | Datos de entrada | Resultado esperado | Resultado obtenido | Estado |
+| --- | --- | --- | --- | --- |
+| Flujo integrado | 10 kg de harina, consumo de 2,5 kg, producción de 20 unidades, venta de 3 unidades y pedido de 4 unidades. | 7,5 kg de harina, 17 productos disponibles y venta de S/ 4,50. | 7,5 kg de harina, 17 productos disponibles, venta de S/ 4,50 y pedido en estado `LISTO`. | Aprobada |
+| Venta con existencias insuficientes | Solicitud de 2 unidades con inventario inicial de 0. | Rechazar la venta sin modificar las existencias ni incrementar el número de ventas. | Excepción `IllegalStateException`, inventario en 0 y número de ventas sin cambios. | Aprobada |
+| Producción con insumos insuficientes | Producción de 12 unidades con consumo solicitado de 1 kg y disponibilidad de 0 kg. | Rechazar la producción sin incrementar las existencias del producto ni el número de producciones. | Excepción `IllegalStateException`, inventario del producto en 0 y número de producciones sin cambios. | Aprobada |
+
+Los resultados corresponden al informe de Maven Surefire del 13 de diciembre de 2026.
+
+### Reproducción
+
+Desde la raíz del proyecto:
 
 ```bash
 mvn test
 ```
 
-La ejecución del 30 de noviembre de 2026 terminó con tres pruebas aprobadas, sin fallos, errores ni omisiones. El empaquetado con `mvn clean package` también finalizó correctamente. Se utilizó JDK 25.0.1 con compilación para Java 17.
+Para ejecutar únicamente las pruebas de integración:
 
-| Prueba | Resultado |
-|---|---|
-| Abastecimiento, producción, venta y pedido | Se reciben 10 kg de insumo y se consumen 2.5 kg para producir 20 unidades. La venta de 3 unidades suma S/ 4.50 y deja 17 unidades. El pedido posterior conserva ese stock. |
-| Venta sin existencias suficientes | Se rechaza la operación; el número de ventas y el stock permanecen sin cambios. |
-| Producción sin insumos suficientes | Se rechaza la operación; el número de producciones y el stock de producto permanecen sin cambios. |
+```bash
+mvn -Dtest=FlujosIntegradosTest test
+```
 
-Estas pruebas cubren los servicios y la persistencia en H2. No incluyen interacción con formularios, concurrencia ni fallos después de varios descuentos sucesivos. La compatibilidad con MySQL requiere pruebas sobre ese motor.
+Los informes se generan en `target/surefire-reports/`.
 
-## Pruebas funcionales
+## Pruebas de servicios
 
-La matriz recoge los escenarios de aceptación. PF06 cuenta con un resultado parcial documentado en el informe: se intentó vender 81 unidades de Pan integral con 15 disponibles. El sistema rechazó la venta y la consulta posterior mantuvo las 15 unidades. Falta la comparación de ventas y movimientos antes y después de la operación.
+Se realizaron comprobaciones adicionales sobre los servicios del sistema utilizando repositorios simulados en memoria y datos de prueba independientes.
 
-Los demás casos permanecen pendientes de un resultado individual registrado.
+### Resultados de compilación
 
-| ID | Requerimientos | Acción | Resultado esperado | Resultado real / evidencia |
-|---|---|---|---|---|
-| PF01 | RF01 | Crear un producto con precio válido y editar su descripción | Producto guardado; inventario inicial en cero | Pendiente |
-| PF02 | RF02 | Crear un insumo con unidad kg y modificar su nombre | Insumo actualizado; inventario inicial en cero | Pendiente |
-| PF03 | RF03 | Registrar un cliente | Cliente disponible para pedidos | Pendiente |
-| PF04 | RF04 | Registrar un proveedor | Proveedor disponible para abastecimientos | Pendiente |
-| PF05 | RF05–RF06 | Vender 2 unidades de un producto con stock suficiente | Venta y detalle guardados; stock disminuye en 2 | Pendiente |
-| PF06 | RF05–RF06, RNF04 | Vender más unidades que el stock disponible | Mensaje de stock insuficiente; no se guarda la venta ni se modifica inventario | Parcial: rechazo y stock posterior comprobados; falta comparar ventas y movimientos antes y después. |
-| PF07 | RF07 | Crear pedido con cliente y 2 productos; avanzar su estado | Pedido guardado, detalle consultable y estados válidos | Pendiente |
-| PF08 | RF08–RF10 | Registrar producción con 1 producto y 2 insumos | Producción y consumos guardados, producto aumenta e insumos disminuyen | Pendiente |
-| PF09 | RF08–RF10, RNF04 | Registrar producción con consumo superior al stock | No hay producción, consumo ni cambio de inventario persistido | Pendiente |
-| PF10 | RF11 | Consultar inventario | Stock actual de productos e insumos | Pendiente |
-| PF11 | RF12–RF13 | Registrar abastecimiento con proveedor y 2 insumos | Abastecimiento y detalles guardados; ambos insumos aumentan | Pendiente |
-| PF12 | RF14 | Consultar ventas y abrir un detalle | Historial con fecha, totales, cantidades y precios | Pendiente |
-| PF13 | RF15 | Consultar movimientos después de PF05, PF08 y PF11 | Salidas y entradas con fecha y referencia de origen | Pendiente |
-| PF14 | RNF03 | Usar menú, formularios y tablas con teclado y escala móvil | Etiquetas asociadas, foco visible y tablas navegables | Pendiente |
+| Indicador                              | Resultado |
+| -------------------------------------- | --------: |
+| Archivos Java de producción compilados |        50 |
+| Errores de compilación                 |         0 |
+| Advertencias del compilador            |         0 |
+
+La compilación utilizó las opciones `--release 17`, `-encoding UTF-8` y `-Xlint:all`.
+
+### Resultados de las comprobaciones
+
+| ID | Comprobación | Resultado obtenido | Estado |
+| --- | --- | --- | --- |
+| PS01 | Registro y actualización de producto. | Nombre actualizado a Pan editado; existencias iniciales de 0 unidades. | Aprobada |
+| PS02 | Registro y actualización de insumo. | Nombre actualizado a Harina editada; existencias iniciales de 0 kg. | Aprobada |
+| PS03 | Registro de cliente y proveedor. | Ambos registros recuperados mediante sus identificadores. | Aprobada |
+| PS04 | Abastecimiento de dos insumos. | 2 detalles registrados; existencias de 10 kg de harina y 5 kg de azúcar. | Aprobada |
+| PS05 | Producción de 20 unidades con dos insumos. | 2 consumos registrados; 20 productos disponibles, 7,5 kg de harina y 4 kg de azúcar. | Aprobada |
+| PS06 | Venta de 3 unidades a S/ 1,50. | Total de S/ 4,50; existencias reducidas de 20 a 17 unidades. | Aprobada |
+| PS07 | Consulta de venta. | 1 venta recuperada con 1 detalle asociado. | Aprobada |
+| PS08 | Transición directa de `PENDIENTE` a `ENTREGADO`. | Transición rechazada. | Aprobada |
+| PS09 | Pedido de 4 unidades de un producto y 1 unidad de otro. | 2 detalles registrados, estado `LISTO` y existencias del primer producto conservadas en 17 unidades. | Aprobada |
+| PS10 | Registro de movimientos de inventario. | 2 movimientos de productos y 4 de insumos; referencias de venta y producción comprobadas. | Aprobada |
+| PS11 | Salida de 18 productos con 17 disponibles. | Operación rechazada. | Aprobada |
+| PS12 | Inventario después de la salida rechazada. | 17 unidades disponibles y 2 movimientos de productos, sin cambios. | Aprobada |
+| PS13 | Salida de 8 kg de harina con 7,5 kg disponibles. | Operación rechazada. | Aprobada |
+| PS14 | Inventario después del consumo rechazado. | 7,5 kg de harina disponibles y 4 movimientos de insumos, sin cambios. | Aprobada |
+| PS15 | Venta con cantidad igual a 0. | Operación rechazada. | Aprobada |
+
+Las 15 comprobaciones finalizaron satisfactoriamente mediante una clase de prueba temporal denominada `PruebaServicios`, independiente de la suite JUnit incluida en el proyecto.
+
+## Validación funcional
+
+Durante la validación académica se comprobó el rechazo de una venta con existencias insuficientes.
+
+| Indicador             | Resultado                                                |
+| --------------------- | -------------------------------------------------------- |
+| Producto              | Pan integral                                             |
+| Existencias iniciales | 15 unidades                                              |
+| Cantidad solicitada   | 81 unidades                                              |
+| Resultado esperado    | Rechazo de la venta y conservación de existencias.       |
+| Resultado obtenido    | Venta rechazada; existencias posteriores de 15 unidades. |
+| Evidencia             | Informe académico del proyecto.                          |
+
+La comprobación acredita el rechazo de la operación y la conservación de existencias. No incluye una comparación del número de ventas y movimientos registrados antes y después del intento.
 
 ## Consultas de comprobación
 
-Las siguientes consultas permiten contrastar las operaciones y sus existencias en MySQL.
+Las siguientes consultas permiten contrastar las operaciones registradas en MySQL.
+
+### Ventas y pedidos
 
 ```sql
 USE ashuquito_db;
+
 SELECT * FROM venta ORDER BY fecha DESC;
 SELECT * FROM detalle_venta ORDER BY id DESC;
-SELECT p.nombre, i.cantidad_disponible FROM inventario_producto i JOIN producto p ON p.id=i.producto_id;
-SELECT s.nombre, i.cantidad_disponible FROM inventario_insumo i JOIN insumo s ON s.id=i.insumo_id;
-SELECT * FROM movimiento_producto ORDER BY fecha DESC;
-SELECT * FROM movimiento_insumo ORDER BY fecha DESC;
+
+SELECT * FROM pedido ORDER BY fecha_pedido DESC;
+SELECT * FROM detalle_pedido ORDER BY id DESC;
+```
+
+### Inventario
+
+```sql
+SELECT p.nombre, i.cantidad_disponible
+FROM inventario_producto i
+JOIN producto p ON p.id = i.producto_id;
+
+SELECT s.nombre, s.unidad_medida, i.cantidad_disponible
+FROM inventario_insumo i
+JOIN insumo s ON s.id = i.insumo_id;
+```
+
+### Producción y abastecimiento
+
+```sql
 SELECT * FROM produccion ORDER BY fecha DESC;
 SELECT * FROM consumo_insumo ORDER BY id DESC;
+
 SELECT * FROM abastecimiento ORDER BY fecha DESC;
 SELECT * FROM detalle_abastecimiento ORDER BY id DESC;
 ```
 
-Cada resultado funcional se registra con su fecha, datos iniciales, acción realizada, resultado obtenido y evidencia. En las operaciones rechazadas se comparan las existencias y los registros de la operación antes y después del intento.
+### Movimientos
+
+```sql
+SELECT * FROM movimiento_producto ORDER BY fecha DESC;
+SELECT * FROM movimiento_insumo ORDER BY fecha DESC;
+```
+
+## Alcance de la validación
+
+Las pruebas de integración respaldan el comportamiento transaccional de los escenarios evaluados mediante H2. Las pruebas de servicios complementan la validación de las reglas de negocio, los cálculos monetarios, las transiciones de estado y el control de existencias.
+
+Los resultados no acreditan el comportamiento concurrente, la integración completa con MySQL ni la totalidad de las interacciones mediante la interfaz web.
+
+## Documentación
+
+- [Sistema Panadería Ashuquito](../README.md).
+- [Arquitectura del sistema](ARQUITECTURA.md).
+- [Guía de ejecución local](operacion-local.md).

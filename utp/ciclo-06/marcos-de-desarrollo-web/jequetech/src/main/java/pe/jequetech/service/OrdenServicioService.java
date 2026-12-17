@@ -29,16 +29,15 @@ public class OrdenServicioService {
         .filter(o -> actor.rol() != Rol.TECNICO || Objects.equals(actor.tecnicoId(), o.tecnicoId()))
         .filter(o -> estado == null || o.estado() == estado)
         .filter(
-            o ->
-                (o.codigo()
-                        + " "
-                        + catalogos.cliente(o.clienteId()).nombreCompleto()
-                        + " "
-                        + catalogos.equipo(o.equipoId()).descripcion()
-                        + " "
-                        + catalogos.equipo(o.equipoId()).numeroSerie())
-                    .toLowerCase(Locale.ROOT)
-                    .contains(q))
+            o -> (o.codigo()
+                + " "
+                + catalogos.cliente(o.clienteId()).nombreCompleto()
+                + " "
+                + catalogos.equipo(o.equipoId()).descripcion()
+                + " "
+                + catalogos.equipo(o.equipoId()).numeroSerie())
+                .toLowerCase(Locale.ROOT)
+                .contains(q))
         .sorted(
             Comparator.comparing(OrdenServicio::fechaRecepcion)
                 .thenComparingLong(OrdenServicio::id)
@@ -103,7 +102,8 @@ public class OrdenServicioService {
         o.estado() == EstadoOrden.REGISTRADA,
         "La recepción queda cerrada al asignar el técnico. Registra una aclaración sin alterar el ingreso.");
     validar(f);
-    // La asignación tiene su propia operación y no se altera mediante el formulario de recepción.
+    // La asignación tiene su propia operación y no se altera mediante el formulario
+    // de recepción.
     exigir(
         Objects.equals(f.getTecnicoId(), o.tecnicoId()),
         "Usa la opción Asignar técnico para cambiar al responsable.");
@@ -132,7 +132,8 @@ public class OrdenServicioService {
     rol(actor, Rol.ADMINISTRATIVO);
     OrdenServicio o = buscar(actor, id);
     version(o, version);
-    if (o.tecnicoId() != null) texto(motivo, "Motivo de reasignación", 120);
+    if (o.tecnicoId() != null)
+      texto(motivo, "Motivo de reasignación", 120);
     exigir(
         o.estado() != EstadoOrden.ENTREGADA,
         "No se puede reasignar una orden entregada.");
@@ -246,9 +247,12 @@ public class OrdenServicioService {
   }
 
   public EstadoOrden siguientePermitido(OrdenServicio o) {
-    if (o.estado() == EstadoOrden.ASIGNADA && o.diagnostico() == null) return null;
-    if (o.estado() == EstadoOrden.EN_DIAGNOSTICO && o.diagnostico() == null) return null;
-    if (o.estado() == EstadoOrden.EN_ATENCION && o.trabajos().isEmpty()) return null;
+    if (o.estado() == EstadoOrden.ASIGNADA && o.diagnostico() == null)
+      return null;
+    if (o.estado() == EstadoOrden.EN_DIAGNOSTICO && o.diagnostico() == null)
+      return null;
+    if (o.estado() == EstadoOrden.EN_ATENCION && o.trabajos().isEmpty())
+      return null;
     return o.estado().siguiente();
   }
 
@@ -320,8 +324,11 @@ public class OrdenServicioService {
   }
 
   private EventoOrden evento(Usuario actor, String mensaje) {
-    return new EventoOrden(LocalDateTime.now().truncatedTo(java.time.temporal.ChronoUnit.MICROS), mensaje,
-        "#" + actor.id() + " " + actor.nombre().substring(0, Math.min(actor.nombre().length(), 75)));
+    String nombre = actor.nombre();
+    int limite = Math.min(75, nombre.codePointCount(0, nombre.length()));
+    String autor = "#" + actor.id() + " " + nombre.substring(0, nombre.offsetByCodePoints(0, limite));
+    return new EventoOrden(
+        LocalDateTime.now().truncatedTo(java.time.temporal.ChronoUnit.MICROS), mensaje, autor);
   }
 
   private List<EventoOrden> historial(OrdenServicio o, Usuario actor, String mensaje) {

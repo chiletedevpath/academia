@@ -1,6 +1,4 @@
-/* =========================
-   PAGE HEADER
-========================= */
+/* PAGE HEADER */
 
 .page-header {
   position: relative;
@@ -51,9 +49,7 @@
   font-weight: 500;
 }
 
-/* =========================
-   PROMOCIONES SECTION
-========================= */
+/* PROMOCIONES SECTION */
 
 .promociones-section {
   padding-block: var(--space-8);
@@ -90,9 +86,7 @@
   font-size: var(--text-md);
 }
 
-/* =========================
-   PROMOCIONES GRID
-========================= */
+/* PROMOCIONES GRID */
 
 .promociones-grid,
 #promociones-container {
@@ -133,9 +127,7 @@
   cursor: pointer;
 }
 
-/* =========================
-   PROMOCION CARD
-========================= */
+/* PROMOCION CARD */
 
 .promocion-card {
   display: grid;
@@ -208,9 +200,7 @@
   height: 3rem;
 }
 
-/* =========================
-   PROMOCION IMAGE
-========================= */
+/* PROMOCION IMAGE */
 
 .promocion-imagen {
   position: relative;
@@ -258,9 +248,7 @@
   box-shadow: 0 24px 48px rgba(63, 18, 14, 0.28);
 }
 
-/* =========================
-   PROMOCION CONTENT
-========================= */
+/* PROMOCION CONTENT */
 
 .promocion-contenido {
   display: flex;
@@ -359,9 +347,7 @@
   outline-offset: 4px;
 }
 
-/* =========================
-   EMPTY STATE
-========================= */
+/* EMPTY STATE */
 
 .sin-promociones {
   padding: var(--space-6);
@@ -372,9 +358,7 @@
   border-radius: var(--radius-lg);
 }
 
-/* =========================
-   INFO BARS
-========================= */
+/* INFO BARS */
 
 .top-bar,
 .bottom-bar {
@@ -418,9 +402,7 @@
   margin-top: 0;
 }
 
-/* =========================
-   RESPONSIVE
-========================= */
+/* RESPONSIVE */
 
 @media (min-width: 48rem) {
   .promocion-card {

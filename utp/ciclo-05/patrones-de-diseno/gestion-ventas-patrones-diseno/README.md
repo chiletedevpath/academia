@@ -1,101 +1,193 @@
+<!-- Plantilla: CDP-R03 | Versión: 1.2.0 -->
+
 # Gestión de Ventas con Patrones de Diseño
 
-Proyecto académico en Java para el curso de **Diseño de Patrones** de la UTP. El sistema modela un flujo comercial de venta e inventario aplicando POO, GRASP y patrones GOF sobre una aplicación de consola.
+Aplicación de consola desarrollada en Java que representa el proceso de gestión de ventas de una ferretería mediante patrones de diseño, principios GRASP y programación orientada a objetos. Permite registrar productos en una venta, controlar existencias, calcular importes, gestionar estados y generar comprobantes demostrativos.
 
-El valor del proyecto está en la separación de responsabilidades: creación de productos, registro de venta, control de stock, estados, comandos, comprobante y exportación se distribuyen en clases con responsabilidades claras.
+Forma parte de la colección de proyectos UTP de Chilete DevPath.
 
-## Contexto académico
+## Funcionalidades
 
-| Campo | Detalle |
-|---|---|
-| Institución | UTP |
-| Curso | Diseño de Patrones |
-| Ciclo | 05 |
-| Proyecto | Gestión de Ventas con Patrones de Diseño |
-| Dominio | Gestión académica de ventas e inventario |
-| Lenguaje | Java |
-| Interfaz | Consola |
+- Creación de productos mediante fábricas especializadas por categoría.
+- Registro de ventas asociadas a clientes y usuarios.
+- Validación de cantidades y disponibilidad de stock.
+- Descuento de existencias y emisión de alertas de stock mínimo.
+- Cálculo de subtotales, IGV y total de venta.
+- Confirmación y anulación de ventas mediante comandos.
+- Reposición de existencias al anular una venta.
+- Generación de comprobantes demostrativos.
+- Exportación simulada de ventas confirmadas a un servicio de facturación externa.
 
-## Objetivo
+## Arquitectura del sistema
 
-Demostrar cómo GRASP y distintos patrones GOF ayudan a distribuir responsabilidades y a mantener desacoplado un flujo académico de ventas, inventario, comprobantes y servicios externos simulados.
+La aplicación utiliza una organización modular por responsabilidades. `Main` inicializa los objetos y ejecuta el escenario demostrativo, mientras que `VentaController` coordina las operaciones mediante `VentaFacade`.
 
-## Alcance funcional
+Las entidades del modelo administran las reglas de negocio relacionadas con productos, inventario, importes y estados. Los patrones de diseño separan las responsabilidades de creación, comportamiento e integración.
 
-El proyecto permite crear clientes, usuarios y productos, registrar una venta, validar stock disponible, calcular subtotal, IGV y total, confirmar o anular una venta, construir un comprobante y simular exportación a facturación externa.
-
-La aplicación se ejecuta por consola porque el objetivo principal es demostrar diseño orientado a objetos y patrones, no construir una interfaz gráfica.
-
-## Componentes principales
-
-| Componente | Responsabilidad |
-|---|---|
-| `Persona`, `Cliente`, `Usuario` | Modelan actores del flujo de venta. |
-| `Producto` | Controla precio, stock y stock mínimo. |
-| `Venta` y `DetalleVenta` | Agrupan productos, calculan importes y aplican reglas de stock. |
-| `ConfiguracionSistema` | Centraliza configuración única del sistema. |
-| `VentaController` | Coordina el caso de uso desde la capa de aplicación. |
-| `ProductoFactory` y factories concretas | Crean productos por categoría mediante Factory Method. |
-| `VentaFacade` | Simplifica registro, comandos, comprobante y exportación de ventas. |
-| `ConfirmarVentaCommand`, `AnularVentaCommand` | Encapsulan acciones ejecutables sobre la venta. |
-| `ComprobanteVentaBuilder` | Construye el comprobante por partes. |
-| `FacturacionExternaAdapter` | Adapta una venta al formato de un servicio externo simulado. |
-| `AlertaStockObserver` | Notifica cuando un producto llega al stock mínimo. |
-| Estados de venta | Controlan qué operaciones se permiten según el estado actual. |
-
-## Patrones y principios aplicados
-
-| Concepto | Aplicación en el proyecto |
-|---|---|
-| GRASP Experto | `Producto` controla stock, `Venta` calcula totales y `DetalleVenta` calcula subtotal. |
-| GRASP Controlador | `VentaController` coordina el flujo sin cargar todo en `Main`. |
-| Bajo acoplamiento | La aplicación delega creación, registro, estados y exportación a clases específicas. |
-| Singleton | `ConfiguracionSistema` mantiene una única instancia de configuración. |
-| Factory Method | Factories concretas crean productos por categoría. |
-| Builder | `ComprobanteVentaBuilder` arma el comprobante final paso a paso. |
-| Command | Confirmación y anulación quedan encapsuladas como comandos. |
-| Adapter | La facturación externa simulada recibe un formato adaptado. |
-| Facade | `VentaFacade` ofrece una entrada simple para operaciones de venta. |
-| Observer | La venta notifica cambios relevantes de stock. |
-| State | La venta delega reglas de confirmación, anulación y exportación al estado actual. |
-
-## Flujo demostrado
-
-1. `ConfiguracionSistema` entrega la configuración inicial.
-2. Se crean cliente y usuario.
-3. Las factories crean productos de ejemplo por categoría.
-4. Se registra una venta.
-5. Se agregan productos y se descuenta stock.
-6. Se notifican alertas cuando corresponde.
-7. Se confirma la venta mediante un comando.
-8. Se calculan subtotal, IGV y total.
-9. Se construye el comprobante con Builder.
-10. Se simula exportación a un servicio externo mediante Adapter.
-
-## Ejecución local
-
-```powershell
-javac -encoding UTF-8 -d out (Get-ChildItem -Recurse -Filter *.java).FullName
-java -cp out pe.edu.utp.gestionventas.app.Main
+```mermaid
+flowchart TD
+    MAIN[Main] --> CONTROLLER[VentaController]
+    MAIN --> FACTORY[ProductoFactory]
+    CONTROLLER --> FACADE[VentaFacade]
+    FACADE --> VENTA[Venta]
+    FACADE --> COMMAND[ComandoVenta]
+    FACADE --> BUILDER[ComprobanteVentaBuilder]
+    FACADE --> ADAPTER[ExportadorVenta]
+    VENTA --> STATE[EstadoVenta]
+    VENTA --> OBSERVER[StockObserver]
+    VENTA --> DETALLE[DetalleVenta]
+    DETALLE --> PRODUCTO[Producto]
+    FACTORY --> PRODUCTO
+    ADAPTER --> SERVICIO[Servicio de facturación simulado]
 ```
 
-## Estado
+### Patrones de diseño
 
-Proyecto terminado como entrega académica.
+| Clasificación | Patrón | Implementación |
+| --- | --- | --- |
+| Creacional | Singleton | `ConfiguracionSistema` centraliza la configuración del sistema. |
+| Creacional | Factory Method | `ProductoFactory` y sus fábricas concretas crean productos por categoría. |
+| Creacional | Builder | `ComprobanteVentaBuilder` construye comprobantes por partes. |
+| Estructural | Adapter | `FacturacionExternaAdapter` adapta los datos de una venta al servicio externo simulado. |
+| Estructural | Facade | `VentaFacade` simplifica el acceso a las operaciones del subsistema de ventas. |
+| Comportamiento | Command | `ConfirmarVentaCommand` y `AnularVentaCommand` encapsulan operaciones sobre una venta. |
+| Comportamiento | Observer | `StockObserver` y `AlertaStockObserver` permiten notificar cambios de stock. |
+| Comportamiento | State | `EstadoVenta` y sus implementaciones administran el comportamiento según el estado de la venta. |
 
-## Fuera de alcance
+### Principios GRASP
 
-Este proyecto no incluye base de datos, interfaz gráfica, autenticación ni facturación real. La facturación externa es una simulación para demostrar el patrón Adapter.
+| Principio | Aplicación |
+| --- | --- |
+| Experto en información | `Producto` administra existencias, `DetalleVenta` calcula subtotales y `Venta` calcula los importes generales. |
+| Controlador | `VentaController` coordina las operaciones del caso de uso. |
+| Bajo acoplamiento | Las operaciones se delegan a interfaces y componentes especializados. |
 
-## Mejoras futuras
+## Estructura del proyecto
 
-- Agregar pruebas automatizadas por patrón aplicado.
-- Separar una futura versión con persistencia sin modificar la lógica base.
-- Preparar una interfaz gráfica solo si aporta a una nueva etapa del proyecto.
-- Mantener README e informe alineados con el código realmente sustentado.
+El código fuente se encuentra organizado bajo el paquete `pe.edu.utp.gestionventas`.
 
-## Relación con Chilete DevPath
+| Paquete      | Responsabilidad                                          |
+| ------------ | -------------------------------------------------------- |
+| `adapter`    | Adaptación y exportación simulada de ventas.             |
+| `app`        | Punto de entrada de la aplicación.                       |
+| `builder`    | Construcción de comprobantes.                            |
+| `command`    | Confirmación y anulación de ventas.                      |
+| `config`     | Configuración general del sistema.                       |
+| `controller` | Coordinación de las operaciones de venta.                |
+| `facade`     | Interfaz simplificada del subsistema.                    |
+| `factory`    | Creación de productos por categoría.                     |
+| `modelo`     | Entidades, enumeraciones y reglas del dominio comercial. |
+| `observer`   | Suscripción y notificación de cambios de stock.          |
+| `state`      | Comportamiento asociado a los estados de una venta.      |
 
-Este proyecto forma parte de `academia` porque conserva evidencia de aprendizaje aplicada a arquitectura Java, GRASP y patrones de diseño. Dentro de Chilete DevPath se presenta como evidencia formativa revisada, no como producto comercial ni como proyecto de portafolio profesional final.
+## Tecnologías y recursos
 
-La progresión didáctica relacionada se encuentra en [Patrones](https://github.com/chiletedevpath/aprendizaje/tree/main/08-patrones).
+| Tecnología o recurso | Versión o referencia | Responsabilidad |
+| --- | --- | --- |
+| Java | Compatibilidad de compilación con Java 17 | Desarrollo de la aplicación. |
+| OpenJDK | 21, entorno verificado | Compilación y ejecución. |
+| Java Collections Framework | Java SE | Gestión de detalles de venta y observadores. |
+| Patrones GoF | Ocho patrones de diseño | Organización y reutilización del diseño orientado a objetos. |
+| GRASP | Principios de asignación de responsabilidades | Distribución de responsabilidades entre clases. |
+
+El proyecto utiliza exclusivamente recursos de la biblioteca estándar de Java.
+
+## Modelo de datos
+
+| Entidad            | Responsabilidad                                              |
+| ------------------ | ------------------------------------------------------------ |
+| `Persona`          | Información común de clientes y usuarios.                    |
+| `Cliente`          | Identificación y clasificación comercial del comprador.      |
+| `Usuario`          | Representación del operador y su rol.                        |
+| `Producto`         | Información comercial, precio, categoría y existencias.      |
+| `Venta`            | Registro de detalles, importes, estados y observadores.      |
+| `DetalleVenta`     | Producto, cantidad y precio unitario registrado en la venta. |
+| `ComprobanteVenta` | Representación textual del comprobante generado.             |
+
+### Estados de la venta
+
+```mermaid
+stateDiagram-v2
+    [*] --> CREADA
+    CREADA --> CONFIRMADA: Confirmar
+    CREADA --> ANULADA: Anular
+    CONFIRMADA --> ANULADA: Anular
+    ANULADA --> [*]
+```
+
+Una venta creada admite el registro de productos. Una venta confirmada permite su exportación, mientras que una venta anulada impide nuevas confirmaciones y adiciones de productos.
+
+## Requisitos
+
+- JDK 17 o posterior.
+- Terminal con acceso a los comandos `java` y `javac`.
+
+No requiere bases de datos, gestores de dependencias ni servicios externos.
+
+La clase `ConfiguracionSistema` establece la moneda en soles y una tasa de IGV del 18 % para el escenario demostrativo.
+
+## Compilación y ejecución
+
+Desde la raíz del proyecto, ejecutar en PowerShell:
+
+```powershell
+$fuentes = Get-ChildItem -Path src -Recurse -File -Filter *.java |
+    Select-Object -ExpandProperty FullName
+
+javac --release 17 -encoding UTF-8 -d out $fuentes
+
+if ($LASTEXITCODE -eq 0) {
+    java -cp out pe.edu.utp.gestionventas.app.Main
+}
+```
+
+La aplicación ejecuta automáticamente una venta de ejemplo, registra los productos, actualiza el inventario, confirma la operación y genera el comprobante y la exportación simulada.
+
+## Validación
+
+La aplicación fue compilada con compatibilidad para Java 17 y ejecutada mediante OpenJDK 21.
+
+| Comprobación                        | Resultado |
+| ----------------------------------- | --------- |
+| Compilación de los 32 archivos Java | Correcto  |
+| Creación y registro de productos    | Correcto  |
+| Notificación de stock mínimo        | Correcto  |
+| Confirmación de la venta            | Correcto  |
+| Generación del comprobante          | Correcto  |
+| Exportación simulada                | Correcto  |
+
+### Resultado del escenario VENTA001
+
+| Producto                  | Cantidad | Precio unitario |  Subtotal |
+| ------------------------- | -------: | --------------: | --------: |
+| Barreta de acero          |        2 |       S/ 123,99 | S/ 247,98 |
+| Pintura blanca de 1 galón |        4 |        S/ 38,00 | S/ 152,00 |
+| Martillo de acero         |        3 |        S/ 25,00 |  S/ 75,00 |
+
+| Concepto   |   Importe |
+| ---------- | --------: |
+| Subtotal   | S/ 474,98 |
+| IGV (18 %) |  S/ 85,50 |
+| Total      | S/ 560,48 |
+
+El comprobante y la exportación simulada muestran el mismo importe total y el estado `CONFIRMADA`.
+
+## Limitaciones
+
+- La aplicación ejecuta un escenario académico precargado, sin formularios de registro interactivo.
+- La información se administra en memoria y no se conserva al finalizar la ejecución.
+- No incorpora autenticación ni autorización; los roles forman parte del modelo de datos.
+- Los importes monetarios utilizan el tipo `double`.
+- La facturación externa es simulada y no establece conexiones con servicios tributarios.
+- Los comprobantes generados no tienen validez tributaria.
+
+## Documentación
+
+- [Glosario técnico](GLOSARIO.md).
+- [Patrones de diseño](https://github.com/chiletedevpath/aprendizaje/tree/main/08-patrones).
+
+## Procedencia
+
+Proyecto académico desarrollado durante el quinto ciclo de Ingeniería de Sistemas e Informática de la Universidad Tecnológica del Perú (UTP), en el curso Patrones de Diseño.
+
+Los datos utilizados son ficticios.

@@ -1,143 +1,278 @@
-# SIGECAP Securty Total
+# Implementación del sistema
 
-SIGECAP es un sistema de gestión de cursos de capacitación para el área de Operaciones de Securty Total. Esta versión se presenta en Academia como proyecto individual de Adrián Iván Pisco Soto, desarrollado en el contexto del Curso Integrador I con Java 17, Swing y MySQL.
+## Control de acceso
 
-El sistema permite registrar trabajadores, programar cursos, asignar participantes y llevar el control de asistencia, resultados, certificados y vencimientos. Cada usuario ingresa con su cuenta y accede a los módulos que corresponden a su perfil.
+El inicio de sesión utiliza el nombre de usuario y la contraseña. El correo electrónico se registra como dato de contacto y se utiliza para la recuperación de la cuenta.
 
-## Qué hemos avanzado
+Cuando no existen usuarios registrados, la aplicación habilita la creación del primer administrador.
 
-Los módulos trabajan con datos guardados en MySQL.
+### Administración de cuentas
 
-| Módulo | Funciones disponibles |
-| --- | --- |
-| Acceso y usuarios | Inicio de sesión, creación y edición de cuentas, asignación de roles, permisos y activación o desactivación de usuarios. |
-| Personal | Registro y actualización de trabajadores, con consulta de su historial y los estados de sesión y participación por separado. |
-| Capacitaciones | Registro de cursos, programación y modificación de sesiones, asignación individual o grupal, asistencia, resultados y certificados. |
-| Inicio | Resumen de capacitaciones y vencimientos según el perfil. |
-| Mis capacitaciones | Historial propio del trabajador, con fecha, horario, modalidad, resultado, certificado y vigencia. |
-| Seguimiento | Consulta de certificados y días restantes, con filtros por trabajador o DNI, curso, institución emisora, estado y rango de vencimiento. |
-| Alertas | Avisos de asignación, reprogramación, cancelación, recordatorios y vencimientos. |
-| Reportes | Consulta del consolidado con filtros y exportación a PDF. |
+- Los usuarios acceden a los módulos según los permisos asociados a su rol.
+- Los cambios de contraseña, rol, permisos o estado de cuenta invalidan las sesiones anteriores cuando se comprueba su vigencia.
+- El sistema exige conservar al menos un administrador activo.
+- El cambio de contraseña requiere comprobar la contraseña actual y confirmar la nueva.
+- Después de cambiar la contraseña, el usuario debe iniciar sesión nuevamente.
 
-### Usuarios y acceso
+### Recuperación de contraseña
 
-Se ingresa con el **nombre de usuario y la contraseña**. El correo se registra como dato de contacto. La opción **Crear primer administrador** aparece cuando la base todavía carece de cuentas.
+El usuario puede solicitar un código de recuperación mediante la opción **¿Olvidó su contraseña?** de la ventana de acceso.
 
-El administrador gestiona usuarios, roles y permisos. Con los permisos iniciales, el responsable gestiona Personal y Capacitaciones, el supervisor consulta la información y el trabajador accede a sus propios datos.
+| Parámetro                          | Valor        |
+| ---------------------------------- | ------------ |
+| Vigencia del código                | 10 minutos   |
+| Intentos permitidos                | 5            |
+| Intervalo mínimo entre solicitudes | 1 minuto     |
+| Solicitudes máximas por hora       | 5 por cuenta |
+| Reutilización del código           | No permitida |
 
-Todos los perfiles pueden cambiar su contraseña desde el menú. Deben ingresar la actual y confirmar la nueva, de entre 12 y 128 caracteres. Después vuelven al login. Los formularios incluyen un botón de ojo para mostrar u ocultar cada contraseña.
+El envío se realiza mediante la API de Brevo. La configuración requiere las variables `SIGECAP_BREVO_API_KEY` y `SIGECAP_CORREO_REMITENTE`.
 
-Desde «¿Olvidó su contraseña?» se puede solicitar un código al correo registrado. Vence en diez minutos, permite cinco intentos y se usa una sola vez. Se admite un envío por minuto y hasta cinco por hora por cuenta. Al restablecer la contraseña, las sesiones anteriores dejan de ser válidas.
+En Windows también se admite la configuración local mediante los siguientes archivos:
 
-Para enviar los códigos, configura `SIGECAP_BREVO_API_KEY` y `SIGECAP_CORREO_REMITENTE`. En Windows también se admite la clave cifrada para el usuario actual en `%LOCALAPPDATA%\SIGECAP\brevo-key.dpapi` y el remitente en `remitente.txt`, dentro de esa misma carpeta. No se incluyen claves en el repositorio. Esta configuración local corresponde a equipos de confianza; una distribución a terceros requiere mover el envío a un servicio de servidor.
+```text
+%LOCALAPPDATA%/SIGECAP/
+├── brevo-key.dpapi
+└── remitente.txt
+```
 
-Los cambios de rol, permisos, contraseña o estado invalidan las sesiones anteriores cuando se comprueba su vigencia o se intenta realizar una operación protegida. El sistema exige conservar al menos un administrador activo.
+La clave se protege mediante DPAPI y únicamente puede ser descifrada por el usuario de Windows que la almacenó.
 
-### Capacitaciones y seguimiento
+Esta configuración corresponde a equipos de confianza. Una distribución a terceros requiere trasladar el envío de correos a un servicio de servidor.
 
-En **Capacitaciones → Cursos**, los usuarios con permiso de gestión pueden eliminar un curso que no tenga capacitaciones asociadas. La confirmación muestra su código y nombre. Si tiene capacitaciones, incluso canceladas o cerradas, se conserva y puede desactivarse desde **Editar curso**. La eliminación no modifica el historial.
+## Reglas de negocio
 
-En **Capacitaciones → Participantes** se puede buscar por DNI o nombre y seleccionar varios trabajadores activos. La selección se conserva al cambiar la búsqueda. Las inscripciones y sus avisos se guardan juntos. Si una inscripción falla, se revierte el grupo completo.
+### Personal
 
-Cuando cambia el curso, la fecha, el horario o la modalidad de una sesión, sus participantes pendientes reciben un aviso con la programación actualizada. La cancelación también genera un aviso.
+El módulo administra los datos de los trabajadores y permite consultar su historial de capacitaciones.
 
-El registro de resultados requiere asistencia. La nota es opcional y admite valores de 0 a 20. Para registrar un certificado debe existir un resultado favorable. La evidencia del certificado se conserva como una ruta a un archivo local.
+El estado laboral, el estado de participación en una capacitación y el estado de sesión se gestionan de forma independiente.
 
-En Certificados se registra también la institución emisora, por ejemplo SUCAMEC o APN. Es un dato opcional: los registros antiguos muestran «Sin registrar» hasta que se complete. Seguimiento permite buscar por una parte del nombre de la institución o del trabajador, sin distinguir mayúsculas ni tildes. Los filtros se combinan y las fechas incluyen ambos extremos. Los certificados sin vencimiento aparecen cuando no se limita el rango de fechas.
+### Cursos
 
-### Vigencias y alertas
+Un curso puede eliminarse cuando no tiene capacitaciones asociadas.
 
-Inicio, Historial, Seguimiento y Reportes calculan la vigencia con la fecha de MySQL y el plazo configurado. Un certificado pasa a vencido después de su fecha de vencimiento. Los certificados sin fecha de vencimiento figuran como NO_APLICA.
+Si cuenta con capacitaciones registradas, incluso canceladas o cerradas, debe conservarse para mantener la integridad del historial. En este caso, puede desactivarse mediante la opción de edición.
 
-Desde **Alertas → Configurar plazos**, el administrador puede definir por separado la anticipación de vencimientos y recordatorios, entre 0 y 365 días. Los valores iniciales son 30 días para certificados y 3 para capacitaciones. Cero considera el día actual para la anticipación. Los cambios se aplican en la siguiente consulta.
+### Capacitaciones
 
-Los avisos de asignación y cambios de programación se guardan al realizar la operación. Los recordatorios y avisos de vencimiento se generan al consultar Alertas. El trabajador consulta y marca sus propios avisos como leídos. Consultar nuevamente conserva la lectura y evita repetir el mismo evento.
+La programación establece el curso, la fecha, el horario y la modalidad de la capacitación.
 
-Los avisos se muestran dentro de SIGECAP. Las evidencias y los PDF exportados se gestionan como archivos locales.
+Las modificaciones de estos datos generan avisos para los participantes pendientes. La cancelación también genera una notificación.
 
-## Qué falta para la entrega
+### Participantes
 
-Los módulos del alcance académico están implementados. La regresión comprueba el flujo de capacitación, los cuatro perfiles, los filtros de seguimiento, la actualización del esquema y la restauración de un respaldo en otra instancia de MySQL.
+La asignación individual o grupal permite seleccionar trabajadores activos mediante búsquedas por DNI o nombre.
 
-Antes de presentar, aplica las migraciones en el equipo de la demostración, prepara las cuentas y recorre un caso desde la asignación hasta el certificado y el reporte. Usa una base separada para las pruebas automáticas.
+La selección se conserva al modificar los criterios de búsqueda. Las inscripciones y sus notificaciones se registran dentro de una misma transacción.
 
-La entrega es una aplicación de escritorio para Operaciones. Las alertas son internas, las evidencias son archivos locales y no se integran servicios de SUCAMEC, APN ni mensajería externa. Se ejecuta con IntelliJ, PowerShell o Docker.
+Si una inscripción falla, se revierte la asignación grupal.
 
-## Cómo ejecutarlo
+### Asistencia y resultados
 
-Ejecuta los comandos desde la raíz del repositorio.
+- El registro de resultados requiere asistencia.
+- La calificación es opcional y admite valores entre 0 y 20.
+- La emisión del certificado requiere un resultado favorable.
 
-### Preparar MySQL
+### Certificados
 
-Necesitas JDK 17 o superior, MySQL y MySQL Connector/J. Las pruebas de integración usan MySQL 8.4.
+El certificado registra la información correspondiente a la capacitación, su vigencia, la institución emisora y la ruta de su evidencia documental.
 
-Para una base nueva, ejecuta el esquema y prepara la cuenta de conexión siguiendo la guía. Para una instalación existente, aplica `003-plazos-alertas.sql` si todavía falta la configuración de plazos y `004-entidad-certificado.sql` para la institución emisora. `005-permiso-eliminar-curso.sql` concede a la cuenta de aplicación el permiso necesario para eliminar cursos sin uso; ajusta la cuenta y el host a tu instalación. Aplica también `006-recuperacion-contrasena.sql` para guardar los códigos de recuperación y sus límites. Los scripts se pueden repetir. No vuelvas a ejecutar el esquema inicial sobre tu base existente. [Guía de base de datos](../database/README.md)
+La institución emisora es opcional. Los registros que no contienen este dato muestran «Sin registrar».
 
-### Desde IntelliJ o PowerShell
+El sistema no almacena directamente el archivo de evidencia en MySQL, sino su ruta local.
 
-Configura estas variables en el proceso que inicia Java.
+## Seguimiento de vigencias
 
-| Variable | Contenido |
-| --- | --- |
-| SIGECAP_DB_URL | URL JDBC de tu instalación, por ejemplo jdbc:mysql://localhost:3306/sigecap_jv. |
-| SIGECAP_DB_USER | Cuenta de MySQL con permisos para la aplicación. |
-| SIGECAP_DB_PASSWORD | Contraseña de esa cuenta MySQL. |
-| SIGECAP_JDBC_JAR | Ruta a Connector/J, si el lanzador necesita una ubicación distinta de la caché Maven. |
+Los módulos Inicio, Historial, Seguimiento y Reportes calculan la vigencia utilizando la fecha de MySQL y el plazo de anticipación configurado.
 
-Las credenciales de conexión se guardan en la configuración local del equipo.
+Un certificado se considera vencido después de su fecha de vencimiento. Los certificados sin fecha de vencimiento presentan el estado `NO_APLICA`.
 
-En IntelliJ abre la raíz del repositorio, selecciona el JDK y ejecuta **SIGECAP MySQL**. La clase de entrada es `pe.utp.sigecapjv.vista.FrmPrincipal`, que abre el login.
+El seguimiento permite combinar filtros por:
 
-Desde PowerShell, con las variables configuradas, ejecuta lo siguiente.
+- Trabajador o DNI.
+- Curso.
+- Institución emisora.
+- Estado de vigencia.
+- Rango de fechas de vencimiento.
+
+Las búsquedas de texto no distinguen mayúsculas ni tildes. Los rangos de fechas incluyen ambos extremos.
+
+Los certificados sin vencimiento se muestran cuando no se aplica un rango de fechas.
+
+## Alertas y recordatorios
+
+El administrador puede modificar los plazos de anticipación desde **Alertas → Configurar plazos**.
+
+| Configuración                 | Valor inicial | Rango permitido |
+| ----------------------------- | ------------: | --------------: |
+| Anticipación de vencimientos  |       30 días |      0–365 días |
+| Recordatorios de capacitación |        3 días |      0–365 días |
+
+El valor cero considera únicamente el día actual.
+
+| Evento                     | Momento de generación                        |
+| -------------------------- | -------------------------------------------- |
+| Asignación de participante | Durante el registro de la inscripción.       |
+| Reprogramación             | Durante la actualización de la capacitación. |
+| Cancelación                | Durante el cambio de estado.                 |
+| Recordatorio               | Al consultar las alertas.                    |
+| Vencimiento                | Al consultar las alertas.                    |
+
+El trabajador puede consultar y marcar sus propias notificaciones como leídas. Las consultas posteriores conservan el estado de lectura y evitan duplicar un mismo evento.
+
+Las notificaciones se muestran dentro de la aplicación.
+
+## Reportes
+
+El módulo de reportes permite consultar información consolidada mediante filtros y exportar los resultados a PDF.
+
+Los archivos exportados se almacenan localmente. En la ejecución mediante Docker, los reportes se guardan en la carpeta `reportes/` del proyecto.
+
+## Ejecución local
+
+La preparación del esquema, las cuentas de conexión y las migraciones se describe en la [documentación de base de datos](../database/README.md).
+
+### PowerShell
+
+Con las variables de entorno configuradas, ejecutar desde la raíz del proyecto:
 
 ```powershell
 .\aplicacion\ejecutar.ps1
 ```
 
-Si necesitas indicar la ubicación del JDK o del conector, sustituye las rutas de ejemplo por las de tu equipo.
+El script compila la aplicación con compatibilidad para Java 17 e inicia la ventana de acceso.
+
+Si el JDK o MySQL Connector/J se encuentran en ubicaciones distintas de las predeterminadas, pueden indicarse mediante parámetros:
 
 ```powershell
-.\aplicacion\ejecutar.ps1 -JavaHome 'C:\ruta\al\jdk' -ConnectorJar 'C:\ruta\mysql-connector-j-26.7.0.jar'
+.\aplicacion\ejecutar.ps1 `
+    -JavaHome 'C:\ruta\al\jdk' `
+    -ConnectorJar 'C:\ruta\mysql-connector-j-26.7.0.jar'
 ```
 
-### Con Docker
+### IntelliJ IDEA
 
-En Windows 11, la ventana Swing utiliza Docker Desktop con WSL 2 y WSLg. Copia `.env.example` como `.env` y define `SIGECAP_MYSQL_ROOT_PASSWORD` y `SIGECAP_DB_PASSWORD`.
+Configurar el JDK, incorporar MySQL Connector/J al classpath y establecer las variables de entorno en la configuración de ejecución.
+
+La clase principal de la aplicación es:
+
+```text
+pe.utp.sigecapjv.vista.FrmPrincipal
+```
+
+## Ejecución con Docker
+
+La configuración utiliza dos servicios:
+
+| Servicio | Responsabilidad                           |
+| -------- | ----------------------------------------- |
+| `db`     | MySQL 8.4 con almacenamiento persistente. |
+| `app`    | Aplicación Java Swing.                    |
+
+En Windows 11, la ejecución gráfica requiere Docker Desktop con WSL 2 y WSLg.
+
+Copiar `.env.example` como `.env` y configurar las credenciales correspondientes.
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Construir e iniciar los servicios:
 
 ```powershell
 docker compose up -d --build
 ```
 
-Para volver a abrir la aplicación después de cerrarla, ejecuta `docker compose up -d app`. Para detener los servicios conservando el volumen de datos, usa `docker compose down`.
+Consultar su estado:
 
-También puedes levantar la base con `docker compose up -d db` y ejecutar Java en IntelliJ o PowerShell. Con la configuración predeterminada, usa `jdbc:mysql://localhost:3307/sigecap_jv`, la cuenta `sigecap_app` y la contraseña definida en `.env`. Configura esas variables también en el proceso de Java.
+```powershell
+docker compose ps
+```
 
-La instalación Docker usa su propio volumen y sus propias cuentas. Los scripts de inicialización se ejecutan al crear ese volumen. En una base existente, las migraciones y los cambios de contraseña se aplican sobre esa instalación. Los PDF exportados desde Docker quedan en `reportes/`.
+Volver a iniciar la aplicación después de cerrar su ventana:
 
-## Pruebas
+```powershell
+docker compose up -d app
+```
 
-Para comprobar modelos, controladores y eventos Swing, ejecuta lo siguiente.
+Detener los servicios sin eliminar los datos:
+
+```powershell
+docker compose down
+```
+
+### MySQL en Docker y aplicación local
+
+También es posible ejecutar únicamente la base de datos:
+
+```powershell
+docker compose up -d db
+```
+
+La aplicación local debe utilizar los siguientes parámetros de conexión:
+
+| Parámetro     | Valor predeterminado        |
+| ------------- | --------------------------- |
+| Servidor      | `localhost`                 |
+| Puerto        | `3307`                      |
+| Base de datos | `sigecap_jv`                |
+| Usuario       | `sigecap_app`               |
+| Contraseña    | Valor configurado en `.env` |
+
+Docker Compose carga el archivo `.env` automáticamente. Java y el script `ejecutar.ps1` requieren que las variables se configuren en su propio entorno de ejecución.
+
+Los scripts de inicialización de MySQL se ejecutan cuando se crea el volumen por primera vez. Las instalaciones existentes deben actualizarse mediante las migraciones correspondientes.
+
+## Reproducción de pruebas
+
+### Pruebas locales
 
 ```powershell
 .\aplicacion\ejecutar.ps1 -Probar
 ```
 
-La regresión con MySQL requiere Docker y Connector/J. Crea una base temporal con cuentas de prueba y elimina su contenedor al finalizar.
+Las pruebas verifican los modelos, controladores en memoria, permisos, componentes Swing y generación de reportes sin requerir MySQL.
+
+Los resultados obtenidos se encuentran en la [sección de validación del README](../README.md#validación).
+
+### Pruebas de integración con MySQL
 
 ```powershell
 .\aplicacion\probar-mysql.ps1
 ```
 
-Para comprobar también el ingreso y la navegación de los cuatro perfiles, utiliza un escritorio activo.
+El procedimiento utiliza Docker para crear una instancia temporal de MySQL con credenciales independientes de la instalación principal.
+
+El script contempla:
+
+- Migración desde estructuras anteriores y repetición de las migraciones.
+- Ejecución de la suite en dos procesos Java independientes.
+- Comprobación de persistencia y reglas de negocio.
+- Restauración de un respaldo en otro contenedor.
+- Comparación de estructura y datos mediante SHA-256.
+- Eliminación del contenedor temporal al finalizar.
+
+### Pruebas de navegación
 
 ```powershell
 .\aplicacion\probar-mysql.ps1 -Ventanas
 ```
 
-Las pruebas cubren persistencia, asignación grupal, asistencia, resultados, certificados e institución emisora, usuarios, permisos, cambio de contraseña, sesiones, historial, alertas, vigencias y reportes. Comprueban la migración desde la estructura anterior y su repetición. Al finalizar, restauran un respaldo en otro contenedor y comparan la estructura y los datos por SHA-256. Las capturas de revisión quedan en `aplicacion/out/revision-perfiles/`, una carpeta de salida excluida de Git.
+Esta modalidad incorpora la comprobación gráfica de los perfiles Administrador, Responsable, Supervisor y Trabajador.
 
-## Organización del código
+Requiere un escritorio activo. Las capturas generadas se almacenan en:
 
-El código está en `aplicacion/src/`, las pruebas en `aplicacion/test/` y el esquema y las migraciones en `database/`. Los controladores en memoria se conservan para las pruebas sin MySQL; la aplicación inicia con login y controladores JDBC. La navegación de los cuatro perfiles se comprueba con `probar-mysql.ps1 -Ventanas`.
+```text
+aplicacion/out/revision-perfiles/
+```
 
-Las credenciales, la configuración personal, los archivos generados y el contenido de `privado/` se mantienen fuera del repositorio.
+## Protección de archivos locales
+
+Las credenciales, configuraciones personales, archivos compilados, reportes exportados y documentos privados se mantienen fuera del control de versiones mediante `.gitignore`.
+
+## Documentación
+
+- [SIGECAP Securty Total](../README.md).
+- [Configuración de la base de datos](../database/README.md).
+- [Mockups de referencia](../mockups/README.md).

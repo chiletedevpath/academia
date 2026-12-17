@@ -35,12 +35,15 @@ El archivo contiene nueve hojas, dos de ellas ocultas, cinco tablas estructurada
 - Microsoft Excel.
 - Fórmulas y funciones.
 - Tablas estructuradas y tablas dinámicas.
+- Modelo de datos de Excel.
 - Gráficos e indicadores.
 - Visual Basic for Applications (VBA).
 
 ## Requisitos
 
-Microsoft Excel de escritorio con compatibilidad para libros habilitados para macros (.xlsm). Las automatizaciones VBA requieren que las macros estén permitidas por la configuración de seguridad del equipo.
+Microsoft Excel de escritorio con compatibilidad para libros habilitados para macros (.xlsm). La actualización de los indicadores del panel requiere Excel para Windows con soporte para el modelo de datos del libro.
+
+Las automatizaciones VBA requieren que la configuración de seguridad del equipo permita la ejecución de macros.
 
 ## Uso
 

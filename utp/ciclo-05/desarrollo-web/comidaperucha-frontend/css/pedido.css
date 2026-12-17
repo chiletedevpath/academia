@@ -1,6 +1,4 @@
-/* =========================
-   PEDIDO HERO
-========================= */
+/* PEDIDO HERO */
 
 .pedido-hero {
   padding-block: var(--space-9);
@@ -32,9 +30,7 @@
   font-size: var(--text-md);
 }
 
-/* =========================
-   PEDIDO SECTION
-========================= */
+/* PEDIDO SECTION */
 
 .pedido-section {
   padding-block: var(--space-8);
@@ -48,9 +44,7 @@
   min-width: 0;
 }
 
-/* =========================
-   RESUMEN
-========================= */
+/* RESUMEN */
 
 .pedido-resumen {
   padding: var(--space-6);
@@ -290,9 +284,7 @@
   outline-offset: 3px;
 }
 
-/* =========================
-   FORMULARIO
-========================= */
+/* FORMULARIO */
 
 .pedido-form {
   display: grid;
@@ -443,9 +435,7 @@
   color: var(--color-danger, #b83227);
 }
 
-/* =========================
-   RESPONSIVE
-========================= */
+/* RESPONSIVE */
 
 @media (min-width: 56rem) {
   .pedido-layout {

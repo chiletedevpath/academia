@@ -22,12 +22,6 @@ const preguntasFrecuentes = [
     pregunta: "La carta se puede usar como referencia tecnica?",
     respuesta:
       "Si. La carta sirve para revisar estructura visual, filtros, seleccion de productos y flujo de pedido simulado."
-  },
-  {
-    id: "mejoras",
-    pregunta: "Que se puede mejorar luego?",
-    respuesta:
-      "Se puede reforzar accesibilidad, pruebas, documentacion y separacion entre datos demo y servicios externos."
   }
 ];
 
@@ -112,7 +106,7 @@ function ContactoForm() {
         "div",
         { className: "exito-contenido" },
         e("span", { className: "material-symbols-rounded exito-icono", "aria-hidden": "true" }, "check_circle"),
-        e("h2", { className: "contacto-form-titulo" }, "Mensaje enviado"),
+        e("h2", { className: "contacto-form-titulo" }, "Mensaje validado"),
         e(
           "p",
           { className: "contacto-exito-texto" },
@@ -129,7 +123,7 @@ function ContactoForm() {
               setEnviado(false);
             }
           },
-          "Enviar otro mensaje"
+          "Redactar otro mensaje"
         )
       )
     );
@@ -138,8 +132,8 @@ function ContactoForm() {
   return e(
     React.Fragment,
     null,
-    e("span", { className: "contacto-label" }, "Envianos un mensaje demo"),
-    e("h2", { className: "contacto-form-titulo" }, "Tienes alguna consulta sobre el proyecto?"),
+    e("span", { className: "contacto-label" }, "Formulario de práctica"),
+    e("h2", { className: "contacto-form-titulo" }, "¿Tienes alguna consulta?"),
     e(
       "form",
       { className: "contacto-form", id: "form-contacto-react", noValidate: true, onSubmit: enviarFormulario },
@@ -157,7 +151,7 @@ function ContactoForm() {
         label: "Correo electronico",
         name: "correo",
         type: "email",
-        placeholder: "Ej: juan@correo.com",
+        placeholder: "Ej.: juan.perez@example.com",
         value: valores.correo,
         error: errores.correo,
         onChange: actualizarCampo

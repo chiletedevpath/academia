@@ -14,15 +14,14 @@ public class EstadoVentaCreada implements EstadoVenta {
         }
 
         venta.cambiarEstado(new EstadoVentaConfirmada());
-        System.out.println("Venta confirmada correctamente.");
+        System.out.println("Venta confirmada.");
     }
 
     // Cambia una venta creada al estado anulado.
     @Override
     public void anular(Venta venta) {
-        venta.restaurarStock();
         venta.cambiarEstado(new EstadoVentaAnulada());
-        System.out.println("Venta anulada correctamente.");
+        System.out.println("Venta anulada.");
     }
 
     // Una venta creada aun puede recibir productos.
@@ -37,7 +36,6 @@ public class EstadoVentaCreada implements EstadoVenta {
         return false;
     }
 
-    // Devuelve el identificador tecnico del estado concreto.
     @Override
     public String obtenerNombre() {
         return "CREADA";

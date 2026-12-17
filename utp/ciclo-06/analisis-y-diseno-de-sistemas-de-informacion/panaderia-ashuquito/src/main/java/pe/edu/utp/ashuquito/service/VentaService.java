@@ -18,6 +18,7 @@ import java.util.TreeMap;
 
 @Service
 public class VentaService {
+    private static final BigDecimal IMPORTE_MAXIMO = new BigDecimal("99999999.99");
     private final ProductoRepository productos;
     private final VentaRepository ventas;
     private final InventarioService inventario;
@@ -39,18 +40,22 @@ public class VentaService {
     @Transactional
     public Venta registrarVenta(List<LineaProductoForm> lineas) {
         SortedMap<Long, Integer> cantidades = new TreeMap<>();
-        if (lineas != null) for (LineaProductoForm l : lineas) {
-            if (l == null) continue;
-            if (l.getProductoId() == null) {
-                if (l.getCantidad() != null)
-                    throw new IllegalArgumentException("Seleccione el producto para la cantidad ingresada.");
-                continue;
+        if (lineas != null)
+            for (LineaProductoForm l : lineas) {
+                if (l == null)
+                    continue;
+                if (l.getProductoId() == null) {
+                    if (l.getCantidad() != null)
+                        throw new IllegalArgumentException("Seleccione el producto para la cantidad ingresada.");
+                    continue;
+                }
+                if (l.getCantidad() == null || l.getCantidad() <= 0)
+                    throw new IllegalArgumentException(
+                            "Cada producto seleccionado requiere una cantidad mayor a cero.");
+                cantidades.merge(l.getProductoId(), l.getCantidad(), Math::addExact);
             }
-            if (l.getCantidad() == null || l.getCantidad() <= 0)
-                throw new IllegalArgumentException("Cada producto seleccionado requiere una cantidad mayor a cero.");
-            cantidades.merge(l.getProductoId(), l.getCantidad(), Math::addExact);
-        }
-        if (cantidades.isEmpty()) throw new IllegalArgumentException("Agregue al menos un producto a la venta.");
+        if (cantidades.isEmpty())
+            throw new IllegalArgumentException("Agregue al menos un producto a la venta.");
         Venta venta = new Venta();
         venta.setFecha(LocalDateTime.now());
         venta.setEstado("REGISTRADA");
@@ -63,7 +68,15 @@ public class VentaService {
                 throw new IllegalArgumentException("Producto inactivo: " + p.getNombre());
             seleccionados.put(p.getId(), p);
             BigDecimal subtotal = p.getPrecioVenta().multiply(BigDecimal.valueOf(entrada.getValue()));
+            if (subtotal.compareTo(IMPORTE_MAXIMO) > 0) {
+                throw new IllegalArgumentException("El subtotal supera el importe máximo permitido.");
+            }
+
             total = total.add(subtotal);
+
+            if (total.compareTo(IMPORTE_MAXIMO) > 0) {
+                throw new IllegalArgumentException("El total de la venta supera el importe máximo permitido.");
+            }
             venta.agregarDetalle(new DetalleVenta(p, entrada.getValue(), p.getPrecioVenta(), subtotal));
         }
         venta.setTotal(total);

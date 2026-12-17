@@ -1,5 +1,6 @@
 package pe.utp.sigecapjv.controlador;
 
+import pe.utp.sigecapjv.controlador.NotificacionesControlador.Plazos;
 import pe.utp.sigecapjv.dao.Jdbc;
 import pe.utp.sigecapjv.dao.NotificacionDAO;
 import pe.utp.sigecapjv.modelo.Notificacion;
@@ -8,9 +9,18 @@ import java.util.List;
 public class NotificacionesControlador {
     private final SesionUsuario sesion;
     private final NotificacionDAO dao = new NotificacionDAO();
-    public NotificacionesControlador() { this(null); }
-    public NotificacionesControlador(SesionUsuario sesion) { this.sesion = sesion; }
-    public boolean puedeGestionar() { return sesion != null && sesion.puede("capacitaciones", "gestionar"); }
+
+    public NotificacionesControlador() {
+        this(null);
+    }
+
+    public NotificacionesControlador(SesionUsuario sesion) {
+        this.sesion = sesion;
+    }
+
+    public boolean puedeGestionar() {
+        return sesion != null && sesion.puede("capacitaciones", "gestionar");
+    }
 
     public record Plazos(int vencimiento, int recordatorio) {
         public Plazos {
@@ -26,9 +36,11 @@ public class NotificacionesControlador {
     public Plazos consultarPlazos() {
         return Jdbc.transaccion(c -> {
             AccesoControlador.exigir(c, sesion, "usuarios", "gestionar");
-            try (var consulta = c.prepareStatement("SELECT diasVencimiento,diasRecordatorio FROM configuracion_alertas WHERE id=1");
-                 var fila = consulta.executeQuery()) {
-                if (!fila.next()) throw new IllegalStateException("Falta la configuración de alertas en MySQL.");
+            try (var consulta = c
+                    .prepareStatement("SELECT diasVencimiento,diasRecordatorio FROM configuracion_alertas WHERE id=1");
+                    var fila = consulta.executeQuery()) {
+                if (!fila.next())
+                    throw new IllegalStateException("Falta la configuración de alertas en MySQL.");
                 return new Plazos(fila.getInt(1), fila.getInt(2));
             }
         });
@@ -45,14 +57,21 @@ public class NotificacionesControlador {
                 cambio.setInt(2, nuevo.recordatorio());
                 cambio.setInt(3, anterior.vencimiento());
                 cambio.setInt(4, anterior.recordatorio());
-                if (cambio.executeUpdate()!=1) throw new IllegalStateException("Los plazos cambiaron. Vuelva a abrir la configuración.");
+                if (cambio.executeUpdate() != 1)
+                    throw new IllegalStateException("Los plazos cambiaron. Vuelva a abrir la configuración.");
             }
             return null;
         });
     }
 
-    public boolean esTrabajador() { return sesion != null && "Trabajador".equals(sesion.getRol()); }
-    public boolean puedeMarcarLeida() { return esTrabajador() || puedeGestionar(); }
+    public boolean esTrabajador() {
+        return sesion != null && "Trabajador".equals(sesion.getRol());
+    }
+
+    public boolean puedeMarcarLeida() {
+        return esTrabajador() || puedeGestionar();
+    }
+
     private int trabajadorVigente(java.sql.Connection c) throws java.sql.SQLException {
         if (!SesionControlador.vigente(c, sesion) || sesion.getIdTrabajador() == null)
             throw new SecurityException("Debe iniciar sesión con una cuenta de trabajador vinculada.");
@@ -60,26 +79,30 @@ public class NotificacionesControlador {
     }
 
     public List<Notificacion> obtenerAlertasActualizadas() {
-        if (sesion == null) throw new SecurityException("Debe iniciar sesión.");
+        if (sesion == null)
+            throw new SecurityException("Debe iniciar sesión.");
         return Jdbc.transaccion(c -> {
             c.setTransactionIsolation(java.sql.Connection.TRANSACTION_READ_COMMITTED);
             if (esTrabajador()) {
                 int trabajador = trabajadorVigente(c);
                 dao.generarRecordatorios(c, trabajador);
+                dao.generarAlertasVencimiento(c, trabajador);
                 return dao.listarPorTrabajador(c, trabajador);
             }
             AccesoControlador.exigir(c, sesion, "capacitaciones", "consultar");
             if (puedeGestionar()) {
                 dao.generarRecordatorios(c, null);
-                dao.generarAlertasVencimiento(c);
+                dao.generarAlertasVencimiento(c, null);
             }
             return dao.listarNotificaciones(c);
         });
     }
 
     public void marcarComoLeida(int id) {
-        if (sesion == null) throw new SecurityException("Debe iniciar sesión.");
-        if (id <= 0) throw new IllegalArgumentException("Seleccione una notificación.");
+        if (sesion == null)
+            throw new SecurityException("Debe iniciar sesión.");
+        if (id <= 0)
+            throw new IllegalArgumentException("Seleccione una notificación.");
         Jdbc.transaccion(c -> {
             if (esTrabajador()) {
                 dao.marcarPropiaLeida(c, id, trabajadorVigente(c));

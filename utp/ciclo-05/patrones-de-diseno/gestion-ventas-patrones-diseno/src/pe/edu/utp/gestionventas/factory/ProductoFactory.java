@@ -6,7 +6,6 @@ import pe.edu.utp.gestionventas.modelo.producto.Producto;
 // Factory Method: define el metodo fabrica que implementan las fabricas concretas.
 public abstract class ProductoFactory {
 
-    // Metodo fabrica que cada subclase redefine segun la categoria del producto.
     public abstract Producto crearProducto();
 
     // Centraliza la construccion comun para evitar duplicar validaciones.

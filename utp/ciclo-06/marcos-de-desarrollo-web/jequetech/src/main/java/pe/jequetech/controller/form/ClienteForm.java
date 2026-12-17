@@ -4,6 +4,7 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
+import pe.jequetech.service.Reglas;
 
 public class ClienteForm {
 
@@ -16,11 +17,11 @@ public class ClienteForm {
 
   @NotBlank(message = "El documento es obligatorio.")
   @Size(max = 20, message = "El documento no puede superar los 20 caracteres.")
-  @Pattern(regexp = "^[A-Za-z0-9-]+$", message = "El documento solo puede contener letras, números y guiones.")
+  @Pattern(regexp = Reglas.DOCUMENTO, message = "Incluye al menos una letra o un número. También se permiten guiones.")
   private String documento = "";
 
   @NotBlank(message = "El teléfono es obligatorio.")
-  @Pattern(regexp = "^[0-9+()\\-\\s]{7,20}$", message = "Ingresa un teléfono válido.")
+  @Pattern(regexp = Reglas.TELEFONO, message = "Ingresa un teléfono de hasta 20 caracteres con al menos 7 dígitos.")
   private String telefono = "";
 
   @NotBlank(message = "El correo electrónico es obligatorio.")

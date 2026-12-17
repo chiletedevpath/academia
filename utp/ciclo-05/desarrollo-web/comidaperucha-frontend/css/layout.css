@@ -1,6 +1,4 @@
-/* =========================
-   RESET
-========================= */
+/* RESET */
 
 *,
 *::before,
@@ -74,9 +72,7 @@ table {
   width: 100%;
 }
 
-/* =========================
-   ACCESSIBILITY
-========================= */
+/* ACCESSIBILITY */
 
 :focus-visible {
   outline: 3px solid var(--color-accent);
@@ -120,9 +116,7 @@ table {
   transform: translateY(0);
 }
 
-/* =========================
-   ACADEMIC NOTICE
-========================= */
+/* ACADEMIC NOTICE */
 
 .academic-notice {
   position: fixed;
@@ -252,9 +246,7 @@ table {
   }
 }
 
-/* =========================
-   TYPOGRAPHY
-========================= */
+/* TYPOGRAPHY */
 
 h1,
 h2,
@@ -304,9 +296,7 @@ small {
   font-size: var(--text-sm);
 }
 
-/* =========================
-   LAYOUT
-========================= */
+/* LAYOUT */
 
 .container {
   width: min(100% - calc(var(--container-padding) * 2), var(--container));
@@ -351,9 +341,7 @@ section,
   font-size: var(--text-md);
 }
 
-/* =========================
-   UTILITIES
-========================= */
+/* UTILITIES */
 
 .flow > * + * {
   margin-top: var(--space-4);

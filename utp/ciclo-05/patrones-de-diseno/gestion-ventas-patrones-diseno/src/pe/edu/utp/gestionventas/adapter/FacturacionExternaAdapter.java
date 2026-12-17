@@ -6,7 +6,6 @@ import pe.edu.utp.gestionventas.modelo.venta.Venta;
 public class FacturacionExternaAdapter implements ExportadorVenta {
     private ServicioFacturacionExterna servicioExterno;
 
-    // Inyecta el servicio incompatible que sera adaptado.
     public FacturacionExternaAdapter(ServicioFacturacionExterna servicioExterno) {
         if (servicioExterno == null) {
             throw new IllegalArgumentException("El servicio externo no puede ser nulo.");
@@ -18,6 +17,14 @@ public class FacturacionExternaAdapter implements ExportadorVenta {
     // Convierte el objeto Venta en los parametros que espera el servicio externo.
     @Override
     public void exportar(Venta venta) {
+        if (venta == null) {
+            throw new IllegalArgumentException("La venta no puede ser nula.");
+        }
+
+        if (!venta.permiteExportar()) {
+            throw new IllegalStateException("Solo se pueden exportar ventas confirmadas.");
+        }
+
         servicioExterno.enviarDocumento(
                 venta.obtenerIdVenta(),
                 venta.calcularTotal(),

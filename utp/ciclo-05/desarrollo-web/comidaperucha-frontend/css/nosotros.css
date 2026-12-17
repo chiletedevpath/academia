@@ -1,6 +1,4 @@
-/* =========================
-   ABOUT PAGE - NOSOTROS
-========================= */
+/* ABOUT PAGE - NOSOTROS */
 
 :root {
   --marca-rojo: #b73329;
@@ -13,9 +11,7 @@
   --marca-muted: #6b5b52;
 }
 
-/* =========================
-   TITULOS GENERALES
-========================= */
+/* TITULOS GENERALES */
 
 .nosotros-seccion-titulo {
   position: relative;
@@ -57,9 +53,7 @@
   color: #ffe7a3;
 }
 
-/* =========================
-   HERO
-========================= */
+/* HERO */
 
 .nosotros-hero {
   position: relative;
@@ -124,9 +118,7 @@
   line-height: var(--line-body);
 }
 
-/* =========================
-   HISTORIA / EMPRESA
-========================= */
+/* HISTORIA / EMPRESA */
 
 .nosotros-empresa {
   position: relative;
@@ -269,9 +261,7 @@
   filter: blur(0);
 }
 
-/* =========================
-   CONTENEDOR REACT
-========================= */
+/* CONTENEDOR REACT */
 
 #nosotros-react-root {
   width: 100%;
@@ -302,9 +292,7 @@
   transform: translateY(0);
 }
 
-/* =========================
-   MISION Y VISION
-========================= */
+/* MISION Y VISION */
 
 .nosotros-mv {
   padding-block: var(--section-y);
@@ -714,9 +702,7 @@
   line-height: 1.75 !important;
 }
 
-/* =========================
-   CIFRAS / METRICAS
-========================= */
+/* CIFRAS / METRICAS */
 
 .nosotros-cifras {
   padding-block: clamp(var(--space-7), 8vw, var(--space-9));
@@ -794,9 +780,7 @@
   transition: width 1.2s ease;
 }
 
-/* =========================
-   FRASE FINAL
-========================= */
+/* FRASE FINAL */
 
 .nosotros-frase {
   padding-block: var(--section-y);
@@ -846,9 +830,7 @@
   letter-spacing: 0.06em;
 }
 
-/* =========================
-   ANIMACIONES
-========================= */
+/* ANIMACIONES */
 
 @keyframes valorEntrada {
   from {
@@ -885,9 +867,7 @@
   }
 }
 
-/* =========================
-   RESPONSIVE
-========================= */
+/* RESPONSIVE */
 
 @media (min-width: 56rem) {
   .nosotros-empresa__grid {

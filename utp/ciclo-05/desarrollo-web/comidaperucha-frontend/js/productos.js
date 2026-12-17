@@ -24,7 +24,6 @@ const IMAGENES_FALLBACK = {
   bebidas: "assets/images/bebida.webp",
   acompanamientos: "assets/images/acompanamiento.webp",
   combos: "assets/images/combo.webp",
-  postres: "assets/images/postre.webp",
   promociones: "assets/images/combo.webp"
 };
 
@@ -44,12 +43,12 @@ const PRODUCTOS_RESPALDO = [
   { productoId: 4, nombre: "Sanguche Mixto", categoriaId: 1, descripcion: "Jamon, queso y pan artesanal dorado.", precio: 14.9, destacado: false, estado: true },
   { productoId: 5, nombre: "Sanguche de Pollo", categoriaId: 1, descripcion: "Pollo sazonado con acompanamientos criollos.", precio: 17.9, destacado: false, estado: true },
   { productoId: 6, nombre: "Hamburguesa Criolla", categoriaId: 1, descripcion: "Hamburguesa con toque criollo y salsas de la casa.", precio: 18.9, destacado: false, estado: true },
-  { productoId: 7, nombre: "Chicha Morada", categoriaId: 2, descripcion: "Bebida tradicional peruana servida fria.", precio: 7.9, destacado: true, estado: true },
-  { productoId: 8, nombre: "Cafe Pasado", categoriaId: 2, descripcion: "Cafe peruano recien preparado.", precio: 6.9, destacado: false, estado: true },
+  { productoId: 7, nombre: "Chicha morada", categoriaId: 2, descripcion: "Chicha de maíz morado servida fría.", precio: 7.9, destacado: true, estado: true },
+  { productoId: 8, nombre: "Café pasado", categoriaId: 2, descripcion: "Café peruano de filtro, servido caliente.", precio: 6.9, destacado: false, estado: true },
   { productoId: 9, nombre: "Emoliente", categoriaId: 2, descripcion: "Bebida herbal tradicional.", precio: 6.9, destacado: false, estado: true },
   { productoId: 10, nombre: "Limonada Frozen", categoriaId: 2, descripcion: "Limonada helada y refrescante.", precio: 8.9, destacado: false, estado: true },
-  { productoId: 11, nombre: "Camote Frito", categoriaId: 3, descripcion: "Porcion de camote frito para acompanar.", precio: 6.9, destacado: false, estado: true },
-  { productoId: 12, nombre: "Papas Fritas Personales", categoriaId: 3, descripcion: "Papas doradas en porcion personal.", precio: 7.9, destacado: false, estado: true },
+  { productoId: 11, nombre: "Camote frito", categoriaId: 3, descripcion: "Porción de camote en rodajas.", precio: 6.9, destacado: false, estado: true },
+  { productoId: 12, nombre: "Papas fritas", categoriaId: 3, descripcion: "Porción personal de papas doradas.", precio: 7.9, destacado: false, estado: true },
   { productoId: 13, nombre: "Salsa Criolla Extra", categoriaId: 3, descripcion: "Porcion adicional de salsa criolla.", precio: 3.9, destacado: false, estado: true },
   { productoId: 14, nombre: "Combo Criollo Personal", categoriaId: 4, descripcion: "Sanguche, bebida y acompanamiento.", precio: 27.9, destacado: true, estado: true },
   { productoId: 15, nombre: "Combo Familiar", categoriaId: 4, descripcion: "Seleccion criolla para compartir.", precio: 59.9, destacado: true, estado: true },
@@ -101,6 +100,9 @@ function obtenerCategoriaPorId(categoriaId, categoriasPorId) {
 }
 
 function resolverImagenProducto(producto, categoria) {
+  if (Number(producto.productoId) === 6 && categoria === "sanguches") return "assets/images/hamburguesa-criolla.webp";
+  if (Number(producto.productoId) === 12 && categoria === "acompanamientos") return "assets/images/papas-fritas.webp";
+  if (categoria === "postres") return "";
   return IMAGENES_FALLBACK[categoria] || IMAGENES_FALLBACK.sanguches;
 }
 
@@ -395,7 +397,7 @@ function EstadoProductos(props) {
     } else if (props.fuenteDatos === "cache") {
       detalle = "Usando datos guardados de la API pública.";
     } else if (props.fuenteDatos === "fallback") {
-      detalle = "Trabajando con demo disponible mientras se recupera la API pública.";
+      detalle = "Carta de respaldo: la API no está disponible.";
     }
   }
 
@@ -449,13 +451,13 @@ function CardProducto(props) {
     e(
       "div",
       { className: "card__media" },
-      e("img", {
+      producto.imagen ? e("img", {
         className: "card__image",
         src: producto.imagen,
-        alt: `Presentacion referencial de ${producto.nombre}`,
+        alt: "",
         loading: "lazy",
         decoding: "async"
-      }),
+      }) : null,
       e("span", { className: "card__badge" }, producto.categoria)
     ),
     e(

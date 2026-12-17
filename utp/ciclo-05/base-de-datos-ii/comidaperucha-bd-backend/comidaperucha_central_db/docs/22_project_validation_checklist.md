@@ -174,7 +174,7 @@ promociones            7
 promocion_producto    18
 ```
 
-Resultado esperado despues de ejecutar `24_seed_volume_central.sql`:
+Resultado esperado después de ejecutar `24_seed_volume_central.sql`:
 
 ```txt
 clientes             120
@@ -223,7 +223,7 @@ pagos                      5
 movimientos_inventario     8
 ```
 
-Resultado esperado despues de ejecutar `25_seed_volume_nodos.sql` en cada nodo:
+Resultado esperado después de ejecutar `25_seed_volume_nodos.sql` en cada nodo:
 
 ```txt
 inventario              >= 120
@@ -242,7 +242,7 @@ Checklist:
 - [ ] Cada nodo tiene detalle de pedidos.
 - [ ] Cada nodo tiene pagos.
 - [ ] Cada nodo tiene movimientos de inventario.
-- [ ] Si se ejecuta el seed de volumen, cada nodo supera los conteos minimos esperados.
+- [ ] Si se ejecuta el script de volumen, cada nodo supera los conteos mínimos esperados.
 - [ ] Los datos operativos están separados por local/nodo.
 
 ---
@@ -665,14 +665,14 @@ Checklist:
 - [ ] Las 6 colecciones fueron importadas en la base `comidaperucha_nosql_db`.
 - [ ] Las importaciones muestran `0 document(s) failed to import`.
 - [ ] Los conteos esperados en MongoDB con datos de volumen son: productos 120, inventario 480, ventas por local 4 y resumen ejecutivo 1.
-- [ ] Las colecciones `productos_mas_vendidos` y `resumen_pagos` tienen documentos generados segun la agrupacion vigente de ventas y pagos.
+- [ ] Las colecciones `productos_mas_vendidos` y `resumen_pagos` contienen documentos generados según la agrupación vigente de ventas y pagos.
 - [ ] Existe al menos una consulta `findOne` validada en `productos_catalogo`.
 - [ ] Existe al menos una consulta `findOne` validada en `inventario_distribuido`.
-- [ ] Se crearon indices en las colecciones principales de MongoDB.
+- [ ] Se crearon índices en las colecciones principales de MongoDB.
 
 ---
 
-## 17. Validacion de integracion Big Data con Spark
+## 17. Validación de la integración con Spark
 
 Checklist:
 
@@ -779,5 +779,3 @@ Para el informe Word, se recomienda guardar capturas de:
 Este checklist permite verificar que el proyecto cumple con una arquitectura de base de datos distribuida académica basada en PostgreSQL.
 
 La solución incluye separación entre base central y nodos, control de permisos, consolidación distribuida mediante `postgres_fdw`, funciones transaccionales, vistas KPI, pruebas de consistencia, documentación de backup, implementación de una capa documental NoSQL con MongoDB e integración Big Data con Apache Spark.
-
-El proyecto queda listo para pasar a la etapa de documentación formal o integración backend.

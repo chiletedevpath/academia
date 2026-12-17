@@ -1,65 +1,59 @@
-# Glosario - Gestión de Ventas con Patrones de Diseño
+<!-- Plantilla: CDP-G01 | Versión: 1.0.0 -->
 
-Este glosario resume los conceptos técnicos usados en el proyecto académico **Gestión de Ventas con Patrones de Diseño**. Su objetivo es servir como apoyo para la lectura del código y la sustentación del trabajo.
+# Glosario — Gestión de Ventas con Patrones de Diseño
 
-## Conceptos de dominio
+Referencia de los términos técnicos utilizados en el proyecto, sus definiciones y su aplicación en la implementación.
 
-| Término | Definición | Aplicación en el proyecto |
-|---|---|---|
-| Gestión de ventas | Sistema académico de consola para modelar ventas e inventario. | Se ejecuta desde `Main` y coordina clientes, usuarios, productos, ventas, stock y comprobantes. |
-| Cliente | Persona que realiza una compra. | Se modela con `Cliente`, heredando datos comúnes desde `Persona`. |
-| Usuario | Actor interno que registra o gestiona la venta. | Se modela con `Usuario` y se clasifica con `RolUsuario`. |
-| Producto | Artículo incluido en el catálogo comercial. | `Producto` concentra nombre, categoría, precio, stock y stock mínimo. |
-| Categoria | Clasificacion funcional del producto. | `Categoria` permite diferenciar herramientas, productos eléctricos, construcción y pintura. |
-| Stock | Cantidad disponible de un producto. | Se descuenta al agregar productos a una venta y permite disparar alertas de stock mínimo. |
-| Stock mínimo | Umbral desde el cual el sistema debe advertir baja disponibilidad. | `AlertaStockObserver` notifica cuando un producto llega al limite configurado. |
-| Venta | Operación comercial que agrupa cliente, usuario y productos vendidos. | `Venta` calcula subtotal, IGV, total y administra cambios de estado. |
-| Detalle de venta | Linea que representa un producto y cantidad dentro de una venta. | `DetalleVenta` calcula el subtotal por producto vendido. |
-| Comprobante | Documento generado como resultado de una venta. | `ComprobanteVenta` se construye mediante `ComprobanteVentaBuilder`. |
-| Facturacion externa | Servicio externo simulado para exportar una venta. | `ServicioFacturacionExterna` no factura realmente; sirve para demostrar Adapter. |
+## Patrones creacionales
 
-## Conceptos de diseño orientado a objetos
+| Término | Definición | Aplicación en el proyecto | Fuente |
+| --- | --- | --- | --- |
+| Builder | Patrón que permite construir objetos mediante etapas sucesivas, separando su construcción de su representación final. | `ComprobanteVentaBuilder` construye el encabezado, detalle, totales y mensaje final del comprobante. | [1] |
+| Factory Method | Patrón que define una operación de creación y delega su implementación a las subclases. | `ProductoFactory` define `crearProducto()`, implementado por `ConstruccionFactory`, `ElectricoFactory`, `HerramientaFactory` y `PinturaFactory`. | [1] |
+| Singleton | Patrón que restringe la creación de instancias de una clase y proporciona un punto de acceso compartido. | `ConfiguracionSistema` centraliza el nombre, versión, moneda y tasa de IGV del sistema. | [1] |
 
-| Término | Definición | Aplicación en el proyecto |
-|---|---|---|
-| Clase | Molde que define atributos y comportamientos de un objeto. | Aparece en entidades como `Producto`, `Venta`, `Cliente` y `Usuario`. |
-| Objeto | Instancia concreta de una clase en ejecución. | Los productos, clientes y ventas creados en `Main` son objetos. |
-| Encapsulamiento | Proteccion de datos internos mediante métodos controlados. | `Producto` controla el cambio de stock y `Venta` controla operaciónes de venta. |
-| Herencia | Mecanismo para reutilizar atributos y comportamientos comúnes. | `Cliente` y `Usuario` heredan de `Persona`. |
-| Polimorfismo | Capacidad de usar una interfaz común con implementaciones distintas. | Se aplica en `EstadoVenta`, `ComandoVenta`, `StockObserver` y `ExportadorVenta`. |
-| Abstracción | Representar lo esencial de un concepto sin exponer detalles innecesarios. | Las interfaces y clases abstractas separan contratos de implementaciones concretas. |
-| Bajo acoplamiento | Diseño donde las clases dependen lo menos posible unas de otras. | La venta delega creación, estados, comandos, exportación y alertas a componentes separados. |
-| Alta cohesion | Diseño donde cada clase tiene una responsabilidad clara. | `Venta` gestiona la venta, `ProductoFactory` crea productos y `ComprobanteVentaBuilder` arma comprobantes. |
+## Patrones estructurales
+
+| Término | Definición | Aplicación en el proyecto | Fuente |
+| --- | --- | --- | --- |
+| Adapter | Patrón que permite la colaboración entre componentes cuyas interfaces son incompatibles. | `FacturacionExternaAdapter` transforma los datos de `Venta` en los parámetros requeridos por `ServicioFacturacionExterna`. | [1] |
+| Facade | Patrón que proporciona una interfaz simplificada para utilizar las operaciones de un subsistema. | `VentaFacade` centraliza el registro de productos, ejecución de comandos, generación de comprobantes y exportación de ventas. | [1] |
+
+## Patrones de comportamiento
+
+| Término | Definición | Aplicación en el proyecto | Fuente |
+| --- | --- | --- | --- |
+| Command | Patrón que representa una solicitud u operación mediante un objeto independiente. | `ConfirmarVentaCommand` y `AnularVentaCommand` encapsulan las operaciones definidas mediante `ComandoVenta`. | [1] |
+| Observer | Patrón que establece un mecanismo de suscripción para notificar eventos a los objetos interesados. | `Venta` notifica a los observadores después de descontar existencias; `AlertaStockObserver` comprueba si corresponde emitir una alerta. | [1] |
+| State | Patrón que permite modificar el comportamiento de un objeto según su estado interno. | `EstadoVentaCreada`, `EstadoVentaConfirmada` y `EstadoVentaAnulada` determinan las operaciones permitidas sobre una venta. | [1] |
 
 ## Principios GRASP
 
-| Término | Definición | Aplicación en el proyecto |
-|---|---|---|
-| Experto en información | La responsabilidad debe asignarse a la clase que posee la información necesaria. | `Producto` maneja stock, `DetalleVenta` calcula subtotal y `Venta` calcula totales. |
-| Controlador | Clase que recibe o coordina un caso de uso. | `VentaController` coordina el flujo de venta sin cargar esa responsabilidad en `Main`. |
-| Bajo acoplamiento | Principio que reduce dependencias innecesarias entre clases. | Los patrones separan creación, comandos, estados y exportación. |
-| Alta cohesion | Principio que mantiene clases enfocadas en una tarea principal. | Cada paquete agrupa responsabilidades específicas del flujo. |
+| Término | Definición | Aplicación en el proyecto | Fuente |
+| --- | --- | --- | --- |
+| Bajo acoplamiento (Low Coupling) | Principio que busca reducir las dependencias entre componentes para facilitar su modificación y mantenimiento. | Uso de las interfaces `ExportadorVenta`, `ComandoVenta`, `StockObserver` y `EstadoVenta`. | [2] |
+| Controlador (Controller) | Principio que asigna la coordinación de las operaciones del sistema a un objeto responsable del caso de uso. | `VentaController` recibe las operaciones de venta y delega su ejecución a `VentaFacade`. | [2] |
+| Experto en información (Information Expert) | Principio que asigna una responsabilidad al objeto que dispone de la información necesaria para cumplirla. | `Producto` administra existencias, `DetalleVenta` calcula su subtotal y `Venta` calcula los importes generales. | [2] |
+| GRASP (General Responsibility Assignment Software Patterns) | Conjunto de principios y patrones que orientan la asignación de responsabilidades entre objetos. | Distribución de responsabilidades entre entidades, controladores e interfaces del sistema. | [2] |
 
-## Patrones de diseño aplicados
+## Dominio comercial
 
-| Patron | Definición | Aplicación en el proyecto |
-|---|---|---|
-| Singleton | Garantiza una única instancia de una clase. | `ConfiguracionSistema` centraliza valores de configuración del sistema. |
-| Factory Method | Delega la creación de objetos a factories concretas. | `ProductoFactory` y sus factories crean productos por categoría. |
-| Builder | Construye un objeto complejo paso a paso. | `ComprobanteVentaBuilder` arma el comprobante final de una venta. |
-| Command | Encapsula una acción como objeto ejecutable. | `ConfirmarVentaCommand` y `AnularVentaCommand` encapsulan acciónes sobre la venta. |
-| Adapter | Convierte una interfaz o formato en otro esperado por un servicio. | `FacturacionExternaAdapter` adapta una venta al servicio externo simulado. |
-| Facade | Ofrece una entrada simple a un conjunto de operaciónes internas. | `VentaFacade` simplifica registro, comprobante y exportación de ventas. |
-| Observer | Permite notificar cambios a objetos interesados. | `AlertaStockObserver` recibe alertas cuando el stock llega al mínimo. |
-| State | Permite cambiar el comportamiento según el estado interno de un objeto. | `EstadoVentaCreada`, `EstadoVentaConfirmada` y `EstadoVentaAnulada` definen reglas de la venta. |
+| Término | Definición | Aplicación en el proyecto | Fuente |
+| --- | --- | --- | --- |
+| Comprobante de pago | Documento que acredita una operación comercial conforme a las disposiciones tributarias correspondientes. | `ComprobanteVenta` representa un comprobante exclusivamente demostrativo, sin validez tributaria. | [5] |
+| Detalle de venta | Registro individual que identifica un producto, su cantidad y el importe correspondiente dentro de una venta. | `DetalleVenta` conserva el producto, la cantidad y el precio unitario utilizado durante la operación. | [2] |
+| IGV (Impuesto General a las Ventas) | Impuesto peruano aplicable a determinadas operaciones de venta de bienes y prestación de servicios, entre otras operaciones gravadas. | `ConfiguracionSistema` establece una tasa del 18 % para el cálculo demostrativo realizado por `Venta`. | [4] |
+| Stock | Cantidad de unidades disponibles de un producto. | `Producto` valida, descuenta y repone existencias durante las operaciones de venta. | [3] |
+| Stock mínimo | Umbral de existencias utilizado para identificar una disponibilidad reducida y advertir la necesidad de reposición. | `Producto.estaBajoStock()` comprueba si las existencias son iguales o inferiores al límite configurado. | [3] |
 
-## Términos de sustentación
+## Referencias
 
-| Término | Definición | Aplicación en el proyecto |
-|---|---|---|
-| Consola | Interfaz textual para ejecutar el sistema. | El proyecto prioriza arquitectura y patrones, por eso no incluye interfaz gráfica. |
-| Simulacion | Representacion controlada de un comportamiento sin integracion real. | La facturacion externa es simulada para explicar Adapter. |
-| Flujo de venta | Secuencia desde creación de actores y productos hasta comprobante y exportación. | Se demuestra en `Main` mediante una venta completa. |
-| Fuera de alcance | Elementos que no forman parte de la entrega. | No incluye base de datos, autenticación, interfaz gráfica ni facturacion real. |
+1. Refactoring.Guru. (s. f.). _Design Patterns in Java_. https://refactoring.guru/design-patterns/java
+2. Larman, C. (2004). _Applying UML and Patterns: An Introduction to Object-Oriented Analysis and Design and Iterative Development_ (3.ª ed., capítulos 17 y 18). Pearson. https://www.oreilly.com/library/view/applying-uml-and/0131489062/
+3. IBM. (s. f.). _Item thresholds_. IBM Documentation. https://www.ibm.com/docs/en/sip?topic=service-item-thresholds
+4. SUNAT. (s. f.). _Impuesto General a las Ventas_. https://emprender.sunat.gob.pe/principales-impuestos/impuesto-general-las-ventas-igv/impuesto-general-las-ventas
+5. SUNAT. (s. f.). _Concepto de comprobante de pago_. https://orientacion.sunat.gob.pe/01-concepto-de-comprobante-de-pago-0
 
+## Documentación
 
+- [Gestión de Ventas con Patrones de Diseño](README.md).

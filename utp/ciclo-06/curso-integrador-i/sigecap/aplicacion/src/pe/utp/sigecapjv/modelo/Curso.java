@@ -46,10 +46,11 @@ public class Curso {
     }
 
     private void validarDatos() {
-        Validador.texto(codigo, "Código");
-        Validador.texto(nombre, "Nombre");
-        Validador.texto(tipo, "Tipo");
-        // null representa un curso sin vigencia; un periodo informado debe ser positivo.
+        Validador.texto(codigo, "Código", 40);
+        Validador.texto(nombre, "Nombre", 160);
+        Validador.texto(tipo, "Tipo", 80);
+        // null representa un curso sin vigencia; un periodo informado debe ser
+        // positivo.
         if (vigenciaMeses != null && vigenciaMeses <= 0) {
             throw new IllegalArgumentException("La vigencia debe ser mayor que cero meses.");
         }

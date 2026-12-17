@@ -9,7 +9,7 @@ public class AlertaStockObserver implements StockObserver {
     @Override
     public void actualizar(Producto producto) {
         if (producto.estaBajoStock()) {
-            System.out.printf("ALERTA: %s llego al stock minimo. Stock actual: %d%n",
+            System.out.printf("Stock bajo: %s (%d unidades disponibles)%n",
                     producto.obtenerNombre(),
                     producto.obtenerStock());
         }

@@ -116,15 +116,12 @@ Los contratos REST se encuentran en la documentación de cada microservicio.
 
 ## Validación
 
-La aplicación fue validada mediante pruebas de integración con ambos microservicios, comprobando las operaciones de productos y pedidos, las validaciones de formularios, la búsqueda de registros y la actualización de existencias.
+La validación del frontend incluye el análisis estático y la compilación. La reserva y reposición de existencias se comprobaron en el flujo entre microservicios; esa comprobación no equivale a una prueba de extremo a extremo en navegador.
 
 | Comprobación                        | Resultado |
 | ----------------------------------- | --------- |
 | Análisis estático con ESLint        | Correcto  |
 | Compilación con Vite                | Correcto  |
-| Integración con `ms-productos`      | Correcta  |
-| Integración con `ms-pedidos`        | Correcta  |
-| Reserva y reposición de existencias | Correctas |
 
 Para reproducir las comprobaciones de código y compilación:
 

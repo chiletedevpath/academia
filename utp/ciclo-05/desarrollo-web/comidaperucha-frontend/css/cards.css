@@ -1,6 +1,4 @@
-/* =========================
-   CARD SYSTEM
-========================= */
+/* CARD SYSTEM */
 
 .card,
 .producto-card {
@@ -56,9 +54,7 @@
   text-decoration: none;
 }
 
-/* =========================
-   MEDIA
-========================= */
+/* MEDIA */
 
 .card__media,
 .producto-imagen {
@@ -106,9 +102,7 @@
   text-transform: uppercase;
 }
 
-/* =========================
-   BODY
-========================= */
+/* BODY */
 
 .card__body,
 .producto-info {
@@ -154,9 +148,7 @@
   font-size: var(--text-sm);
 }
 
-/* =========================
-   ACTIONS
-========================= */
+/* ACTIONS */
 
 .card__actions,
 .producto-footer {
@@ -210,9 +202,7 @@
   transform: translateY(-2px);
 }
 
-/* =========================
-   VARIANTS
-========================= */
+/* VARIANTS */
 
 .card--featured {
   border-color: color-mix(in srgb, var(--color-accent) 38%, var(--color-border));

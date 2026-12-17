@@ -14,6 +14,11 @@ public final class AccesoControlador {
             throw new SecurityException("Debe iniciar sesión.");
         }
 
+        if (!sesion.estaActiva()) {
+            throw new SecurityException(
+                    "Su sesión ha expirado. Inicie sesión nuevamente.");
+        }
+
         Jdbc.transaccion(c -> {
             exigir(c, sesion, modulo, accion);
             return null;

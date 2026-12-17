@@ -1,84 +1,161 @@
 # Arquitectura del sistema
 
-La aplicación sigue una arquitectura en capas y utiliza MVC para atender las solicitudes del navegador. Thymeleaf genera las vistas, los controladores reciben los formularios y los servicios ejecutan las operaciones del negocio. La persistencia se realiza mediante Spring Data JPA y MySQL.
+## Diseño arquitectónico
 
-## Componentes
+El sistema utiliza una arquitectura en capas basada en el patrón Modelo-Vista-Controlador (MVC). Spring MVC gestiona las solicitudes HTTP, Thymeleaf genera las vistas y Spring Data JPA administra el acceso a MySQL mediante Hibernate.
 
-| Componente | Responsabilidad |
-|---|---|
-| `controller` | Recibir solicitudes, procesar formularios y seleccionar vistas. |
-| `dto` | Transportar los datos de los formularios. |
-| `service` | Validar reglas y coordinar las operaciones transaccionales. |
-| `repository` | Consultar y guardar entidades mediante interfaces `JpaRepository`. |
-| `model` | Representar las entidades y sus relaciones. |
-| `templates` | Presentar formularios, listados y detalles con Thymeleaf. |
+```mermaid
+flowchart TD
+    A[Navegador web] --> B[Controladores MVC]
+    B --> C[Servicios]
+    B --> D[Repositorios]
+    C --> D
+    D --> E[(MySQL)]
+    B --> F[Vistas Thymeleaf]
+    F --> A
+```
 
-Los repositorios cumplen la función de acceso a datos del patrón DAO. Las escrituras se coordinan desde los servicios; algunos controladores consultan directamente los repositorios para cargar catálogos y detalles.
+### Responsabilidades
 
-## Módulos y requerimientos
+| Componente   | Responsabilidad                                                           |
+| ------------ | ------------------------------------------------------------------------- |
+| `controller` | Procesar solicitudes, recibir formularios y seleccionar vistas.           |
+| `dto`        | Transportar los datos de las operaciones ingresadas mediante formularios. |
+| `service`    | Validar reglas de negocio y coordinar operaciones transaccionales.        |
+| `repository` | Consultar y persistir entidades mediante `JpaRepository`.                 |
+| `model`      | Representar las entidades y relaciones del dominio.                       |
+| `config`     | Inicializar los datos de demostración.                                    |
+| `templates`  | Generar formularios, listados y detalles mediante Thymeleaf.              |
 
-Los códigos corresponden a los requerimientos y casos de uso del informe del proyecto.
+Los repositorios cumplen la responsabilidad de acceso a datos del patrón DAO. Las escrituras se coordinan desde los servicios, mientras que algunos controladores consultan directamente los repositorios para recuperar catálogos e indicadores.
 
-| Requerimiento | Caso de uso | Módulo | Ruta |
-|---|---|---|---|
-| RF01 | CUS01 | Productos | `/productos` |
-| RF02 | CUS02 | Insumos | `/insumos` |
-| RF03 | CUS03 | Clientes | `/clientes` |
-| RF04 | CUS04 | Proveedores | `/proveedores` |
-| RF05–RF06 | CUS05 | Registro de ventas | `/ventas/nueva` |
-| RF07 | CUS06 | Pedidos | `/pedidos` |
-| RF08, RF10 | CUS07 | Producción | `/produccion/nueva` |
-| RF09 | CUS08 | Consumo de insumos | `/produccion/{id}/consumos` |
-| RF11 | CUS09 | Inventario | `/inventario` |
-| RF12–RF13 | CUS10 | Abastecimiento | `/abastecimientos/nuevo` |
-| RF14 | CUS11 | Consulta de ventas | `/ventas` |
-| RF15 | CUS12 | Movimientos | `/movimientos` |
+## Trazabilidad de requerimientos
 
-Los consumos se registran junto con la producción; la ruta de consumos permite consultar lo utilizado en una operación existente.
+Los siguientes identificadores corresponden a los requerimientos funcionales y casos de uso establecidos en el informe académico del proyecto.
 
-## Operaciones e inventario
+| Requerimiento | Caso de uso | Módulo             | Ruta                        |
+| ------------- | ----------- | ------------------ | --------------------------- |
+| RF01          | CUS01       | Productos          | `/productos`                |
+| RF02          | CUS02       | Insumos            | `/insumos`                  |
+| RF03          | CUS03       | Clientes           | `/clientes`                 |
+| RF04          | CUS04       | Proveedores        | `/proveedores`              |
+| RF05–RF06     | CUS05       | Registro de ventas | `/ventas/nueva`             |
+| RF07          | CUS06       | Pedidos            | `/pedidos`                  |
+| RF08, RF10    | CUS07       | Producción         | `/produccion/nueva`         |
+| RF09          | CUS08       | Consumo de insumos | `/produccion/{id}/consumos` |
+| RF11          | CUS09       | Inventario         | `/inventario`               |
+| RF12–RF13     | CUS10       | Abastecimiento     | `/abastecimientos/nuevo`    |
+| RF14          | CUS11       | Consulta de ventas | `/ventas`                   |
+| RF15          | CUS12       | Movimientos        | `/movimientos`              |
 
-Un abastecimiento registra el proveedor, los insumos recibidos, sus cantidades y costos unitarios. Al guardarlo, aumentan las existencias de insumos. Cada insumo aparece una sola vez en el abastecimiento.
+El consumo de insumos se registra como parte de la producción. Su ruta permite consultar los insumos utilizados en una operación existente.
 
-Una producción registra el producto elaborado, las unidades obtenidas y los insumos consumidos. La operación descuenta los insumos y aumenta las existencias del producto. Si se repite un insumo en el formulario, sus cantidades se acumulan.
+## Reglas de negocio
 
-Una venta agrupa las cantidades de cada producto y calcula el total con los precios almacenados. `VentaService` guarda la venta y sus detalles; `InventarioService` descuenta las existencias y registra los movimientos con la referencia `VENTA-id`. El importe calculado en el navegador es orientativo: el servidor determina el total definitivo.
+### Catálogos
 
-Estas tres operaciones utilizan `@Transactional`. Las filas del inventario se consultan con bloqueo pesimista de escritura antes de modificar sus cantidades. Una salida sin existencias suficientes provoca una excepción y la reversión de la transacción.
+`CatalogoService` administra productos, insumos, clientes y proveedores. Valida los campos obligatorios, las longitudes de texto y los precios de los productos.
 
-Los productos se manejan en unidades enteras y los insumos admiten hasta tres decimales. Los precios y costos unitarios admiten hasta dos decimales. Las cantidades de las operaciones deben ser positivas.
+Al registrar un producto o insumo sin inventario asociado, se crea su registro de existencias con cantidad inicial cero.
+
+### Abastecimiento
+
+`AbastecimientoService` registra el proveedor, los insumos recibidos, sus cantidades y costos unitarios.
+
+- Cada insumo puede aparecer una sola vez por abastecimiento.
+- Las cantidades deben ser positivas.
+- El costo unitario debe ser mayor o igual a cero.
+- Las existencias de insumos aumentan al completar la operación.
+
+### Producción
+
+`ProduccionService` registra el producto elaborado, la cantidad obtenida y los insumos consumidos.
+
+- El producto debe estar activo.
+- Se requiere al menos un insumo.
+- Las cantidades repetidas de un mismo insumo se acumulan.
+- Se descuentan los insumos consumidos y se incrementan las existencias del producto elaborado.
+
+### Ventas
+
+`VentaService` registra la venta, sus detalles y el importe total.
+
+- Las cantidades de productos repetidos se acumulan.
+- Solo se admiten productos activos.
+- Los precios se recuperan desde la base de datos.
+- El importe definitivo se calcula en el servidor.
+- Las existencias se descuentan mediante `InventarioService`.
 
 ### Pedidos
 
-Un pedido relaciona un cliente con los productos solicitados y una fecha de entrega. No reserva ni descuenta existencias; la salida se registra mediante una venta independiente.
+`PedidoService` registra los productos solicitados por un cliente, su fecha de entrega y el seguimiento de su estado.
 
-El seguimiento avanza de `PENDIENTE` a `EN_PREPARACION`, `LISTO` y `ENTREGADO`. Desde cualquiera de los tres primeros estados se puede pasar a `CANCELADO`. Los estados entregado y cancelado no permiten nuevas transiciones.
+Los pedidos no reservan ni descuentan existencias. La salida de productos corresponde al registro de una venta independiente.
 
-### Alertas
+Las transiciones permitidas se describen en el [modelo de estados del README](../README.md#estados-de-los-pedidos).
 
-El inicio muestra productos con 10 unidades o menos e insumos con cantidad igual o inferior a 5. Los umbrales son fijos; en los insumos se aplica el mismo valor para todas las unidades de medida.
+## Integridad del inventario
+
+`InventarioService` centraliza las entradas y salidas de productos e insumos.
+
+Los servicios de abastecimiento, producción y ventas utilizan `@Transactional` para agrupar sus modificaciones dentro de una misma transacción.
+
+```mermaid
+flowchart TD
+    A[Registrar operación] --> B[Validar datos]
+    B --> C[Guardar operación y detalles]
+    C --> D[Bloquear registros de inventario]
+    D --> E{Existencias suficientes en las salidas}
+    E -->|Sí o entrada| F[Actualizar existencias]
+    F --> G[Registrar movimientos]
+    G --> H[Confirmar transacción]
+    E -->|No| I[Revertir transacción]
+```
+
+Los repositorios `InventarioProductoRepository` e `InventarioInsumoRepository` utilizan `PESSIMISTIC_WRITE` para bloquear los registros de inventario durante su modificación.
+
+Los movimientos mantienen una referencia textual a la operación de origen, como `VENTA-id` o `PRODUCCION-id`.
+
+### Cantidades e importes
+
+| Dato                       | Representación                     |
+| -------------------------- | ---------------------------------- |
+| Cantidad de productos      | `Integer`                          |
+| Cantidad de insumos        | `BigDecimal`, hasta tres decimales |
+| Precios y costos unitarios | `BigDecimal`, hasta dos decimales  |
+| Importes de venta          | `BigDecimal`                       |
+
+### Alertas de existencias
+
+| Elemento  | Umbral                        |
+| --------- | ----------------------------- |
+| Productos | 10 unidades o menos           |
+| Insumos   | Cantidad igual o inferior a 5 |
+
+Los umbrales son fijos. En los insumos se aplica el mismo valor independientemente de su unidad de medida.
 
 ## Persistencia
 
-La base `ashuquito_db` contiene 16 tablas:
+El modelo relacional utiliza MySQL con tablas InnoDB, claves primarias autoincrementales, claves foráneas y restricciones de unicidad para los registros de inventario.
 
-| Grupo | Tablas |
-|---|---|
-| Catálogos | `producto`, `insumo`, `cliente`, `proveedor` |
-| Ventas y pedidos | `venta`, `detalle_venta`, `pedido`, `detalle_pedido` |
-| Producción y abastecimiento | `produccion`, `consumo_insumo`, `abastecimiento`, `detalle_abastecimiento` |
-| Inventario | `inventario_producto`, `inventario_insumo`, `movimiento_producto`, `movimiento_insumo` |
+El esquema físico se encuentra en [`database/ashuquito_db.sql`](../database/ashuquito_db.sql).
 
-Todas las tablas tienen una clave primaria `id` autoincremental. Cada registro de inventario corresponde a un único producto o insumo. Los detalles y consumos se relacionan con sus operaciones mediante claves foráneas. Los movimientos guardan una referencia textual al origen de la entrada o salida.
+El script crea las tablas que todavía no existen, sin eliminar registros ni modificar estructuras existentes.
 
-El script `database/ashuquito_db.sql` crea la base y las tablas que todavía no existen. No modifica las tablas existentes ni carga datos del negocio. Hibernate utiliza `ddl-auto=update` para actualizar el esquema al iniciar la aplicación.
+Hibernate utiliza `ddl-auto=update`. Las restricciones declaradas en las entidades JPA no reproducen necesariamente todas las restricciones `CHECK` y `NOT NULL` del script SQL.
 
-Algunas restricciones se expresan en distintas capas: la fecha de entrega es obligatoria en el servicio y en el SQL, pero su anotación JPA no declara `nullable=false`. Los CHECK del script tampoco están definidos en todas las entidades. Por ello, el esquema generado únicamente por Hibernate puede diferir en sus restricciones del creado con el script.
+`DataInitializer` incorpora cuatro productos con existencias de demostración cuando el catálogo de productos está vacío. Estas existencias iniciales no generan movimientos de inventario.
 
-La carga inicial de productos se ejecuta cuando el catálogo está vacío. Sus existencias de ejemplo se guardan directamente y no generan movimientos de inventario.
+## Interfaz y entorno de ejecución
 
-## Interfaz y ejecución
+Las vistas Thymeleaf presentan los módulos mediante un menú lateral adaptable. JavaScript permite agregar y retirar líneas de los formularios, mantener sus índices y realizar búsquedas en los listados.
 
-Las vistas se organizan mediante un menú lateral que se adapta a pantallas pequeñas. Los formularios permiten agregar y quitar líneas; JavaScript mantiene los índices que utiliza Spring MVC para recibir las listas de productos e insumos. Los listados incluyen búsqueda de texto y desplazamiento horizontal cuando la tabla lo requiere.
+La aplicación se ejecuta mediante el servidor web integrado de Spring Boot y se comunica con MySQL mediante JDBC.
 
-La aplicación se ejecuta en una JVM con el servidor web integrado de Spring Boot. El navegador accede al puerto 8080 y la aplicación se conecta a MySQL mediante JDBC. La configuración incluida utiliza una conexión local sin TLS.
+El entorno está destinado a la ejecución local, sin autenticación de usuarios ni TLS en la conexión MySQL incluida.
+
+## Documentación
+
+- [Sistema Panadería Ashuquito](../README.md).
+- [Guía de ejecución local](operacion-local.md).
+- [Pruebas del sistema](PRUEBAS.md).

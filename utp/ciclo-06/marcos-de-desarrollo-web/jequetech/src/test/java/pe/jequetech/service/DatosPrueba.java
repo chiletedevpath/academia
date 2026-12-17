@@ -59,7 +59,7 @@ public class DatosPrueba  {
             .guardar(
                 new Cliente(
                     clientes.siguienteId(),
-                    "Comercial Valle Demo",
+                    "Comercial Valle Norte",
                     "",
                     "DEMO-002",
                     "900000002",
@@ -81,7 +81,7 @@ public class DatosPrueba  {
             .guardar(
                 new Cliente(
                     clientes.siguienteId(),
-                    "Centro Educativo Demo",
+                    "Centro Educativo Los Cedros",
                     "",
                     "DEMO-004",
                     "900000004",

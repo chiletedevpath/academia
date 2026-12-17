@@ -49,6 +49,8 @@ El servicio comprueba si existe información almacenada para el RUC solicitado. 
 
 Si no existe información previa o se supera dicho intervalo, consulta la API de Decolecta y registra o actualiza los datos del contribuyente.
 
+El intervalo se mide desde la última consulta registrada, incluso si se atendió con datos locales. Por eso, diez minutos no es la antigüedad máxima de los datos obtenidos del proveedor.
+
 ## Tecnologías y recursos
 
 - Java 17.
@@ -162,14 +164,12 @@ La prueba automatizada de carga del contexto de Spring Boot fue ejecutada satisf
 | -------------------------------------------- | --------- |
 | `SunatConsultaApplicationTests.contextLoads` | Aprobada  |
 
-Para ejecutar las pruebas, definir la variable `DECOLECTA_TOKEN` si todavía no está configurada:
+Para reproducir la prueba, usar un valor ficticio en `DECOLECTA_TOKEN`. La prueba solo inicia el contexto de Spring; no verifica el contrato de Decolecta ni realiza consultas externas:
 
 ```powershell
 $env:DECOLECTA_TOKEN = "token_prueba"
 .\mvnw.cmd test
 ```
-
-La prueba comprueba la inicialización del contexto de Spring y no realiza consultas reales al proveedor externo.
 
 ## Limitaciones
 

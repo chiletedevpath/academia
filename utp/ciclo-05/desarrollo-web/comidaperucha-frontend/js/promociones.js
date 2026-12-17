@@ -5,11 +5,12 @@
 const e = React.createElement;
 const API_BASE_URL = window.COMIDAPERUCHA_API_CONFIG?.baseUrl;
 const apiClient = window.ComidaPeruchaApi;
+const solicitudStore = window.ComidaPeruchaSolicitud;
 
 const IMAGENES_PROMOCIONES = {
   1: "assets/images/combo.webp",
   2: "assets/images/sanguche.webp",
-  3: "assets/images/hamburguesa.webp",
+  3: "assets/images/papas-fritas.webp",
   4: "assets/images/combo.webp",
   5: "assets/images/sanguche.webp",
   6: "assets/images/combo.webp"
@@ -35,7 +36,7 @@ function normalizarTexto(texto) {
 function formatearPrecio(valor) {
   const precio = Number(valor);
 
-  if (!Number.isFinite(precio)) return "Consultar";
+  if (!Number.isFinite(precio) || precio <= 0) return "Consultar";
 
   return `S/. ${precio.toFixed(2)}`;
 }
@@ -69,6 +70,7 @@ function adaptarPromocionApi(promocion) {
     badge: "Promocion vigente",
     incluye: promocion.descripcion,
     extra: vigencia || "Consulta disponibilidad en el local mas cercano.",
+    precio: Number(promocion.precioPromocional),
     precioPromo: formatearPrecio(promocion.precioPromocional),
     cta: "Pedir promocion",
     imagen: resolverImagenPromocion(promocion)
@@ -198,7 +200,7 @@ function PromocionCard(props) {
       { className: "promocion-imagen" },
       e("img", {
         src: promocion.imagen,
-        alt: `Presentacion referencial de ${promocion.nombre}`,
+        alt: "",
         loading: "lazy",
         decoding: "async"
       })
@@ -222,13 +224,26 @@ function PromocionCard(props) {
         e("strong", { className: "promocion-precio-final" }, promocion.precioPromo)
       ),
       e(
-        "a",
+        "button",
         {
+          type: "button",
           className: "promocion-btn",
-          href: `pedido.html?promocion=${encodeURIComponent(promocion.nombre)}`,
-          "aria-label": `Pedir promocion ${promocion.nombre}`
+          disabled: !solicitudStore || !Number.isFinite(promocion.precio) || promocion.precio <= 0,
+          "aria-label": `Pedir promoción ${promocion.nombre}`,
+          onClick: () => {
+            solicitudStore.agregarItem({
+              id: promocion.id,
+              tipo: "promocion",
+              nombre: promocion.nombre,
+              precio: promocion.precio,
+              cantidad: 1,
+              imagen: promocion.imagen
+            });
+
+            window.location.href = "pedido.html";
+          }
         },
-        promocion.cta || "Pedir promocion"
+        promocion.cta || "Pedir promoción"
       )
     )
   );

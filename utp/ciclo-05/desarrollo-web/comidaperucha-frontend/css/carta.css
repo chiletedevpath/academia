@@ -1,6 +1,4 @@
-/* =========================
-   CARTA PAGE
-========================= */
+/* CARTA PAGE */
 
 .carta-hero {
   position: relative;
@@ -111,9 +109,7 @@
   text-transform: uppercase;
 }
 
-/* =========================
-   CATALOGO
-========================= */
+/* CATALOGO */
 
 .carta-productos {
   position: relative;
@@ -733,9 +729,7 @@
   }
 }
 
-/* =========================
-   RESPONSIVE
-========================= */
+/* RESPONSIVE */
 
 @media (min-width: 64rem) {
   .productos-grid {

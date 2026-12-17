@@ -15,7 +15,6 @@ public class VentaFacade {
     private Venta venta;
     private ExportadorVenta exportadorVenta;
 
-    // Inyecta la venta real que la fachada coordinara.
     public VentaFacade(Venta venta, ExportadorVenta exportadorVenta) {
         if (venta == null) {
             throw new IllegalArgumentException("La venta no puede ser nula.");
@@ -43,13 +42,12 @@ public class VentaFacade {
         venta.mostrarResumenVenta();
     }
 
-    // Ejecuta una accion de venta encapsulada como Command.
     public void ejecutarComando(ComandoVenta comandoVenta) {
         if (comandoVenta == null) {
             throw new IllegalArgumentException("El comando no puede ser nulo.");
         }
 
-        System.out.println("Comando ejecutado: " + comandoVenta.obtenerNombre());
+        System.out.println("Comando: " + comandoVenta.obtenerNombre());
         comandoVenta.ejecutar();
     }
 
@@ -58,7 +56,7 @@ public class VentaFacade {
         String moneda = ConfiguracionSistema.obtenerInstancia().obtenerMoneda();
 
         return new ComprobanteVentaBuilder()
-                .conEncabezado("GESTION DE VENTAS CON PATRONES - COMPROBANTE" + System.lineSeparator()
+                .conEncabezado("Comprobante de práctica — sin validez tributaria" + System.lineSeparator()
                         + "Venta: " + venta.obtenerIdVenta()
                         + System.lineSeparator() + "Estado: " + venta.obtenerEstado())
                 .conDetalle(generarDetalleComprobante())

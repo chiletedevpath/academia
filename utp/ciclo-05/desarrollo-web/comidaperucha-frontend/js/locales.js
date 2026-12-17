@@ -5,34 +5,34 @@
 const LOCALES_DEMO = [
   {
     clave: "aula-demo-central",
-    nombre: "Aula Demo Central",
-    distrito: "Entorno académico",
-    direccion: "Punto de atención simulado 01",
-    telefono: "Canal demo 101",
+    nombre: "Cocina del Centro",
+    distrito: "Cercado de Lima",
+    direccion: "Frente a la plaza del barrio",
+    telefono: "Anexo 101",
     imagen: "assets/images/local-central.webp"
   },
   {
     clave: "nodo-cocina-norte",
-    nombre: "Nodo Cocina Norte",
-    distrito: "Zona demostrativa norte",
-    direccion: "Punto de atención simulado 02",
-    telefono: "Canal demo 102",
+    nombre: "Cocina del Norte",
+    distrito: "Los Olivos",
+    direccion: "A una cuadra del mercado",
+    telefono: "Anexo 102",
     imagen: "assets/images/local-norte.webp"
   },
   {
     clave: "nodo-cocina-sur",
-    nombre: "Nodo Cocina Sur",
-    distrito: "Zona demostrativa sur",
-    direccion: "Punto de atención simulado 03",
-    telefono: "Canal demo 103",
+    nombre: "Cocina del Sur",
+    distrito: "Chorrillos",
+    direccion: "Junto al parque del barrio",
+    telefono: "Anexo 103",
     imagen: "assets/images/local-sur.webp"
   },
   {
     clave: "nodo-cocina-este",
-    nombre: "Nodo Cocina Este",
-    distrito: "Zona demostrativa este",
-    direccion: "Punto de atención simulado 04",
-    telefono: "Canal demo 104",
+    nombre: "Cocina del Este",
+    distrito: "Ate",
+    direccion: "Cerca del paradero principal",
+    telefono: "Anexo 104",
     imagen: "assets/images/local-este.webp"
   }
 ];

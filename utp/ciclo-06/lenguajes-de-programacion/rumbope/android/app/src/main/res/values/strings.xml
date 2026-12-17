@@ -1,0 +1,9 @@
+<resources>
+    <string name="app_name">Rumbope</string>
+    <string name="title_activity_welcome_screen">WelcomeScreen</string>
+    <string name="title_activity_login_form">LoginForm</string>
+    <string name="title_activity_main">MainActivity</string>
+    <string name="title_activity_registerformscreen">Registerformscreen</string>
+    <string name="title_activity_dashboardscreen">Dashboardscreen</string>
+    <string name="title_activity_dashboardconductoractivity">Dashboardconductoractivity</string>
+</resources>

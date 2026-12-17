@@ -7,5 +7,5 @@ New-Item -ItemType Directory -Force -Path $salida | Out-Null
 $fuentes = @(Get-ChildItem -LiteralPath (Join-Path $PSScriptRoot 'src') -Recurse -Filter '*.java' | ForEach-Object { $_.FullName })
 & $compilador --release 17 -encoding UTF-8 -d $salida @fuentes
 if ($LASTEXITCODE -ne 0) { throw 'Falló la compilación.' }
-& $java -cp $salida com.sigecapjv.Main $Pantalla
+& $java -cp $salida com.sigecap.Main $Pantalla
 if ($LASTEXITCODE -ne 0) { throw 'Falló la ejecución.' }

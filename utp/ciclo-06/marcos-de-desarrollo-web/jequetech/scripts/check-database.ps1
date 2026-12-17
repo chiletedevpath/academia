@@ -1,4 +1,4 @@
-# Prueba MySQL real sin puertos publicados ni acceso a bases existentes.
+﻿# Prueba MySQL real sin puertos publicados ni acceso a bases existentes.
 $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path -Parent $PSScriptRoot
 $imageLine = Select-String -LiteralPath (Join-Path $projectRoot 'compose.yaml') -Pattern '^\s+image:\s+(.+)$'
@@ -16,14 +16,37 @@ function Invoke-Docker {
     return $output
 }
 
+function Invoke-TestSql {
+    param(
+        [Parameter(Mandatory)][string]$Sql,
+        [string]$MySqlClient = $client
+    )
+    $result = $Sql | & docker exec -i $containerName sh -c $MySqlClient
+    if ($LASTEXITCODE -ne 0) { throw "Falló la consulta de prueba (código $LASTEXITCODE)." }
+    return $result
+}
+
 function Wait-Database {
+    $lastMessage = ''
     for ($attempt = 0; $attempt -lt 60; $attempt++) {
-        & docker exec $containerName sh -c ($client + ' -e "SELECT 1"') 2>$null | Out-Null
-        if ($LASTEXITCODE -eq 0) { return }
+        $previous = $ErrorActionPreference
+        try {
+            $ErrorActionPreference = 'Continue'
+            $reply = 'SELECT 1;' | & docker exec -i $containerName sh -c $client 2>&1
+            $status = $LASTEXITCODE
+        } finally {
+            $ErrorActionPreference = $previous
+        }
+        $lastMessage = ($reply | Out-String).Trim()
+        if ($status -eq 0 -and $lastMessage -eq '1') { return }
+        if ($lastMessage -notmatch 'ERROR 2003|ERROR 2013|ERROR 2006') {
+            throw "Falló la comprobación de MySQL (código $status). $lastMessage"
+        }
         Start-Sleep -Seconds 2
     }
-    throw 'MySQL no quedó disponible dentro del plazo de prueba.'
+    throw "MySQL no quedó disponible dentro del plazo. $lastMessage"
 }
+
 
 try {
     Invoke-Docker @('run', '-d', '--name', $containerName,
@@ -34,19 +57,16 @@ try {
     Invoke-Docker @('cp', (Join-Path $projectRoot 'database/tests/integridad.sql'), "${containerName}:/tmp/integridad.sql") | Out-Null
     Invoke-Docker @('exec', $containerName, 'sh', '-c', ($client + ' < /tmp/schema.sql'))
     Invoke-Docker @('exec', $containerName, 'sh', '-c', ($client + ' < /tmp/integridad.sql'))
-    $tables = Invoke-Docker @('exec', $containerName, 'sh', '-c',
-        ($client + ' -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE()"'))
+    $tables = Invoke-TestSql -Sql 'SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE();'
     if ("$tables".Trim() -ne '8') { throw 'El esquema no contiene las ocho tablas esperadas.' }
 
-    # Dato confirmado antes de reiniciar; debe sobrevivir al arranque del servidor.
-    $insert = "INSERT INTO cliente (nombres, documento, telefono, correo) VALUES ('Persistencia', 'REINICIO-001', '900000001', 'persistencia@example.test')"
-    Invoke-Docker @('exec', $containerName, 'sh', '-c', ($client + ' -e "' + $insert + '"'))
+    $insert = "INSERT INTO cliente (nombres, documento, telefono, correo) VALUES ('Persistencia', 'REINICIO-001', '900000001', 'persistencia@example.test');"
+    Invoke-TestSql -Sql $insert
     Invoke-Docker @('restart', $containerName) | Out-Null
     Wait-Database
-    $retained = Invoke-Docker @('exec', $containerName, 'sh', '-c',
-        ($client + ' -e "SELECT COUNT(*) FROM cliente WHERE documento=''REINICIO-001''"'))
+    $retained = Invoke-TestSql -Sql "SELECT COUNT(*) FROM cliente WHERE documento='REINICIO-001';"
     if ("$retained".Trim() -ne '1') { throw 'El dato no sobrevivió al reinicio de MySQL.' }
-    $version = Invoke-Docker @('exec', $containerName, 'sh', '-c', ($client + ' -e "SELECT VERSION()"'))
+    $version = Invoke-TestSql -Sql 'SELECT VERSION();'
     Write-Output "PASS: 8 tablas; persistencia tras reinicio; MySQL $version."
 } finally {
     try {

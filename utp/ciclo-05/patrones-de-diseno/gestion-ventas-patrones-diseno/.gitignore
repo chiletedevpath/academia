@@ -1,14 +1,25 @@
-target/
+# Archivos generados
 out/
-!.mvn/wrapper/maven-wrapper.jar
+bin/
+*.class
+
+# IntelliJ IDEA
 .idea/
 *.iml
+
+# Eclipse
 .classpath
 .project
 .settings/
+
+# Visual Studio Code
+.vscode/
+
+# Configuración local
 .env
 .env.*
 !.env.example
-*.local.sql
+
+# Archivos del sistema operativo
 .DS_Store
 Thumbs.db

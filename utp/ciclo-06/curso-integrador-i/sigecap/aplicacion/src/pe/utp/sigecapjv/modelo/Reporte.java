@@ -10,11 +10,12 @@ import java.util.List;
  * Un filtro nulo significa "todos".
  */
 public class Reporte {
-    public static final String[] ESTADOS = {"PENDIENTE", "COMPLETADA", "CANCELADA"};
-    public static final String[] VIGENCIAS = {"VIGENTE", "PROXIMO_A_VENCER", "VENCIDO", "NO_APLICA", "SIN_CERTIFICADO"};
+    public static final String[] ESTADOS = { "PENDIENTE", "COMPLETADA", "CANCELADA" };
+    public static final String[] VIGENCIAS = { "VIGENTE", "PROXIMO_A_VENCER", "VENCIDO", "NO_APLICA",
+            "SIN_CERTIFICADO" };
 
     public record Fila(String trabajador, String curso, LocalDate fecha, String estado, String resultado,
-                       String vigencia) {
+            String vigencia) {
     }
 
     private final LocalDate desde;
@@ -27,11 +28,11 @@ public class Reporte {
     private LocalDateTime fechaGeneracion;
 
     public Reporte(LocalDate desde, LocalDate hasta, Curso curso, Trabajador trabajador, String estado,
-                   String vigencia) {
+            String vigencia) {
         this.desde = desde;
         this.hasta = hasta;
-        this.curso = curso;
-        this.trabajador = trabajador;
+        this.curso = curso == null ? null : curso.copia();
+        this.trabajador = trabajador == null ? null : trabajador.copia();
         this.estado = estado;
         this.vigencia = vigencia;
     }
@@ -45,7 +46,10 @@ public class Reporte {
             throw new IllegalArgumentException("Vigencia inválida: " + vigencia);
     }
 
-    /** La vigencia se calcula al consultar, por eso se filtra después de obtener las filas. */
+    /**
+     * La vigencia se calcula al consultar, por eso se filtra después de obtener las
+     * filas.
+     */
     public void generar(List<Fila> obtenidas) {
         validar();
         filas = obtenidas.stream().filter(f -> vigencia == null || vigencia.equals(f.vigencia())).toList();
@@ -55,8 +59,8 @@ public class Reporte {
     public List<String> describirFiltros() {
         String periodo = desde == null && hasta == null ? "Todos"
                 : desde == null ? "hasta " + hasta
-                : hasta == null ? "desde " + desde
-                : desde + " a " + hasta;
+                        : hasta == null ? "desde " + desde
+                                : desde + " a " + hasta;
         return List.of(
                 "Periodo: " + periodo,
                 "Curso: " + (curso == null ? "Todos" : curso),
@@ -78,11 +82,11 @@ public class Reporte {
     }
 
     public Curso getCurso() {
-        return curso;
+        return curso == null ? null : curso.copia();
     }
 
     public Trabajador getTrabajador() {
-        return trabajador;
+        return trabajador == null ? null : trabajador.copia();
     }
 
     public String getEstado() {

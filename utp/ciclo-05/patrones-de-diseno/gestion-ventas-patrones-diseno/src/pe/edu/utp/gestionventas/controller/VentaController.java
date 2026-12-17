@@ -25,12 +25,10 @@ public class VentaController {
         return ventaFacade.registrarProducto(producto, cantidad);
     }
 
-    // Ejecuta una accion de venta encapsulada como Command.
     public void ejecutarComando(ComandoVenta comandoVenta) {
         ventaFacade.ejecutarComando(comandoVenta);
     }
 
-    // Muestra el resumen comercial de la venta actual.
     public void mostrarResumen() {
         ventaFacade.mostrarResumen();
     }

@@ -286,22 +286,6 @@ INNER JOIN trabajador AS t ON t.idTrabajador = p.idTrabajador
 INNER JOIN capacitacion AS ca ON ca.idCapacitacion = p.idCapacitacion
 INNER JOIN curso AS cu ON cu.idCurso = ca.idCurso;
 
--- ============================================================================
--- VERIFICACIONES (solo lectura)
--- Deben aparecer 13 tablas y 1 vista.
--- ============================================================================
-SELECT COUNT(*) AS totalTablas
-FROM information_schema.TABLES
-WHERE TABLE_SCHEMA = 'sigecap_jv'
-  AND TABLE_TYPE = 'BASE TABLE';
-
-SHOW FULL TABLES FROM sigecap_jv;
-
-SELECT TABLE_NAME, CONSTRAINT_NAME, CONSTRAINT_TYPE
-FROM information_schema.TABLE_CONSTRAINTS
-WHERE TABLE_SCHEMA = 'sigecap_jv'
-ORDER BY TABLE_NAME, CONSTRAINT_TYPE, CONSTRAINT_NAME;
-
 CREATE TABLE IF NOT EXISTS recuperacion_contrasena (
     idUsuario INT NOT NULL PRIMARY KEY,
     codigoHash VARCHAR(255) NOT NULL,
@@ -316,3 +300,19 @@ CREATE TABLE IF NOT EXISTS recuperacion_contrasena (
     CONSTRAINT fk_recuperacion_usuario FOREIGN KEY (idUsuario) REFERENCES usuario(idUsuario)
         ON DELETE RESTRICT ON UPDATE CASCADE
 ) ENGINE=InnoDB;
+
+-- ============================================================================
+-- VERIFICACIONES (solo lectura)
+-- Deben aparecer 14 tablas y 1 vista.
+-- ============================================================================
+SELECT COUNT(*) AS totalTablas
+FROM information_schema.TABLES
+WHERE TABLE_SCHEMA = 'sigecap_jv'
+  AND TABLE_TYPE = 'BASE TABLE';
+
+SHOW FULL TABLES FROM sigecap_jv;
+
+SELECT TABLE_NAME, CONSTRAINT_NAME, CONSTRAINT_TYPE
+FROM information_schema.TABLE_CONSTRAINTS
+WHERE TABLE_SCHEMA = 'sigecap_jv'
+ORDER BY TABLE_NAME, CONSTRAINT_TYPE, CONSTRAINT_NAME;

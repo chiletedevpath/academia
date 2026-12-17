@@ -62,11 +62,13 @@ Registrar un producto activo con stock disponible, crear un pedido y utilizar la
 | Comprobación                                    | Resultado                                 |
 | ----------------------------------------------- | ----------------------------------------- |
 | Frontend: análisis con ESLint y compilación     | Correctos                                 |
-| Microservicio de productos                      | 4 pruebas aprobadas                       |
-| Microservicio de pedidos                        | 8 pruebas aprobadas                       |
+| Microservicio de productos                      | 4 pruebas aprobadas con H2                |
+| Microservicio de pedidos                        | 8 pruebas aprobadas con H2                |
 | Creación, confirmación y cancelación de pedidos | Reserva y reposición de stock comprobadas |
 
 Los comandos para reproducir las pruebas se encuentran en la documentación de cada componente.
+
+Estos resultados no acreditan un recorrido completo en navegador ni una ejecución sobre PostgreSQL.
 
 ## Limitaciones
 

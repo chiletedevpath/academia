@@ -1,6 +1,4 @@
-/* ===================================================
-   VARIABLES Y RESETS ESTRUCTURALES
-=================================================== */
+/* VARIABLES Y RESETS ESTRUCTURALES */
 * {
   box-sizing: border-box;
   margin: 0;
@@ -13,9 +11,7 @@ main {
   width: 100%;
 }
 
-/* ===================================================
-   ENCABEZADO
-=================================================== */
+/* ENCABEZADO */
 .page-header {
   position: relative;
   width: 100%;
@@ -46,9 +42,7 @@ main {
   text-align: center;
 }
 
-/* ===================================================
-   BARRA INFORMATIVA
-=================================================== */
+/* BARRA INFORMATIVA */
 .page-header + .barra-transitoria-ticker {
   margin-top: 0 !important;
   border-top: none !important;
@@ -94,9 +88,7 @@ main {
   }
 }
 
-/* ===================================================
-   TARJETAS DE LOCALES DEMO
-=================================================== */
+/* TARJETAS DE LOCALES DEMO */
 .locales-section {
   padding-block: var(--space-8, 3.5rem);
   margin-top: 0 !important;
@@ -189,9 +181,7 @@ main {
   background-color: #c83a31;
 }
 
-/* ===================================================
-   FOOTER RESET & RESPONSIVE
-=================================================== */
+/* FOOTER RESET & RESPONSIVE */
 footer {
   padding-top: 20px;
   margin-top: 0 !important;

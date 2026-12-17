@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- PERMISOS -->
+    <uses-permission
+        android:name="android.permission.READ_EXTERNAL_STORAGE"
+        android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" /> <!-- ← TE FALTA ESTA -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
+
+    <uses-feature
+        android:name="android.hardware.camera"
+        android:required="false" />
+
+    <!-- APPLICATION -->
+    <application
+        android:allowBackup="true"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
+        android:icon="@drawable/rumbope_icon"
+        android:label="@string/app_name"
+        android:roundIcon="@drawable/rumbope_icon"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.RumbopeAndroidApp">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:theme="@style/Theme.RumbopeAndroidApp"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <activity
+            android:name=".ui.screens.LoginFormActivity"
+            android:exported="true"
+            android:label="@string/title_activity_login_form"
+            android:theme="@style/Theme.RumbopeAndroidApp"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".ui.screens.RegisterFormActivity"
+            android:exported="true"
+            android:label="@string/title_activity_registerformscreen"
+            android:theme="@style/Theme.RumbopeAndroidApp"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".ui.screens.DashboardActivity"
+            android:exported="false"
+            android:label="@string/title_activity_dashboardscreen"
+            android:theme="@style/Theme.RumbopeAndroidApp"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".ui.screens.dashboardscreens.PerfilActivity"
+            android:exported="false"
+            android:label="@string/title_activity_dashboardscreen"
+            android:theme="@style/Theme.RumbopeAndroidApp"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".ui.screens.dashboardscreens.ChatActivity"
+            android:exported="false"
+            android:label="@string/title_activity_dashboardscreen"
+            android:theme="@style/Theme.RumbopeAndroidApp"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".ui.screens.dashboardscreens.HistorialActivity"
+            android:exported="false"
+            android:label="@string/title_activity_dashboardscreen"
+            android:theme="@style/Theme.RumbopeAndroidApp"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".ui.screens.dashboardscreens.FavoritosActivity"
+            android:exported="false"
+            android:label="@string/title_activity_dashboardscreen"
+            android:theme="@style/Theme.RumbopeAndroidApp"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".ui.screens.dashboardscreens.PagosActivity"
+            android:exported="false"
+            android:label="@string/title_activity_dashboardscreen"
+            android:theme="@style/Theme.RumbopeAndroidApp"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".ui.screens.dashboardscreens.ConfiguracionActivity"
+            android:exported="false"
+            android:label="@string/title_activity_dashboardscreen"
+            android:theme="@style/Theme.RumbopeAndroidApp"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".ui.screens.dashboardscreens.AyudaActivity"
+            android:exported="false"
+            android:label="@string/title_activity_dashboardscreen"
+            android:theme="@style/Theme.RumbopeAndroidApp"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".ui.screens.dashboardscreens.DashboardConductorActivity"
+            android:exported="false"
+            android:label="@string/title_activity_dashboardconductoractivity"
+            android:theme="@style/Theme.RumbopeAndroidApp"
+            android:windowSoftInputMode="adjustResize" />
+
+    </application>
+
+</manifest>

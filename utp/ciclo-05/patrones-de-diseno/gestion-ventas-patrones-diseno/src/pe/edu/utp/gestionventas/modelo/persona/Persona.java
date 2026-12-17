@@ -22,7 +22,6 @@ public abstract class Persona {
         this.direccion = direccion;
     }
 
-    // Devuelve el nombre completo para evitar duplicar formato en subclases.
     public String obtenerNombreCompleto() {
         return nombres + " " + apellidos;
     }

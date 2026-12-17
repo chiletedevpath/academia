@@ -14,7 +14,7 @@ public class EstadoVentaAnulada implements EstadoVenta {
     // Evita anular nuevamente una venta que ya esta anulada.
     @Override
     public void anular(Venta venta) {
-        System.out.println("La venta ya se encuentra anulada.");
+        System.out.println("La venta ya está anulada.");
     }
 
     // Una venta anulada queda cerrada para nuevos productos.
@@ -29,7 +29,6 @@ public class EstadoVentaAnulada implements EstadoVenta {
         return false;
     }
 
-    // Devuelve el identificador tecnico del estado concreto.
     @Override
     public String obtenerNombre() {
         return "ANULADA";

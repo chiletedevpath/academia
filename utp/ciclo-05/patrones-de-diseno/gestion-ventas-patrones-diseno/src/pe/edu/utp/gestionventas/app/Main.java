@@ -25,7 +25,7 @@ public class Main {
 
         ConfiguracionSistema configuracionSistema = ConfiguracionSistema.obtenerInstancia();
 
-        System.out.println("=== CONFIGURACION ===");
+        System.out.println("Configuración");
         System.out.println("Sistema: " + configuracionSistema.obtenerNombreSistema());
         System.out.println("Version: " + configuracionSistema.obtenerVersion());
         System.out.println("Moneda: " + configuracionSistema.obtenerMoneda());
@@ -33,19 +33,19 @@ public class Main {
         System.out.println();
 
         Cliente cliente = new Cliente(
-                1, "00000001", "Cliente", "DevPath Demo", "900000001", "cliente.demo@chiletedevpath.test",
-                "Direccion de ejemplo", "COD001", TipoCliente.NORMAL);
+                1, "00000001", "Carlos", "Mendoza", "900000001", "carlos.mendoza@example.com",
+                "Jr. Los Pinos 245, Lima", "COD001", TipoCliente.NORMAL);
 
         Usuario usuario = new Usuario(
-                1, "00000002", "Usuario", "DevPath Operador", "900000002", "usuario.demo@chiletedevpath.test",
-                "Direccion administrativa de ejemplo", "admin.demo", "CLAVE_DEMO", RolUsuario.ADMINISTRADOR);
+                1, "00000002", "Lucía", "Vargas", "900000002", "lucia.vargas@example.com",
+                "Oficina de ventas, Lima", "lucia.vargas", RolUsuario.VENDEDOR);
 
-        System.out.println("=== CLIENTE ===");
+        System.out.println("Cliente de la venta");
         cliente.mostrarInformacionBasica();
 
         System.out.println();
 
-        System.out.println("=== USUARIO ===");
+        System.out.println("Operadora");
         usuario.mostrarInformacionBasica();
 
         System.out.println();
@@ -66,34 +66,34 @@ public class Main {
         VentaController ventaController = new VentaController(venta, facturacionAdapter);
 
         if (ventaController.registrarProducto(barreta, 2)) {
-            System.out.println("Producto de construccion agregado a la venta.");
+            System.out.println("Barreta agregada.");
         }
 
         if (ventaController.registrarProducto(pintura, 4)) {
-            System.out.println("Pintura agregada a la venta.");
+            System.out.println("Pintura agregada.");
         } else {
             System.out.println("No se pudo agregar pintura: stock insuficiente.");
         }
 
         if (ventaController.registrarProducto(martillo, 3)) {
-            System.out.println("Herramienta agregada a la venta.");
+            System.out.println("Martillo agregado.");
         }
 
         System.out.println();
 
-        System.out.println("=== VENTA ===");
+        System.out.println("Resumen de venta");
         System.out.println("Estado inicial: " + venta.obtenerEstado());
         ventaController.ejecutarComando(new ConfirmarVentaCommand(venta));
         System.out.println("Estado actual: " + venta.obtenerEstado());
         ventaController.mostrarResumen();
 
         System.out.println();
-        System.out.println("=== COMPROBANTE BUILDER ===");
+        System.out.println("Comprobante de muestra");
         ComprobanteVenta comprobanteVenta = ventaController.generarComprobante();
         comprobanteVenta.mostrar();
 
         System.out.println();
-        System.out.println("=== ADAPTER FACTURACION ===");
+        System.out.println("Facturación simulada");
         ventaController.exportarVenta();
     }
 }

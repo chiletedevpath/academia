@@ -35,9 +35,9 @@ public class Trabajador {
         if (!Validador.texto(dni, "DNI").matches("[0-9]{8}")) {
             throw new IllegalArgumentException("El DNI debe contener ocho dígitos.");
         }
-        Validador.texto(nombres, "Nombres");
-        Validador.texto(apellidos, "Apellidos");
-        Validador.texto(cargo, "Cargo");
+        Validador.texto(nombres, "Nombres", 100);
+        Validador.texto(apellidos, "Apellidos", 100);
+        Validador.texto(cargo, "Cargo", 100);
         Validador.estado(estado, "ACTIVO", "INACTIVO");
         dni = dni.trim();
         nombres = nombres.trim();

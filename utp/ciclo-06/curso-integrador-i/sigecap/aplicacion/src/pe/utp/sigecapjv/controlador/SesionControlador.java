@@ -10,15 +10,16 @@ import java.sql.SQLException;
 public class SesionControlador {
 
     public boolean vigente(SesionUsuario sesion) {
-        if (!sesion.estaActiva()) return false;
+        if (sesion == null || !sesion.estaActiva())
+            return false;
         return Jdbc.transaccion(c -> vigente(c, sesion));
     }
 
     static boolean vigente(Connection c, SesionUsuario sesion) throws SQLException {
-        if (!sesion.estaActiva()) return false;
+        if (sesion == null || !sesion.estaActiva())
+            return false;
 
-        AccesoDAO.EstadoCuenta cuenta =
-                AccesoDAO.estado(c, sesion.getIdUsuario());
+        AccesoDAO.EstadoCuenta cuenta = AccesoDAO.estado(c, sesion.getIdUsuario());
 
         if (cuenta == null || !cuenta.activa() || !sesion.conservaAcceso(
                 cuenta.trabajador(),

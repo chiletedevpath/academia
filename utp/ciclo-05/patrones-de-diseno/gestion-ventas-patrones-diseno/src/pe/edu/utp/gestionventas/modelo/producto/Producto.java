@@ -28,8 +28,8 @@ public class Producto {
             throw new IllegalArgumentException("El nombre del producto es obligatorio.");
         }
 
-        if (precio < 0) {
-            throw new IllegalArgumentException("El precio no puede ser negativo.");
+        if (!Double.isFinite(precio) || precio < 0) {
+            throw new IllegalArgumentException("El precio debe ser finito y no negativo.");
         }
 
         if (stock < 0 || stockMinimo < 0) {
@@ -37,7 +37,7 @@ public class Producto {
         }
 
         if (categoria == null) {
-            throw new IllegalArgumentException("La categoria es obligatoria.");
+            throw new IllegalArgumentException("La categoría es obligatoria.");
         }
 
         this.idProducto = idProducto;
@@ -49,17 +49,14 @@ public class Producto {
         this.categoria = categoria;
     }
 
-    // Devuelve el precio vigente usado al crear detalles de venta.
     public double obtenerPrecio() {
         return this.precio;
     }
 
-    // Devuelve el nombre comercial del producto para reportes simples.
     public String obtenerNombre() {
         return this.nombre;
     }
 
-    // Devuelve las unidades disponibles en inventario.
     public int obtenerStock() {
         return this.stock;
     }
@@ -84,7 +81,7 @@ public class Producto {
             throw new IllegalArgumentException("La cantidad a reponer debe ser mayor a cero.");
         }
 
-        this.stock += cantidad;
+        this.stock = Math.addExact(this.stock, cantidad);
     }
 
     // Soporta Observer indicando si corresponde emitir alerta de reposicion.

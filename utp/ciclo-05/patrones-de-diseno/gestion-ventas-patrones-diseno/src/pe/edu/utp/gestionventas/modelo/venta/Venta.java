@@ -6,11 +6,15 @@ import pe.edu.utp.gestionventas.modelo.producto.Producto;
 import pe.edu.utp.gestionventas.modelo.usuario.Usuario;
 import pe.edu.utp.gestionventas.observer.StockObserver;
 import pe.edu.utp.gestionventas.state.EstadoVenta;
+import pe.edu.utp.gestionventas.state.EstadoVentaAnulada;
+import pe.edu.utp.gestionventas.state.EstadoVentaConfirmada;
 import pe.edu.utp.gestionventas.state.EstadoVentaCreada;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 // GRASP Experto: Venta calcula importes porque conoce todos sus detalles.
 public class Venta {
@@ -51,7 +55,21 @@ public class Venta {
             throw new IllegalArgumentException("El nuevo estado no puede ser nulo.");
         }
 
-        this.estadoVenta = nuevoEstado;
+        if (nuevoEstado instanceof EstadoVentaConfirmada
+                && estadoVenta instanceof EstadoVentaCreada && tieneDetalles()) {
+            this.estadoVenta = nuevoEstado;
+            return;
+        }
+
+        if (nuevoEstado instanceof EstadoVentaAnulada
+                && (estadoVenta instanceof EstadoVentaCreada
+                || estadoVenta instanceof EstadoVentaConfirmada)) {
+            restaurarStock();
+            this.estadoVenta = nuevoEstado;
+            return;
+        }
+
+        throw new IllegalStateException("Transición de venta no permitida.");
     }
 
     // State: expone el nombre tecnico del estado actual de la venta.
@@ -62,17 +80,14 @@ public class Venta {
         return this.estadoVenta.obtenerNombre();
     }
 
-    // State: delega la confirmacion al estado actual de la venta.
     public void confirmar() {
         this.estadoVenta.confirmar(this);
     }
 
-    // State: delega la anulacion al estado actual de la venta.
     public void anular() {
         this.estadoVenta.anular(this);
     }
 
-    // Devuelve el codigo interno que identifica la venta.
     public String obtenerIdVenta() {
         return this.idVenta;
     }
@@ -87,12 +102,10 @@ public class Venta {
         return !detalles.isEmpty();
     }
 
-    // State: consulta al estado si la venta puede recibir productos.
     public boolean permiteAgregarProductos() {
         return estadoVenta.permiteAgregarProductos();
     }
 
-    // State: consulta al estado si la venta puede exportarse.
     public boolean permiteExportar() {
         return estadoVenta.permiteExportar();
     }
@@ -108,26 +121,48 @@ public class Venta {
             return false;
         }
 
-        producto.reducirStock(cantidad);
+        double subtotalNuevo = calcularSubtotal() + producto.obtenerPrecio() * cantidad;
+        double totalNuevo = subtotalNuevo + subtotalNuevo * ConfiguracionSistema.obtenerInstancia().obtenerIgv();
+
+        if (!Double.isFinite(subtotalNuevo) || !Double.isFinite(totalNuevo)) {
+            return false;
+        }
+
+        DetalleVenta detalle = new DetalleVenta(producto, cantidad);
+
+        if (!producto.reducirStock(cantidad)) {
+            return false;
+        }
+
+        detalles.add(detalle);
         notificarObservadores(producto);
-        detalles.add(new DetalleVenta(producto, cantidad));
         return true;
     }
 
     // Revierte el stock descontado por los detalles registrados en la venta.
-    public void restaurarStock() {
+    private void restaurarStock() {
         if (stockRestaurado) {
             return;
         }
 
+        Map<Producto, Integer> cantidades = new HashMap<>();
+
         for (DetalleVenta detalle : detalles) {
-            detalle.obtenerProducto().aumentarStock(detalle.obtenerCantidad());
+            cantidades.merge(detalle.obtenerProducto(), detalle.obtenerCantidad(), Math::addExact);
+        }
+
+        // Valida todas las reposiciones antes de modificar las existencias.
+        for (Map.Entry<Producto, Integer> entrada : cantidades.entrySet()) {
+            Math.addExact(entrada.getKey().obtenerStock(), entrada.getValue());
+        }
+
+        for (Map.Entry<Producto, Integer> entrada : cantidades.entrySet()) {
+            entrada.getKey().aumentarStock(entrada.getValue());
         }
 
         stockRestaurado = true;
     }
 
-    // Calcula subtotal a partir de los detalles que componen la venta.
     public double calcularSubtotal() {
         double subtotal = 0;
 
@@ -138,17 +173,14 @@ public class Venta {
         return subtotal;
     }
 
-    // Calcula el IGV usando la configuracion central del sistema.
     public double calcularIgv() {
         return calcularSubtotal() * ConfiguracionSistema.obtenerInstancia().obtenerIgv();
     }
 
-    // Calcula el total final sumando subtotal e IGV.
     public double calcularTotal() {
         return calcularSubtotal() + calcularIgv();
     }
 
-    // Imprime un resumen simple para validar la venta desde consola.
     public void mostrarResumenVenta() {
         System.out.println("Venta: " + idVenta);
 

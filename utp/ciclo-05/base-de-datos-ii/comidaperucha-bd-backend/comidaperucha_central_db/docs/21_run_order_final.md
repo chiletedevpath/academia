@@ -647,14 +647,14 @@ Se ejecuta en:
 comidaperucha_central_db
 ```
 
-Este script es opcional y sirve para pruebas de mayor volumen. Amplia los datos maestros sin modificar el seed base:
+Este script es opcional y sirve para pruebas de mayor volumen. Amplía los datos maestros sin modificar los datos iniciales:
 
 ```txt
 clientes  de 30 a 120
 productos de 20 a 120
 ```
 
-Debe ejecutarse despues de `06_seed_central.sql`. Su objetivo es probar consultas, vistas distribuidas, exportaciones NoSQL y procesamiento Spark con mas registros.
+Debe ejecutarse después de `06_seed_central.sql`. Sirve para probar consultas, vistas distribuidas, exportaciones NoSQL y procesamiento con Spark sobre un conjunto de datos más grande.
 
 ---
 
@@ -669,7 +669,7 @@ comidaperucha_nodo_cocina_sur_db
 comidaperucha_nodo_cocina_este_db
 ```
 
-Este script es opcional y amplia los datos operativos por local:
+Este script es opcional y amplía los datos operativos por local:
 
 ```txt
 inventario
@@ -679,7 +679,7 @@ pagos
 movimientos_inventario
 ```
 
-Debe ejecutarse despues de `07_seed_nodos.sql` y despues de `24_seed_volume_central.sql`, porque usa clientes y productos ampliados en la base central.
+Debe ejecutarse después de `07_seed_nodos.sql` y de `24_seed_volume_central.sql`, porque usa los clientes y productos añadidos a la base central.
 
 ---
 

@@ -1,6 +1,4 @@
-/* =========================
-   SITE FOOTER
-========================= */
+/* SITE FOOTER */
 
 .site-footer {
   margin-top: var(--space-8);
@@ -21,9 +19,7 @@
   padding-block: var(--space-5) var(--space-4);
 }
 
-/* =========================
-   CTA
-========================= */
+/* CTA */
 
 .site-footer__cta {
   display: grid;
@@ -120,9 +116,7 @@
   border-color: var(--color-on-dark);
 }
 
-/* =========================
-   CONTENT
-========================= */
+/* CONTENT */
 
 .site-footer__content {
   display: grid;
@@ -211,9 +205,7 @@
   outline-offset: 4px;
 }
 
-/* =========================
-   SOCIAL LINKS
-========================= */
+/* SOCIAL LINKS */
 
 .site-footer__social {
   margin-top: var(--space-3);
@@ -286,9 +278,7 @@
   font-size: 1.2rem;
 }
 
-/* =========================
-   BOTTOM
-========================= */
+/* BOTTOM */
 
 .site-footer__bottom {
   padding-top: var(--space-3);
@@ -303,9 +293,7 @@
   text-align: center;
 }
 
-/* =========================
-   RESPONSIVE
-========================= */
+/* RESPONSIVE */
 
 @media (min-width: 48rem) {
   .site-footer__cta {

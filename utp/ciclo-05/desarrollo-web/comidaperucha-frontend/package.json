@@ -3,8 +3,8 @@
     "build": "node scripts/build.mjs"
   },
   "devDependencies": {
-    "clean-css-cli": "5.6.3",
+    "clean-css": "5.3.3",
     "html-minifier-terser": "7.2.0",
-    "terser": "5.49.0"
+    "terser": "5.51.4"
   }
 }

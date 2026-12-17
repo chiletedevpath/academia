@@ -8,15 +8,14 @@ public class EstadoVentaConfirmada implements EstadoVenta {
     // Evita confirmar dos veces una venta que ya fue confirmada.
     @Override
     public void confirmar(Venta venta) {
-        System.out.println("La venta ya se encuentra confirmada.");
+        System.out.println("La venta ya está confirmada.");
     }
 
     // Permite anular una venta confirmada segun la regla del flujo actual.
     @Override
     public void anular(Venta venta) {
-        venta.restaurarStock();
         venta.cambiarEstado(new EstadoVentaAnulada());
-        System.out.println("Venta anulada desde estado confirmado.");
+        System.out.println("Venta anulada. Se repusieron las unidades.");
     }
 
     // Una venta confirmada ya no debe modificar sus productos.
@@ -31,7 +30,6 @@ public class EstadoVentaConfirmada implements EstadoVenta {
         return true;
     }
 
-    // Devuelve el identificador tecnico del estado concreto.
     @Override
     public String obtenerNombre() {
         return "CONFIRMADA";

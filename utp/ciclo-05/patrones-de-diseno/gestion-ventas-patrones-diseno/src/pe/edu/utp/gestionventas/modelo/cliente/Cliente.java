@@ -16,11 +16,10 @@ public class Cliente extends Persona {
         this.tipoCliente = tipoCliente;
     }
 
-    // Muestra datos clave del cliente para validacion por consola.
     @Override
     public void mostrarInformacionBasica() {
         System.out.println("Cliente: " + obtenerNombreCompleto());
-        System.out.println("Codigo: " + codigoCliente);
+        System.out.println("Código: " + codigoCliente);
         System.out.println("Tipo: " + tipoCliente);
     }
 }

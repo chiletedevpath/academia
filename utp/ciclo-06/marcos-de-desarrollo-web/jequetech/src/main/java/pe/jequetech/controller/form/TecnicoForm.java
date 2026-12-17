@@ -3,6 +3,7 @@ package pe.jequetech.controller.form;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
+import pe.jequetech.service.Reglas;
 
 public class TecnicoForm {
   @NotBlank(message = "Los nombres son obligatorios.")
@@ -30,7 +31,7 @@ public class TecnicoForm {
   }
 
   @NotBlank(message = "El teléfono es obligatorio.")
-  @Pattern(regexp = "[+0-9 ()-]{7,20}", message = "Ingresa un teléfono válido de 7 a 20 caracteres.")
+  @Pattern(regexp = Reglas.TELEFONO, message = "Ingresa un teléfono de hasta 20 caracteres con al menos 7 dígitos.")
   private String telefono = "";
 
   public String getTelefono() {

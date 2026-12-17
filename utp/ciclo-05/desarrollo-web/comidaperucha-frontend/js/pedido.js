@@ -40,7 +40,6 @@ const pedidoListaReactRoot =
 
 const API_BASE_URL = window.COMIDAPERUCHA_API_CONFIG?.baseUrl;
 const apiClient = window.ComidaPeruchaApi;
-const IMAGEN_FALLBACK = "";
 const IMAGENES_PRODUCTO = {};
 const HORA_RECOJO_MIN = "08:00";
 const HORA_RECOJO_MAX = "22:00";
@@ -448,6 +447,10 @@ async function prepararPedidoDesdeUrl() {
         imagen: resolverImagenProducto(productoApi)
       });
 
+      const url = new URL(window.location.href);
+      url.searchParams.delete("productoId");
+      window.history.replaceState(window.history.state, "", url);
+
       if (mensajeTextarea && !mensajeTextarea.value) {
         mensajeTextarea.value = `Hola, quiero consultar la disponibilidad del producto: ${nombreProducto}.`;
       }
@@ -464,21 +467,10 @@ async function prepararPedidoDesdeUrl() {
   }
 
   if (producto || promocion) {
-    const tipo = producto ? "producto" : "promocion";
-    const nombre = producto || promocion;
-
-    solicitudStore.agregarItem({
-      id: nombre,
-      tipo,
-      nombre,
-      precio: 0,
-      cantidad: 1,
-      imagen: IMAGEN_FALLBACK
-    });
-
-    if (mensajeTextarea && !mensajeTextarea.value) {
-      mensajeTextarea.value = `Hola, quiero consultar la disponibilidad de ${nombre}.`;
-    }
+    mostrarFeedback(
+      "Selecciona el producto desde la carta o la promoción desde la página de promociones.",
+      "error"
+    );
   }
 
   renderizarSolicitud();
@@ -579,10 +571,10 @@ function obtenerMensajeConfirmacion(datosPedido) {
   const total = formatearPrecio(datosPedido.total);
 
   if (datosPedido.modalidadPedido === "delivery") {
-    return `Solicitud simulada registrada para delivery. Total referencial: ${total}. Esta demostración valida el pedido en el frontend y no procesa compras reales.`;
+    return `Pedido para delivery validado. Total referencial: ${total}. No se envió la solicitud ni se realizó un cobro.`;
   }
 
-  return `Solicitud simulada registrada para recojo en tienda. Total referencial: ${total}. Esta demostración valida el pedido en el frontend y no procesa compras reales.`;
+  return `Pedido para recojo validado. Total referencial: ${total}. No se envió la solicitud ni se realizó un cobro.`;
 }
 
 async function manejarEnvioPedido(event) {
@@ -645,5 +637,8 @@ if (pedidoForm && nombreInput && telefonoInput && correoInput && solicitudStore)
   localRecojoSelect?.addEventListener("change", () => limpiarCampoInvalido(localRecojoSelect));
   direccionDeliveryInput?.addEventListener("input", () => limpiarCampoInvalido(direccionDeliveryInput));
   pedidoForm.addEventListener("submit", manejarEnvioPedido);
+  if (pedidoSubmitButton) {
+    pedidoSubmitButton.disabled = false;
+  }
   window.addEventListener("comidaperucha:solicitud-actualizada", renderizarSolicitud);
 }

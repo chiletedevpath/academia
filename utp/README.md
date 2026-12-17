@@ -35,6 +35,7 @@ Forma parte del repositorio Academia de Chilete DevPath.
 | --- | --- |
 | Análisis y Diseño de Sistemas de Información | [Panadería Ashuquito](ciclo-06/analisis-y-diseno-de-sistemas-de-informacion/panaderia-ashuquito/) |
 | Curso Integrador I | [SIGECAP](ciclo-06/curso-integrador-i/sigecap/) |
+| Lenguajes de Programación | [Rumbope](ciclo-06/lenguajes-de-programacion/rumbope/) |
 | Marcos de Desarrollo Web | [JequeTech](ciclo-06/marcos-de-desarrollo-web/jequetech/) |
 
 ## Criterios de publicación

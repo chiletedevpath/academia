@@ -6,10 +6,12 @@ import org.springframework.web.server.ResponseStatusException;
 import pe.jequetech.model.*;
 
 public final class Reglas {
-  private Reglas() {}
+  private Reglas() {
+  }
 
   public static void exigir(boolean condicion, String mensaje) {
-    if (!condicion) throw new ReglaNegocioException(mensaje);
+    if (!condicion)
+      throw new ReglaNegocioException(mensaje);
   }
 
   public static String texto(String value, String campo, int max) {
@@ -31,9 +33,12 @@ public final class Reglas {
     return s;
   }
 
+  public static final String TELEFONO = "(?=(?:[^0-9]*[0-9]){7})[+0-9 ()-]{7,20}";
+  public static final String DOCUMENTO = "(?=.*[A-Za-z0-9])[A-Za-z0-9-]+";
+
   public static String telefono(String value) {
     String s = texto(value, "Teléfono", 20);
-    exigir(s.matches("[+0-9 ()-]{7,20}"), "Ingresa un teléfono válido.");
+    exigir(s.matches(TELEFONO), "Ingresa un teléfono válido.");
     return s;
   }
 

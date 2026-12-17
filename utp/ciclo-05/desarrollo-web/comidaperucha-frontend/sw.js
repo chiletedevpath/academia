@@ -1,5 +1,10 @@
-const CACHE_NAME = "comidaperucha-cache-v19-final-polish";
+const CACHE_PREFIX = "comidaperucha-cache-";
+const CACHE_NAME = `${CACHE_PREFIX}v25`;
 const API_ORIGIN = "https://utp-comidaperucha-bd-backend.onrender.com";
+const REACT_SCRIPTS = [
+  "https://unpkg.com/react@18.3.1/umd/react.production.min.js",
+  "https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"
+];
 
 const APP_SHELL = [
   "./",
@@ -42,7 +47,14 @@ const APP_SHELL = [
   "./js/contacto.js",
   "./js/solicitud-store.js",
   "./js/animaciones.js",
-          ];
+  "./assets/images/sanguche.webp",
+  "./assets/images/bebida.webp",
+  "./assets/images/acompanamiento.webp",
+  "./assets/images/combo.webp",
+  "./assets/images/hamburguesa-criolla.webp",
+  "./assets/images/papas-fritas.webp",
+  ...REACT_SCRIPTS
+];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -58,7 +70,9 @@ self.addEventListener("activate", (event) => {
     caches
       .keys()
       .then((keys) =>
-        Promise.all(keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key)))
+        Promise.all(keys
+          .filter((key) => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME)
+          .map((key) => caches.delete(key)))
       )
       .then(() => self.clients.claim())
   );
@@ -72,7 +86,7 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
 
   if ((url.origin === API_ORIGIN || url.origin === self.location.origin) && url.pathname.startsWith("/api/")) {
-    event.respondWith(networkFirst(event.request));
+    // El cliente API gestiona la caché y el origen de los datos.
     return;
   }
 
@@ -81,7 +95,7 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  if (url.origin === self.location.origin) {
+  if (url.origin === self.location.origin || REACT_SCRIPTS.includes(url.href)) {
     event.respondWith(cacheFirst(event.request));
   }
 });
@@ -97,16 +111,10 @@ function putInCache(request, response) {
 }
 
 function cacheFirst(request) {
-  return caches
-    .match(request)
+  return caches.open(CACHE_NAME)
+    .then((cache) => cache.match(request))
     .then((cachedResponse) => cachedResponse || fetch(request).then((response) => putInCache(request, response)))
-    .catch(() => caches.match("./offline.html"));
-}
-
-function networkFirst(request) {
-  return fetch(request)
-    .then((response) => putInCache(request, response))
-    .catch(() => caches.match(request));
+    .catch(() => Response.error());
 }
 
 function navigationFirst(request) {

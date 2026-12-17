@@ -52,21 +52,29 @@ public class NotificacionDAO {
                 """ + (trabajador == null ? "" : " AND p.idTrabajador=?")
                 + " ORDER BY p.idParticipacion ON DUPLICATE KEY UPDATE idNotificacion=notificacion.idNotificacion";
         try (PreparedStatement sentencia = c.prepareStatement(sql)) {
-            if (trabajador != null) sentencia.setInt(1, trabajador);
+            if (trabajador != null)
+                sentencia.setInt(1, trabajador);
             sentencia.executeUpdate();
         }
     }
 
-    public void generarAlertasVencimiento(Connection c) throws SQLException {
-        // Un evento por certificado, fecha y etapa. La clave única también protege consultas concurrentes.
+    public void generarAlertasVencimiento(Connection c, Integer trabajador) throws SQLException {
+        // Un evento por certificado, fecha y etapa. La clave única también protege
+        // consultas concurrentes.
         String sql = "INSERT INTO notificacion (idTrabajador,tipo,mensaje,estado,claveEvento) "
                 + "SELECT idTrabajador, CASE WHEN diasRestantes<0 THEN 'VENCIDO' ELSE 'POR_VENCER' END, "
                 + "CONCAT(nombreCurso, ' - certificado ', numeroCertificado, ' - vence el ', fechaVencimiento), "
                 + "'PENDIENTE', CONCAT('VENCIMIENTO:',idCertificado,':',fechaVencimiento,':',"
                 + "CASE WHEN diasRestantes<0 THEN 'VENCIDO' ELSE 'POR_VENCER' END) "
                 + "FROM vw_control_vigencias WHERE fechaVencimiento IS NOT NULL AND diasRestantes<=(SELECT diasVencimiento FROM configuracion_alertas WHERE id=1) "
+                + (trabajador == null ? "" : "AND idTrabajador=? ")
                 + "ORDER BY idCertificado ON DUPLICATE KEY UPDATE idNotificacion=notificacion.idNotificacion";
-        try (PreparedStatement p = c.prepareStatement(sql)) { p.executeUpdate(); }
+
+        try (PreparedStatement p = c.prepareStatement(sql)) {
+            if (trabajador != null)
+                p.setInt(1, trabajador);
+            p.executeUpdate();
+        }
     }
 
     public List<Notificacion> listarNotificaciones(Connection c) throws SQLException {
@@ -79,10 +87,12 @@ public class NotificacionDAO {
 
     private List<Notificacion> listar(Connection c, Integer trabajador) throws SQLException {
         List<Notificacion> lista = new ArrayList<>();
-        try (PreparedStatement p = c.prepareStatement("SELECT idNotificacion,idTrabajador,tipo,mensaje,fechaGeneracion,estado,claveEvento FROM notificacion"
-                + (trabajador == null ? "" : " WHERE idTrabajador=?")
-                + " ORDER BY fechaGeneracion DESC,idNotificacion DESC")) {
-            if (trabajador != null) p.setInt(1, trabajador);
+        try (PreparedStatement p = c.prepareStatement(
+                "SELECT idNotificacion,idTrabajador,tipo,mensaje,fechaGeneracion,estado,claveEvento FROM notificacion"
+                        + (trabajador == null ? "" : " WHERE idTrabajador=?")
+                        + " ORDER BY fechaGeneracion DESC,idNotificacion DESC")) {
+            if (trabajador != null)
+                p.setInt(1, trabajador);
             try (ResultSet r = p.executeQuery()) {
                 while (r.next()) {
                     Notificacion n = new Notificacion();
@@ -101,7 +111,8 @@ public class NotificacionDAO {
     }
 
     public void marcarPropiaLeida(Connection c, int id, int trabajador) throws SQLException {
-        Jdbc.actualizar(c, "UPDATE notificacion SET estado='LEIDA' WHERE idNotificacion=? AND idTrabajador=?", id, trabajador);
+        Jdbc.actualizar(c, "UPDATE notificacion SET estado='LEIDA' WHERE idNotificacion=? AND idTrabajador=?", id,
+                trabajador);
     }
 
     public void marcarLeida(Connection c, int id) throws SQLException {
